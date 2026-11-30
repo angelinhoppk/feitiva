@@ -20,9 +20,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%233f1d25'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' text-anchor='middle' fill='%23f3dfe3'%3EM%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap"></noscript>
 <link rel="preload" as="image" href="img/hero-1600.webp" imagesrcset="img/hero-960.webp 960w, img/hero-1600.webp 1600w" imagesizes="100vw" media="(min-width: 761px)">
-<link rel="preload" as="image" href="img/hero-m.webp" media="(max-width: 760px)">
+<link rel="preload" as="image" href="img/hero-m.webp" imagesrcset="img/hero-m-600.webp 600w, img/hero-m.webp 752w" imagesizes="100vw" media="(max-width: 760px)" fetchpriority="high">
 <style>
 :root{
   --ivory:#fbf7f2;--cream:#f4ece3;--blush:#ecd3d6;--mauve:#8a6a70;
@@ -119,7 +121,6 @@ em{font-style:italic}
 .sec-head .lead{margin:0;max-width:26em}
 .prods{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
 .prod{display:flex;flex-direction:column}
-.prod>article{display:flex;flex-direction:column;height:100%}
 
 .prod .ph{aspect-ratio:3/4;overflow:hidden;background:var(--blush);margin-bottom:20px}
 .prod .ph img{width:100%;height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
@@ -153,6 +154,7 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 20px;ba
 .f label,.f legend{font-size:14px;color:var(--muted)}
 .f input,.f select,.f textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid rgba(43,29,26,.22);border-radius:0;background:var(--ivory);font-size:16px}
 .f textarea{min-height:110px;resize:vertical}
+.f ::placeholder{color:#7d6a6c;opacity:1}
 .f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--burgundy);box-shadow:0 0 0 3px rgba(90,31,44,.12)}
 fieldset.f{border:0;margin:0;padding:0}
 .radios{display:flex;gap:10px;flex-wrap:wrap}
@@ -300,7 +302,7 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
 <main id="conteudo">
   <section class="hero" id="topo" aria-labelledby="h-hero">
     <picture>
-      <source media="(max-width: 760px)" srcset="img/hero-m.webp" width="752" height="941">
+      <source media="(max-width: 760px)" srcset="img/hero-m-600.webp 600w, img/hero-m.webp 752w" sizes="100vw" width="752" height="941">
       <img src="img/hero-1600.webp" srcset="img/hero-960.webp 960w, img/hero-1600.webp 1600w" sizes="100vw" width="1600" height="900" alt="Bolo de mousse de framboesa coberto de framboesas frescas, sobre a mesa da confeitaria" fetchpriority="high">
     </picture>
     <div class="hero-copy">
@@ -332,8 +334,8 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
   <section class="sig" id="assinatura" aria-labelledby="h-sig">
     <div class="wrap">
       <figure class="sig-fig rv">
-        <img class="cut" src="img/bolo-cortado.webp" alt="" width="900" height="900" loading="lazy">
-        <img class="whole" src="img/bolo-inteiro.webp" alt="O Rosé de Framboesa inteiro, coberto de framboesas" width="900" height="900" loading="lazy">
+        <img class="cut" src="img/bolo-cortado-600.webp" srcset="img/bolo-cortado-600.webp 600w, img/bolo-cortado.webp 900w" sizes="(max-width: 960px) 90vw, 560px" alt="" width="900" height="900" loading="lazy">
+        <img class="whole" src="img/bolo-inteiro-600.webp" srcset="img/bolo-inteiro-600.webp 600w, img/bolo-inteiro.webp 900w" sizes="(max-width: 960px) 90vw, 560px" alt="O Rosé de Framboesa inteiro, coberto de framboesas" width="900" height="900" loading="lazy">
       </figure>
       <div>
         <span class="label">A assinatura da casa</span>
@@ -363,44 +365,34 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
       </div>
       <ul class="prods" id="prods">
         <li class="prod rv">
-          <article aria-labelledby="p-framboesa-real">
-            <div class="ph"><img src="img/framboesa-real-34.webp" alt="Bolo Framboesa Real: pão de ló, chantilly e framboesas frescas" width="720" height="961" loading="lazy" decoding="async"></div>
+            <div class="ph"><img src="img/framboesa-real-34-400.webp" srcset="img/framboesa-real-34-400.webp 400w, img/framboesa-real-34.webp 720w" sizes="(max-width: 760px) 72vw, (max-width: 1180px) 30vw, 230px" alt="Bolo Framboesa Real: pão de ló, chantilly e framboesas frescas" width="720" height="961" loading="lazy" decoding="async"></div>
             <h3 id="p-framboesa-real">Framboesa Real</h3>
             <p>Pão de ló, chantilly e framboesas frescas.</p>
             <div class="row"><span class="price"><span class="sr">Preço de referência: </span>R$ 89,90</span><a href="https://wa.me/?text=Ol%C3%A1%2C%20Maison%20Ros%C3%A9%21%20Quero%20encomendar%20o%20bolo%20Framboesa%20Real." data-wa data-bolo="Framboesa Real" aria-label="Encomendar Framboesa Real">Encomendar <span aria-hidden="true">→</span></a></div>
-          </article>
         </li>
         <li class="prod rv">
-          <article aria-labelledby="p-red-velvet">
-            <div class="ph"><img src="img/red-velvet-34.webp" alt="Bolo Red Velvet da Casa: três camadas vermelhas com creme de cream cheese" width="720" height="961" loading="lazy" decoding="async"></div>
+            <div class="ph"><img src="img/red-velvet-34-400.webp" srcset="img/red-velvet-34-400.webp 400w, img/red-velvet-34.webp 720w" sizes="(max-width: 760px) 72vw, (max-width: 1180px) 30vw, 230px" alt="Bolo Red Velvet da Casa: três camadas vermelhas com creme de cream cheese" width="720" height="961" loading="lazy" decoding="async"></div>
             <h3 id="p-red-velvet">Red Velvet da Casa</h3>
             <p>Três camadas vermelhas com creme de cream cheese.</p>
             <div class="row"><span class="price"><span class="sr">Preço de referência: </span>R$ 109,90</span><a href="https://wa.me/?text=Ol%C3%A1%2C%20Maison%20Ros%C3%A9%21%20Quero%20encomendar%20o%20bolo%20Red%20Velvet%20da%20Casa." data-wa data-bolo="Red Velvet da Casa" aria-label="Encomendar Red Velvet da Casa">Encomendar <span aria-hidden="true">→</span></a></div>
-          </article>
         </li>
         <li class="prod rv">
-          <article aria-labelledby="p-rose-chantilly">
-            <div class="ph"><img src="img/rose-chantilly-34.webp" alt="Bolo Rosé Chantilly: chantilly rosé de framboesa e coroa de frutas" width="720" height="961" loading="lazy" decoding="async"></div>
+            <div class="ph"><img src="img/rose-chantilly-34-400.webp" srcset="img/rose-chantilly-34-400.webp 400w, img/rose-chantilly-34.webp 720w" sizes="(max-width: 760px) 72vw, (max-width: 1180px) 30vw, 230px" alt="Bolo Rosé Chantilly: chantilly rosé de framboesa e coroa de frutas" width="720" height="961" loading="lazy" decoding="async"></div>
             <h3 id="p-rose-chantilly">Rosé Chantilly</h3>
             <p>Chantilly rosé de framboesa e coroa de frutas.</p>
             <div class="row"><span class="price"><span class="sr">Preço de referência: </span>R$ 99,90</span><a href="https://wa.me/?text=Ol%C3%A1%2C%20Maison%20Ros%C3%A9%21%20Quero%20encomendar%20o%20bolo%20Ros%C3%A9%20Chantilly." data-wa data-bolo="Rosé Chantilly" aria-label="Encomendar Rosé Chantilly">Encomendar <span aria-hidden="true">→</span></a></div>
-          </article>
         </li>
         <li class="prod rv">
-          <article aria-labelledby="p-morango-baunilha">
-            <div class="ph"><img src="img/morango-baunilha-34.webp" alt="Bolo Morango &amp; Baunilha: creme de baunilha, chantilly e morangos" width="720" height="961" loading="lazy" decoding="async"></div>
+            <div class="ph"><img src="img/morango-baunilha-34-400.webp" srcset="img/morango-baunilha-34-400.webp 400w, img/morango-baunilha-34.webp 720w" sizes="(max-width: 760px) 72vw, (max-width: 1180px) 30vw, 230px" alt="Bolo Morango &amp; Baunilha: creme de baunilha, chantilly e morangos" width="720" height="961" loading="lazy" decoding="async"></div>
             <h3 id="p-morango-baunilha">Morango &amp; Baunilha</h3>
             <p>Creme de baunilha, chantilly e morangos.</p>
             <div class="row"><span class="price"><span class="sr">Preço de referência: </span>R$ 94,90</span><a href="https://wa.me/?text=Ol%C3%A1%2C%20Maison%20Ros%C3%A9%21%20Quero%20encomendar%20o%20bolo%20Morango%20%26%20Baunilha." data-wa data-bolo="Morango &amp; Baunilha" aria-label="Encomendar Morango &amp; Baunilha">Encomendar <span aria-hidden="true">→</span></a></div>
-          </article>
         </li>
         <li class="prod rv">
-          <article aria-labelledby="p-mirtilo-nevado">
-            <div class="ph"><img src="img/mirtilo-nevado-34.webp" alt="Bolo Mirtilo Nevado: pão de ló, chantilly e mirtilos com açúcar" width="720" height="961" loading="lazy" decoding="async"></div>
+            <div class="ph"><img src="img/mirtilo-nevado-34-400.webp" srcset="img/mirtilo-nevado-34-400.webp 400w, img/mirtilo-nevado-34.webp 465w" sizes="(max-width: 760px) 72vw, (max-width: 1180px) 30vw, 230px" alt="Bolo Mirtilo Nevado: pão de ló, chantilly e mirtilos com açúcar" width="720" height="961" loading="lazy" decoding="async"></div>
             <h3 id="p-mirtilo-nevado">Mirtilo Nevado</h3>
             <p>Pão de ló, chantilly e mirtilos com açúcar.</p>
             <div class="row"><span class="price"><span class="sr">Preço de referência: </span>R$ 119,90</span><a href="https://wa.me/?text=Ol%C3%A1%2C%20Maison%20Ros%C3%A9%21%20Quero%20encomendar%20o%20bolo%20Mirtilo%20Nevado." data-wa data-bolo="Mirtilo Nevado" aria-label="Encomendar Mirtilo Nevado">Encomendar <span aria-hidden="true">→</span></a></div>
-          </article>
         </li>
       </ul>
       <p class="note">Site demonstrativo: nomes e valores são ilustrativos. O valor final depende do tamanho e é confirmado no atendimento.</p>
@@ -465,7 +457,7 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
           <input id="nome" name="nome" autocomplete="name" required>
         </div>
         <div class="f full">
-          <label for="obs">Detalhes <span style="opacity:.7">(opcional)</span></label>
+          <label for="obs">Detalhes <span>(opcional)</span></label>
           <textarea id="obs" name="obs" placeholder="Ex.: escrita no topo, cores, restrições alimentares…"></textarea>
         </div>
         <p class="err" id="err" role="alert" hidden></p>
@@ -568,7 +560,11 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
 
   // navegação: fica sólida ao rolar
   const nav = document.getElementById('nav');
-  const onScroll = () => nav.classList.toggle('solid', scrollY > 40);
+  let solid = null, ticking = false;
+  const onScroll = () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => { ticking = false; const v = scrollY > 40; if (v !== solid) { solid = v; nav.classList.toggle('solid', v); } });
+  };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   // menu do celular: fecha com Esc, prende o foco e esconde o resto da página de leitores de tela
