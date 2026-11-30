@@ -1,0 +1,219 @@
+// Adaptador de DEMONSTRAÇÃO: dados fictícios em memória (somem ao recarregar). Não usa localStorage.
+// Reproduz as regras do banco (supabase/migrations) para a interface poder ser avaliada sem Supabase.
+import { calcPrice, simulateDiscount, breakEven, unitCost, recipeCost, UNITS } from '../../lib/pricing.js';
+
+const uid = () => crypto.randomUUID();
+const clone = (v) => structuredClone(v);
+const fail = (msg) => { throw new Error(msg); };
+const iso = (d) => d.toISOString().slice(0, 10);
+const addDays = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+const wait = (ms = 120) => new Promise((r) => setTimeout(r, ms));
+
+const PRODUCTS = [
+  ['rose-de-framboesa', 'Rosé de Framboesa', 'Mousse de framboesa, chantilly e pão de ló de amêndoas. O bolo assinatura da casa.', 'img/hero-960.webp', '10 a 12 fatias', 2, 12990],
+  ['framboesa-real', 'Framboesa Real', 'Massa de baunilha, creme de framboesa e frutas frescas.', 'img/framboesa-real-34.webp', '10 fatias', 1, 8990],
+  ['red-velvet-da-casa', 'Red Velvet da Casa', 'Massa red velvet com cream cheese suave.', 'img/red-velvet-34.webp', '12 fatias', 1, 10990],
+  ['rose-chantilly', 'Rosé Chantilly', 'Pão de ló leve, chantilly de rosas e morangos.', 'img/rose-chantilly-34.webp', '10 fatias', 1, 9990],
+  ['morango-e-baunilha', 'Morango & Baunilha', 'Clássico de baunilha com morangos frescos.', 'img/morango-baunilha-34.webp', '10 fatias', 1, 9490],
+  ['mirtilo-nevado', 'Mirtilo Nevado', 'Massa de limão siciliano, creme de mirtilo e merengue.', 'img/mirtilo-nevado-34.webp', '12 fatias', 1, 11990],
+];
+const INGREDIENTS = [
+  ['Farinha de trigo', 5, 'kg', 2990], ['Açúcar refinado', 5, 'kg', 2490], ['Ovos', 30, 'un', 2700], ['Manteiga sem sal', 500, 'g', 2290],
+  ['Creme de leite fresco', 1, 'l', 2490], ['Framboesa congelada', 1, 'kg', 5990], ['Morango', 1, 'kg', 1990], ['Mirtilo', 500, 'g', 2490],
+  ['Cream cheese', 1, 'kg', 4990], ['Farinha de amêndoas', 1, 'kg', 8990], ['Leite integral', 1, 'l', 549],
+];
+const RECIPES = {
+  'rose-de-framboesa': [['Farinha de amêndoas', 150, 'g'], ['Ovos', 6, 'un'], ['Açúcar refinado', 250, 'g'], ['Creme de leite fresco', 600, 'ml'], ['Framboesa congelada', 0.5, 'kg']],
+  'framboesa-real': [['Farinha de trigo', 300, 'g'], ['Ovos', 5, 'un'], ['Açúcar refinado', 250, 'g'], ['Manteiga sem sal', 150, 'g'], ['Framboesa congelada', 300, 'g']],
+  'red-velvet-da-casa': [['Farinha de trigo', 350, 'g'], ['Ovos', 4, 'un'], ['Açúcar refinado', 300, 'g'], ['Cream cheese', 400, 'g'], ['Leite integral', 250, 'ml']],
+  'rose-chantilly': [['Farinha de trigo', 250, 'g'], ['Ovos', 6, 'un'], ['Açúcar refinado', 250, 'g'], ['Creme de leite fresco', 500, 'ml'], ['Morango', 300, 'g']],
+  'morango-e-baunilha': [['Farinha de trigo', 300, 'g'], ['Ovos', 5, 'un'], ['Açúcar refinado', 250, 'g'], ['Creme de leite fresco', 400, 'ml'], ['Morango', 500, 'g']],
+  'mirtilo-nevado': [['Farinha de trigo', 300, 'g'], ['Ovos', 6, 'un'], ['Açúcar refinado', 350, 'g'], ['Manteiga sem sal', 150, 'g'], ['Mirtilo', 300, 'g']],
+};
+const TRANSITIONS = { solicitado: ['cancelado'], orcado: ['confirmado', 'cancelado'], confirmado: ['em_producao', 'cancelado'], em_producao: ['pronto', 'cancelado'], pronto: ['entregue', 'cancelado'] };
+const RESERVED = ['confirmado', 'em_producao', 'pronto', 'entregue'];
+
+function seed() {
+  const db = { products: [], options: [], ingredients: [], recipes: [], items: [], sims: [], pubs: [], capacity: [], orders: [], events: [] };
+  db.settings = { labor_hour_cents: 2500, overhead_monthly_cents: 150000, units_monthly: 120, fixed_fee_cents: 0, pct_fees: 0.05, default_margin: 0.3 };
+  PRODUCTS.forEach(([slug, name, description, image_path, serves, cap, price], i) => db.products.push({ id: uid(), slug, name, description, image_path, serves, capacity_units: cap, published: true, published_price_cents: price, published_at: new Date().toISOString(), sort: i, is_demo: true }));
+  db.products.push({ id: uid(), slug: 'bolo-teste-rascunho', name: 'Bolo em teste (rascunho)', description: 'Produto não publicado.', image_path: null, serves: null, capacity_units: 1, published: false, published_price_cents: null, published_at: null, sort: 9, is_demo: true });
+  for (const p of db.products.filter((x) => x.published)) {
+    [['tamanho', 'Tamanho padrão', 0, 0], ['tamanho', 'Tamanho grande (+50%)', 4500, 1], ['decoracao', 'Escrita no topo', 1000, 0]].forEach(([kind, label, extra_cents, capacity_extra], sort) =>
+      db.options.push({ id: uid(), product_id: p.id, kind, label, extra_cents, capacity_extra, active: true, sort }));
+  }
+  INGREDIENTS.forEach(([name, purchase_qty, purchase_unit, purchase_cost_cents]) => db.ingredients.push({ id: uid(), name, purchase_qty, purchase_unit, purchase_cost_cents, is_demo: true }));
+  for (const p of db.products.filter((x) => RECIPES[x.slug])) {
+    const big = p.slug === 'rose-de-framboesa';
+    const r = { id: uid(), product_id: p.id, version: 1, yield_units: 1, loss_pct: big ? 0.08 : 0.05, packaging_cents: big ? 900 : 700, labor_minutes: big ? 150 : 90, notes: 'Ficha demonstrativa', created_at: new Date().toISOString() };
+    db.recipes.push(r);
+    for (const [ing, qty, unit] of RECIPES[p.slug]) db.items.push({ id: uid(), recipe_id: r.id, ingredient_id: db.ingredients.find((i) => i.name === ing).id, qty, unit });
+  }
+  for (let n = 0; n <= 60; n++) { const d = addDays(n); db.capacity.push({ day: iso(d), capacity_units: d.getDay() === 1 ? 0 : 6, used_units: 0 }); }
+  // encomendas fictícias em vários estados
+  const mk = (n, slug, qty, status, dayOffset, ful = 'retirada') => {
+    const p = db.products.find((x) => x.slug === slug); let day = addDays(dayOffset); if (day.getDay() === 1) day = addDays(dayOffset + 1);
+    const cap = p.capacity_units * qty;
+    const o = { id: uid(), public_code: 'MR-DEMO' + String(n).padStart(2, '0'), status: 'solicitado', event_date: iso(day), fulfillment: ful, address: ful === 'entrega' ? 'Endereço fictício de demonstração, 100' : null,
+      notes: n % 3 === 0 ? 'Escrever “Parabéns” no topo (exemplo)' : null, capacity_units: cap, capacity_reserved: false, quoted_total_cents: null, source: 'site', is_demo: true, created_at: addDays(-3 + (n % 3)).toISOString(),
+      customer: { name: `Cliente Demonstração ${n}`, phone: `1190000${String(1000 + n)}`, email: null },
+      items: [{ product_name: p.name, qty, unit_price_cents: p.published_price_cents, extra_cents: 0, options_snapshot: [], capacity_units: cap }] };
+    db.orders.push(o); db.events.push({ order_id: o.id, from_status: null, to_status: 'solicitado', note: 'pedido feito pelo site', created_at: o.created_at });
+    const path = { solicitado: [], orcado: ['orcado'], confirmado: ['orcado', 'confirmado'], em_producao: ['orcado', 'confirmado', 'em_producao'], pronto: ['orcado', 'confirmado', 'em_producao', 'pronto'], entregue: ['orcado', 'confirmado', 'em_producao', 'pronto', 'entregue'], cancelado: ['cancelado'] }[status];
+    for (const s of path) {
+      if (s === 'orcado') { o.quoted_total_cents = p.published_price_cents * qty + (ful === 'entrega' ? 1500 : 0); }
+      if (s === 'confirmado') { const c = db.capacity.find((x) => x.day === o.event_date); if (c) { c.used_units += cap; o.capacity_reserved = true; } }
+      db.events.push({ order_id: o.id, from_status: o.status, to_status: s, note: null, created_at: o.created_at }); o.status = s;
+    }
+  };
+  mk(1, 'rose-de-framboesa', 1, 'solicitado', 4); mk(2, 'mirtilo-nevado', 1, 'solicitado', 9, 'entrega'); mk(3, 'red-velvet-da-casa', 2, 'orcado', 6);
+  mk(4, 'framboesa-real', 1, 'confirmado', 3); mk(5, 'rose-chantilly', 1, 'confirmado', 5, 'entrega'); mk(6, 'morango-e-baunilha', 1, 'em_producao', 2);
+  mk(7, 'rose-de-framboesa', 1, 'pronto', 2); mk(8, 'framboesa-real', 1, 'entregue', -2); mk(9, 'mirtilo-nevado', 1, 'cancelado', 7);
+  return db;
+}
+
+export function createDemoAdapter() {
+  let db = seed();
+  let session = null;
+  const need = () => { if (!session) fail('sessão expirada: entre novamente'); };
+  const product = (id) => db.products.find((p) => p.id === id) || fail('produto não encontrado');
+  const recipeWithItems = (r) => ({ ...r, items: db.items.filter((i) => i.recipe_id === r.id).map((i) => ({ ...i, ingredient: db.ingredients.find((g) => g.id === i.ingredient_id) })) });
+
+  function simulate(pid, { margin = null, pctFees = null, discount = 0, version = null } = {}) {
+    const s = db.settings;
+    const rs = db.recipes.filter((r) => r.product_id === pid && (version == null || r.version === version)).sort((a, b) => b.version - a.version);
+    const r = rs[0] || fail('produto sem ficha técnica');
+    const m = margin ?? s.default_margin, f = pctFees ?? s.pct_fees;
+    if (!(m >= 0 && m < 1 && f >= 0 && f < 1)) fail('margem e taxas precisam ficar entre 0 e 100%');
+    if (!(discount >= 0 && discount < 1)) fail('desconto precisa ficar entre 0 e 100%');
+    const full = recipeWithItems(r);
+    const items = full.items.map((i) => {
+      const cpb = unitCost({ purchaseQty: i.ingredient.purchase_qty, purchaseUnit: i.ingredient.purchase_unit, purchaseCost: i.ingredient.purchase_cost_cents / 100 });
+      return { ingredient: i.ingredient.name, qty: i.qty, unit: i.unit, purchaseUnit: i.ingredient.purchase_unit, costPerBase: cpb, cost: i.qty * UNITS[i.unit].toBase * cpb };
+    });
+    const perUnit = recipeCost({ items: items.map((i) => ({ qty: i.qty, unit: i.unit, purchaseUnit: i.purchaseUnit, costPerBaseUnit: i.costPerBase })), yieldUnits: r.yield_units, lossPct: r.loss_pct });
+    const inputs = { ingredientCost: perUnit, packagingCost: r.packaging_cents / 100, laborHours: r.labor_minutes / 60, laborHourCost: s.labor_hour_cents / 100, overheadMonthly: s.overhead_monthly_cents / 100, unitsMonthly: s.units_monthly, fixedFees: s.fixed_fee_cents / 100, pctFees: f, margin: m, discount };
+    const { discount: _d, ...calcIn } = inputs;
+    const res = calcPrice(calcIn);
+    res.discounted = (({ finalPrice, profit, marginOnRevenue }) => ({ price: finalPrice, profit, marginOnRevenue }))(simulateDiscount({ price: res.price, discount, totalCost: res.totalCost, pctFees: f }));
+    res.breakEvenUnits = breakEven({ price: res.price, variableCost: res.variableCost, pctFees: f, overheadMonthly: inputs.overheadMonthly }).units;
+    const net = items.reduce((a, i) => a + i.cost, 0);
+    return { productId: pid, recipeId: r.id, recipeVersion: r.version, inputs,
+      costSnapshot: { recipeId: r.id, version: r.version, yieldUnits: r.yield_units, lossPct: r.loss_pct, items, netCost: net, grossCost: net / (1 - r.loss_pct), ingredientCostPerUnit: perUnit, packagingCents: r.packaging_cents, laborMinutes: r.labor_minutes },
+      result: res };
+  }
+
+  return {
+    mode: 'demo',
+    async signIn() { await wait(); session = { email: 'demonstracao@exemplo.test' }; return clone(session); },
+    async signOut() { session = null; },
+    async session() { return clone(session); },
+    async reset() { db = seed(); },
+
+    async listProducts() { need(); await wait(); return clone([...db.products].sort((a, b) => a.sort - b.sort)); },
+    async saveProduct(p) {
+      need(); await wait();
+      const name = String(p.name ?? '').trim();
+      if (name.length < 2 || name.length > 80) fail('nome entre 2 e 80 caracteres');
+      if (p.description && p.description.length > 600) fail('descrição até 600 caracteres');
+      const cap = Number(p.capacity_units); if (!Number.isInteger(cap) || cap < 1 || cap > 20) fail('capacidade entre 1 e 20');
+      if (p.id) { Object.assign(product(p.id), { name, description: p.description || null, serves: p.serves || null, capacity_units: cap }); return; }
+      const slug = name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+      if (db.products.some((x) => x.slug === slug)) fail('já existe um produto com esse nome');
+      db.products.push({ id: uid(), slug, name, description: p.description || null, image_path: null, serves: p.serves || null, capacity_units: cap, published: false, published_price_cents: null, published_at: null, sort: db.products.length, is_demo: true });
+    },
+    async setPublished(id, visible) { need(); await wait(); const p = product(id); if (visible && p.published_price_cents == null) fail('publique um preço antes de mostrar o produto'); p.published = visible; },
+
+    async listIngredients() { need(); await wait(); return clone([...db.ingredients].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).map((i) => ({ ...i, used: db.items.some((it) => it.ingredient_id === i.id) }))); },
+    async saveIngredient(i) {
+      need(); await wait();
+      const name = String(i.name ?? '').trim();
+      if (name.length < 2 || name.length > 80) fail('nome entre 2 e 80 caracteres');
+      if (!(i.purchase_qty > 0 && i.purchase_qty <= 1e6)) fail('quantidade comprada precisa ser maior que zero');
+      if (!UNITS[i.purchase_unit]) fail('unidade inválida');
+      if (!(Number.isInteger(i.purchase_cost_cents) && i.purchase_cost_cents >= 0 && i.purchase_cost_cents <= 1e8)) fail('custo inválido');
+      if (db.ingredients.some((x) => x.name.toLowerCase() === name.toLowerCase() && x.id !== i.id)) fail('já existe um ingrediente com esse nome');
+      if (i.id) {
+        const cur = db.ingredients.find((x) => x.id === i.id) || fail('ingrediente não encontrado');
+        if (UNITS[cur.purchase_unit].dim !== UNITS[i.purchase_unit].dim && db.items.some((it) => it.ingredient_id === i.id)) fail(`ingrediente usado em fichas em ${UNITS[cur.purchase_unit].dim}: a unidade de compra precisa continuar na mesma dimensão`);
+        Object.assign(cur, { name, purchase_qty: i.purchase_qty, purchase_unit: i.purchase_unit, purchase_cost_cents: i.purchase_cost_cents });
+      } else db.ingredients.push({ id: uid(), name, purchase_qty: i.purchase_qty, purchase_unit: i.purchase_unit, purchase_cost_cents: i.purchase_cost_cents, is_demo: true });
+    },
+    async deleteIngredient(id) { need(); await wait(); if (db.items.some((it) => it.ingredient_id === id)) fail('ingrediente usado em fichas técnicas não pode ser apagado'); db.ingredients = db.ingredients.filter((x) => x.id !== id); },
+
+    async listRecipes(pid) { need(); await wait(); return clone(db.recipes.filter((r) => r.product_id === pid).sort((a, b) => b.version - a.version).map(recipeWithItems)); },
+    async createRecipeVersion(pid, payload) {
+      need(); await wait(); product(pid);
+      const items = payload.items || [];
+      if (items.length < 1 || items.length > 60) fail('ficha precisa de 1 a 60 ingredientes');
+      if (!(payload.yieldUnits > 0)) fail('rendimento precisa ser maior que zero');
+      if (!(payload.lossPct >= 0 && payload.lossPct < 1)) fail('perda precisa ser menor que 100%');
+      if (!(payload.packagingCents >= 0) || !(payload.laborMinutes >= 0)) fail('embalagem e mão de obra não podem ser negativas');
+      const seen = new Set();
+      for (const it of items) {
+        const ing = db.ingredients.find((g) => g.id === it.ingredientId) || fail('ingrediente inexistente');
+        if (seen.has(ing.id)) fail('ingrediente repetido na ficha'); seen.add(ing.id);
+        if (!(it.qty > 0)) fail(`quantidade de ${ing.name} precisa ser maior que zero`);
+        if (!UNITS[it.unit] || UNITS[it.unit].dim !== UNITS[ing.purchase_unit].dim) fail(`ficha em ${it.unit} para ${ing.name}, comprado em ${ing.purchase_unit} (dimensões diferentes)`);
+      }
+      const version = Math.max(0, ...db.recipes.filter((r) => r.product_id === pid).map((r) => r.version)) + 1;
+      const r = { id: uid(), product_id: pid, version, yield_units: payload.yieldUnits, loss_pct: payload.lossPct, packaging_cents: Math.round(payload.packagingCents), labor_minutes: payload.laborMinutes, notes: payload.notes || null, created_at: new Date().toISOString() };
+      db.recipes.push(r);
+      items.forEach((it) => db.items.push({ id: uid(), recipe_id: r.id, ingredient_id: it.ingredientId, qty: it.qty, unit: it.unit }));
+      return { recipeId: r.id, version };
+    },
+
+    async getSettings() { need(); return clone(db.settings); },
+    async simulate(pid, opts) { need(); await wait(); return clone(simulate(pid, opts)); },
+    async saveSimulation(pid, opts) {
+      need(); await wait();
+      const s = simulate(pid, opts);
+      const row = { id: uid(), product_id: pid, recipe_id: s.recipeId, recipe_version: s.recipeVersion, inputs: s.inputs, cost_snapshot: s.costSnapshot, result: s.result, price_cents: Math.round(s.result.price * 100), created_at: new Date().toISOString() };
+      db.sims.push(Object.freeze(row)); return row.id;
+    },
+    async listSimulations(pid) { need(); await wait(); return clone(db.sims.filter((s) => s.product_id === pid).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 12)); },
+    async publishPrice(simId, expectedCents) {
+      need(); await wait();
+      const s = db.sims.find((x) => x.id === simId) || fail('simulação não encontrada');
+      if (expectedCents !== s.price_cents) fail('confirmação não confere com o preço da simulação');
+      const p = product(s.product_id);
+      db.pubs.push({ product_id: p.id, simulation_id: s.id, old_price_cents: p.published_price_cents, new_price_cents: s.price_cents, created_at: new Date().toISOString() });
+      p.published_price_cents = s.price_cents; p.published_at = new Date().toISOString();
+    },
+
+    async listOrders() { need(); await wait(); return clone([...db.orders].sort((a, b) => a.event_date.localeCompare(b.event_date))); },
+    async quoteOrder(id, cents) {
+      need(); await wait();
+      if (!(Number.isInteger(cents) && cents >= 0 && cents <= 1e7)) fail('valor do orçamento inválido');
+      const o = db.orders.find((x) => x.id === id) || fail('encomenda não encontrada');
+      if (!['solicitado', 'orcado'].includes(o.status)) fail('só dá para orçar encomendas solicitadas ou já orçadas');
+      db.events.push({ order_id: id, from_status: o.status, to_status: 'orcado', note: 'orçamento', created_at: new Date().toISOString() });
+      o.quoted_total_cents = cents; o.status = 'orcado';
+    },
+    async setOrderStatus(id, status) {
+      need(); await wait();
+      const o = db.orders.find((x) => x.id === id) || fail('encomenda não encontrada');
+      if (!(TRANSITIONS[o.status] || []).includes(status)) fail(`mudança de ${o.status} para ${status} não é permitida`);
+      if (status === 'confirmado') {
+        if (o.quoted_total_cents == null) fail('envie o orçamento antes de confirmar');
+        const c = db.capacity.find((x) => x.day === o.event_date);
+        if (!c || c.used_units + o.capacity_units > c.capacity_units) fail(`sem capacidade em ${o.event_date} para confirmar`);
+        c.used_units += o.capacity_units; o.capacity_reserved = true;
+      } else if (status === 'cancelado' && o.capacity_reserved) {
+        const c = db.capacity.find((x) => x.day === o.event_date); if (c) c.used_units -= o.capacity_units; o.capacity_reserved = false;
+      }
+      db.events.push({ order_id: id, from_status: o.status, to_status: status, note: null, created_at: new Date().toISOString() });
+      o.status = status;
+    },
+
+    async listCapacity(from, to) { need(); await wait(); return clone(db.capacity.filter((c) => c.day >= from && c.day <= to)); },
+    async setCapacity(day, units) {
+      need(); await wait();
+      if (!(Number.isInteger(units) && units >= 0 && units <= 200)) fail('capacidade entre 0 e 200');
+      let c = db.capacity.find((x) => x.day === day);
+      if (c && units < c.used_units) fail(`já há ${c.used_units} unidade(s) confirmada(s) neste dia`);
+      if (!c) { c = { day, capacity_units: 0, used_units: 0 }; db.capacity.push(c); }
+      c.capacity_units = units;
+    },
+  };
+}

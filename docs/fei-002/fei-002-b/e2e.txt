@@ -1,0 +1,50 @@
+ok - faixa "Modo demonstração" visível
+ok - abre na tela de entrada
+ok - entra no painel de demonstração
+ok - indicador: 2 pedidos aguardando orçamento (derivado dos dados)
+ok - valor do mês rotulado como orçado, não faturamento
+ok - orçamento negativo bloqueado no formulário
+ok - orçamento registrado com feedback
+ok - encomenda passou a orçada com R$ 145,50
+ok - confirmação explica a reserva de capacidade
+ok - encomenda confirmada
+ok - capacidade marcada como reservada
+ok - cancelar avisa que a capacidade volta
+ok - cancelar o diálogo não faz nada
+ok - capacidade inválida recusada
+ok - capacidade do dia atualizada para 9
+ok - calculadora mostra preço, margem real e markup separados
+ok - taxa 30% + margem 70% recusada
+ok - simulação de desconto exibida
+ok - simulação guardada aparece no histórico
+ok - publicar pede confirmação com preço antigo → novo
+ok - simular/guardar e cancelar publicação não mudam o catálogo
+ok - preço publicado após confirmação
+ok - catálogo mostra o preço publicado (R$ 257,79)
+ok - ingrediente comprado em unidades só oferece "un" na ficha
+ok - farinha comprada em kg só oferece g/kg (sem ml)
+ok - perda de 100% recusada
+ok - nova versão v2 da ficha criada
+ok - ingrediente sem quantidade recusado
+ok - ingrediente criado com custo por kg calculado (R$ 129,80/kg)
+ok - sem rolagem horizontal em 1440px
+ok - 390px painel: sem rolagem horizontal
+ok - 390px encomendas: sem rolagem horizontal
+ok - 390px agenda: sem rolagem horizontal
+ok - 390px calculadora: sem rolagem horizontal
+ok - 390px fichas: sem rolagem horizontal
+ok - 390px ingredientes: sem rolagem horizontal
+ok - 390px catalogo: sem rolagem horizontal
+ok - 768px painel: sem rolagem horizontal
+ok - 768px encomendas: sem rolagem horizontal
+ok - 768px agenda: sem rolagem horizontal
+ok - 768px calculadora: sem rolagem horizontal
+ok - 768px fichas: sem rolagem horizontal
+ok - 768px ingredientes: sem rolagem horizontal
+ok - 768px catalogo: sem rolagem horizontal
+ok - menu móvel abre com aria-expanded
+ok - Esc fecha o menu e devolve o foco
+ok - sem erros de console (nenhum)
+ok - sem respostas 4xx/5xx locais (nenhuma)
+ok - nenhum dado de negócio em localStorage
+ok - sair volta para a tela de entrada
