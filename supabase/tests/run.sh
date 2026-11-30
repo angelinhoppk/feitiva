@@ -12,5 +12,8 @@ P="psql -X -q -v ON_ERROR_STOP=1 -h $D -p $PORT -U postgres -d postgres"
 $P -f supabase/tests/00_local_auth_shim.sql
 for f in supabase/migrations/*.sql; do $P -f "$f"; done
 $P -f supabase/seed.sql
-$P -o /dev/null -f supabase/tests/10_rules.sql 2>&1 | sed "s/^psql:[^ ]* NOTICE:  //"
+for t in 10_rules 40_p0_regression; do
+  $P -o /dev/null -f supabase/tests/$t.sql 2>&1 | sed "s/^psql:[^ ]* NOTICE:  //"
+done
+PGOPTIONS="-c mr.cases=$(node tests/parity-cases.mjs)" $P -o /dev/null -f supabase/tests/30_parity.sql 2>&1 | sed "s/^psql:[^ ]* NOTICE:  //"
 PGHOST=$D PGPORT=$PORT bash supabase/tests/20_concurrency.sh
