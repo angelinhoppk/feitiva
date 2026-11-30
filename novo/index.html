@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#F3F2EE">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Feitiva | Design que se sente. Sistemas que funcionam."><meta property="og:description" content="Estúdio de design e engenharia: criamos o site que o seu cliente vê e o painel que a sua equipe usa, no mesmo projeto.">
+<meta property="og:url" content="https://feitiva.com.br/novo/">
 <meta property="og:image" content="https://feitiva.com.br/assets/img/clinic-site.webp">
 <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
 <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -110,10 +111,18 @@
 <ul><li class="grid sol-row" data-rv><span class="num">01</span><h3>Sites e landing pages</h3><p>Quando o cliente procura você no Google e não encontra nada que passe confiança.</p></li><li class="grid sol-row" data-rv><span class="num">02</span><h3>Sistemas administrativos</h3><p>Quando a agenda vive no caderno e os pedidos se perdem no WhatsApp.</p></li><li class="grid sol-row" data-rv><span class="num">03</span><h3>Plataformas integradas</h3><p>Quando o site e a operação precisam falar a mesma língua, sem retrabalho.</p></li><li class="grid sol-row" data-rv><span class="num">04</span><h3>Automação</h3><p>Quando alguém passa horas repetindo a mesma tarefa toda semana.</p></li><li class="grid sol-row" data-rv><span class="num">05</span><h3>Desenvolvimento sob medida</h3><p>Quando nenhuma ferramenta pronta encaixa no jeito que a sua empresa trabalha.</p></li></ul>
 </div></section>
 <section class="sec" id="contato"><div class="wrap grid cta">
-<h2 class="serif">Tem um projeto em <em>mente</em><span class="dot">?</span></h2>
-<div class="side"><p>Conte o que você precisa. Respondemos com os próximos passos e um orçamento claro.</p>
-<a class="btn" href="https://wa.me/5511915367166?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Feitiva." target="_blank" rel="noopener">Conversar pelo WhatsApp</a>
-<a class="link" href="mailto:contact.feitiva@gmail.com" style="align-self:flex-start">contact.feitiva@gmail.com</a></div>
+<div class="cta-h"><h2 class="serif">Tem um projeto em <em>mente</em><span class="dot">?</span></h2>
+<p>Conte o que você precisa. Respondemos com os próximos passos e um orçamento claro.</p>
+<p class="cta-direct"><a class="link" href="https://wa.me/5511915367166?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Feitiva." target="_blank" rel="noopener">WhatsApp (11) 91536-7166</a><a class="link" href="mailto:contact.feitiva@gmail.com">contact.feitiva@gmail.com</a></p></div>
+<form class="cform" data-contact-form novalidate>
+<div class="field"><label for="cf-name">Nome</label><input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120"><p class="field-error" id="cf-name-error"></p></div>
+<div class="field"><label for="cf-company">Empresa</label><input id="cf-company" name="company" type="text" autocomplete="organization" required maxlength="120"><p class="field-error" id="cf-company-error"></p></div>
+<div class="field"><label for="cf-email">E-mail</label><input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="160"><p class="field-error" id="cf-email-error"></p></div>
+<div class="field"><label for="cf-type">Tipo de projeto</label><select id="cf-type" name="projectType" required><option value="">Selecione</option><option>Website ou landing page</option><option>Sistema ou painel administrativo</option><option>Site integrado a um sistema</option><option>Automação de processos</option><option>Feitiva Clinic</option><option>Ainda não sei</option></select><p class="field-error" id="cf-type-error"></p></div>
+<div class="field wide"><label for="cf-message">O que você precisa</label><textarea id="cf-message" name="message" rows="5" required maxlength="2000" placeholder="O que você quer resolver, quem vai usar e se existe algum prazo."></textarea><p class="field-error" id="cf-message-error"></p></div>
+<div class="hp" aria-hidden="true"><label for="cf-website">Deixe este campo em branco</label><input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+<div class="wide cform-foot"><button class="btn" type="submit" data-submit>Enviar mensagem</button><p class="form-status" data-form-status role="status" aria-live="polite"></p></div>
+</form>
 </div></section>
 </main>
 <footer class="ftr"><div class="wrap">
@@ -121,6 +130,7 @@
 <nav aria-label="Rodapé"><a href="/novo/projetos/">Projetos</a><a href="/novo/#solucoes">Soluções</a><a href="https://wa.me/5511915367166?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Feitiva." target="_blank" rel="noopener">WhatsApp</a><a href="https://instagram.com/feitiva.br" target="_blank" rel="noopener">Instagram</a><a href="mailto:contact.feitiva@gmail.com">contact.feitiva@gmail.com</a></nav>
 <p style="align-self:flex-end">© 2026 Feitiva</p>
 </div></footer>
+<script src="/assets/js/config.js" defer></script>
 <script src="/novo/assets/site.js" defer></script>
 </body>
 </html>

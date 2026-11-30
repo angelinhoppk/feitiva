@@ -392,3 +392,27 @@ a:hover .shot img{transform:scale(1.025)}
 .pj-nail .n-mob{grid-column:9/span 4;grid-row:2/span 2}
 .pj-nail .n-mob .ph{aspect-ratio:3/5!important}
 .c-mob img,.ch-mob img,.n-mob img,.ix-th img{object-position:top}
+
+/* FEI-001: contact form restored (same fields and behaviour as production) */
+.cta{row-gap:40px;align-items:start}
+.cta .cta-h{grid-column:1/span 5;display:flex;flex-direction:column;gap:20px}
+.cta .cta-h h2{font-size:clamp(48px,5.4vw,84px);line-height:.95}
+.cta .cta-h p{color:var(--ink2)}
+.cta-direct{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.cform{grid-column:7/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px}
+.cform .wide{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-size:13px;color:var(--ink2)}
+.field input,.field select,.field textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--line2);border-radius:2px;background:var(--white);color:var(--ink);font:400 16px/1.4 var(--sans)}
+.field textarea{resize:vertical;min-height:132px}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{outline:2px solid var(--amber);outline-offset:1px;border-color:var(--ink)}
+.field.has-error input,.field.has-error select,.field.has-error textarea{border-color:#a3402f}
+.field-error{min-height:0;font-size:13px;color:#a3402f}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.cform-foot{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.cform-foot .btn{border:0;cursor:pointer;font-family:var(--sans)}
+.cform-foot .btn:disabled{opacity:.6;cursor:wait}
+.form-status{font-size:14px;color:var(--ink2)}
+.form-status.is-error{color:#a3402f}.form-status.is-success{color:#2f6b45}
+@media (max-width:900px){.cta .cta-h,.cform{grid-column:1/-1}}
+@media (max-width:560px){.cform{grid-template-columns:1fr}}

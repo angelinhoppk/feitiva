@@ -124,6 +124,7 @@ def page(title, desc, body, path, cur=''):
 <meta name="theme-color" content="#F3F2EE">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="https://feitiva.com.br{B}{path}">
 <meta property="og:image" content="https://feitiva.com.br/assets/img/clinic-site.webp">
 <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
 <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -152,6 +153,7 @@ def page(title, desc, body, path, cur=''):
 <nav aria-label="Rodapé"><a href="{B}projetos/">Projetos</a><a href="{B}#solucoes">Soluções</a><a href="{WA}" target="_blank" rel="noopener">WhatsApp</a><a href="https://instagram.com/feitiva.br" target="_blank" rel="noopener">Instagram</a><a href="mailto:{MAIL}">{MAIL}</a></nav>
 <p style="align-self:flex-end">© 2026 Feitiva</p>
 </div></footer>
+<script src="/assets/js/config.js" defer></script>
 <script src="{B}assets/site.js" defer></script>
 </body>
 </html>
@@ -243,11 +245,21 @@ def work():
 
 
 def cta():
+    types = ['Website ou landing page', 'Sistema ou painel administrativo', 'Site integrado a um sistema', 'Automação de processos', 'Feitiva Clinic', 'Ainda não sei']
+    opts = ''.join(f'<option>{t}</option>' for t in types)
     return f'''<section class="sec" id="contato"><div class="wrap grid cta">
-<h2 class="serif">Tem um projeto em <em>mente</em><span class="dot">?</span></h2>
-<div class="side"><p>Conte o que você precisa. Respondemos com os próximos passos e um orçamento claro.</p>
-<a class="btn" href="{WA}" target="_blank" rel="noopener">Conversar pelo WhatsApp</a>
-<a class="link" href="mailto:{MAIL}" style="align-self:flex-start">{MAIL}</a></div>
+<div class="cta-h"><h2 class="serif">Tem um projeto em <em>mente</em><span class="dot">?</span></h2>
+<p>Conte o que você precisa. Respondemos com os próximos passos e um orçamento claro.</p>
+<p class="cta-direct"><a class="link" href="{WA}" target="_blank" rel="noopener">WhatsApp (11) 91536-7166</a><a class="link" href="mailto:{MAIL}">{MAIL}</a></p></div>
+<form class="cform" data-contact-form novalidate>
+<div class="field"><label for="cf-name">Nome</label><input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120"><p class="field-error" id="cf-name-error"></p></div>
+<div class="field"><label for="cf-company">Empresa</label><input id="cf-company" name="company" type="text" autocomplete="organization" required maxlength="120"><p class="field-error" id="cf-company-error"></p></div>
+<div class="field"><label for="cf-email">E-mail</label><input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="160"><p class="field-error" id="cf-email-error"></p></div>
+<div class="field"><label for="cf-type">Tipo de projeto</label><select id="cf-type" name="projectType" required><option value="">Selecione</option>{opts}</select><p class="field-error" id="cf-type-error"></p></div>
+<div class="field wide"><label for="cf-message">O que você precisa</label><textarea id="cf-message" name="message" rows="5" required maxlength="2000" placeholder="O que você quer resolver, quem vai usar e se existe algum prazo."></textarea><p class="field-error" id="cf-message-error"></p></div>
+<div class="hp" aria-hidden="true"><label for="cf-website">Deixe este campo em branco</label><input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+<div class="wide cform-foot"><button class="btn" type="submit" data-submit>Enviar mensagem</button><p class="form-status" data-form-status role="status" aria-live="polite"></p></div>
+</form>
 </div></section>'''
 
 

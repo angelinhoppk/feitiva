@@ -121,6 +121,55 @@
     apply([].some.call(fb, function (x) { return x.dataset.filter === start; }) ? start : 'todos', false);
   }
 
+  // contact form: same behaviour as the production site (config in /assets/js/config.js)
+  var form = d.querySelector('[data-contact-form]');
+  if (form) {
+    var cfg = window.FEITIVA_SITE_CONFIG || {}, email = (cfg.contact && cfg.contact.email) || '';
+    var endpoint = cfg.form && typeof cfg.form.endpointUrl === 'string' ? cfg.form.endpointUrl.trim() : '';
+    var mode = /^https:\/\//.test(endpoint) ? 'endpoint' : email ? 'email' : 'none';
+    var statusEl = form.querySelector('[data-form-status]'), submit = form.querySelector('[data-submit]');
+    var setStatus = function (msg, type) { statusEl.textContent = msg; statusEl.className = 'form-status' + (type ? ' is-' + type : ''); };
+    if (mode === 'email') submit.textContent = 'Preparar e-mail';
+    if (mode === 'none') setStatus('O envio por este formulário ainda não está ativo.');
+    var rules = {
+      name: function (v) { return v.length >= 2 ? '' : 'Informe seu nome.'; },
+      company: function (v) { return v.length >= 2 ? '' : 'Informe o nome da empresa.'; },
+      email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Informe um e-mail válido, como nome@empresa.com.br.'; },
+      projectType: function (v) { return v ? '' : 'Escolha o tipo de projeto.'; },
+      message: function (v) { return v.length >= 10 ? '' : 'Descreva a necessidade em pelo menos uma frase.'; }
+    };
+    var inputs = [].filter.call(form.querySelectorAll('input[name],select[name],textarea[name]'), function (el) { return el.name in rules; });
+    var check = function (el) {
+      var msg = rules[el.name](el.value.trim()), err = d.getElementById(el.id + '-error');
+      el.closest('.field').classList.toggle('has-error', !!msg); if (err) err.textContent = msg;
+      if (msg) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', err.id); } else el.removeAttribute('aria-invalid');
+      return !msg;
+    };
+    inputs.forEach(function (el) {
+      el.addEventListener('blur', function () { if (el.value.trim()) check(el); });
+      el.addEventListener('input', function () { if (el.closest('.field').classList.contains('has-error')) check(el); });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var bad = inputs.filter(function (el) { return !check(el); });
+      if (bad.length) { bad[0].focus(); setStatus('Revise os campos destacados.', 'error'); return; }
+      var data = {}; inputs.forEach(function (el) { data[el.name] = el.value.trim(); }); data.website = form.querySelector('#cf-website').value;
+      if (mode === 'none') { setStatus('O envio por este formulário ainda não está ativo.', 'error'); return; }
+      if (mode === 'email') {
+        var subject = 'Novo projeto: ' + data.projectType + ' | ' + data.company;
+        var body = ['Nome: ' + data.name, 'Empresa: ' + data.company, 'E-mail: ' + data.email, 'Tipo de projeto: ' + data.projectType, '', data.message].join('\n');
+        window.location.href = 'mailto:' + email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        setStatus('Abrimos o seu aplicativo de e-mail com a mensagem pronta. Falta só enviar.', 'success');
+        return;
+      }
+      submit.disabled = true; setStatus('Enviando mensagem...');
+      fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, data, { source: 'site-feitiva' })) })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); form.reset(); setStatus('Mensagem enviada. Retornaremos pelo e-mail informado.', 'success'); })
+        .catch(function () { setStatus(email ? 'Não foi possível enviar agora. Tente novamente ou escreva para ' + email + '.' : 'Não foi possível enviar agora. Tente novamente em alguns minutos.', 'error'); })
+        .then(function () { submit.disabled = false; });
+    });
+  }
+
   // only now hide/animate things that depend on this script
   root.classList.add('ready');
 })();
