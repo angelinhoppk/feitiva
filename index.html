@@ -626,7 +626,7 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
 
   let seen = false;
   try { seen = sessionStorage.getItem('mr-intro') === '1'; sessionStorage.setItem('mr-intro', '1'); } catch (e) {}
-  if (!seen && !reduce) play();
+  if (!seen && !reduce && window.top === window) play(); // dentro de prévia (iframe) não toca a abertura
 }
 </script>
 </body>
