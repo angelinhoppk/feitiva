@@ -25,7 +25,7 @@
       // never leave focus inside the now-hidden menu
       var id = a.hash && a.pathname === location.pathname ? a.hash.slice(1) : '', t = id && d.getElementById(id);
       if (t) { t.setAttribute('tabindex', '-1'); setTimeout(function () { t.focus({ preventScroll: true }); }, 0); }
-      else if (a.target !== '_blank') b.focus();
+      else b.focus();
     });
     d.addEventListener('keydown', function (e) {
       if (!isOpen()) return;
@@ -153,13 +153,15 @@
       e.preventDefault();
       var bad = inputs.filter(function (el) { return !check(el); });
       if (bad.length) { bad[0].focus(); setStatus('Revise os campos destacados.', 'error'); return; }
-      var data = {}; inputs.forEach(function (el) { data[el.name] = el.value.trim(); }); data.website = form.querySelector('#cf-website').value;
+      var data = {}; inputs.forEach(function (el) { data[el.name] = el.value.trim(); });
+      // honeypot: humans never fill it; drop the submission quietly in every mode
+      if (form.querySelector('#cf-website').value) { form.reset(); setStatus('Mensagem recebida.', 'success'); return; }
       if (mode === 'none') { setStatus('O envio por este formulário ainda não está ativo.', 'error'); return; }
       if (mode === 'email') {
         var subject = 'Novo projeto: ' + data.projectType + ' | ' + data.company;
         var body = ['Nome: ' + data.name, 'Empresa: ' + data.company, 'E-mail: ' + data.email, 'Tipo de projeto: ' + data.projectType, '', data.message].join('\n');
         window.location.href = 'mailto:' + email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-        setStatus('Abrimos o seu aplicativo de e-mail com a mensagem pronta. Falta só enviar.', 'success');
+        setStatus('Preparamos a mensagem para o seu aplicativo de e-mail. Se ele não abrir, escreva para ' + email + ' ou chame no WhatsApp.', 'success');
         return;
       }
       submit.disabled = true; setStatus('Enviando mensagem...');

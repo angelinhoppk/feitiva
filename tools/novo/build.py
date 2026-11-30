@@ -12,14 +12,15 @@ STATUS = {'cli': ('●', 'Projeto de cliente', 'cli'), 'dev': ('◐', 'Produto e
 
 P = [
  dict(slug='consultorio-neuropsicologia', name='Consultório de neuropsicologia', st='cli', cats='sites sistemas integradas', short='Site + painel',
-      desc='Site e painel para um consultório de neuropsicologia: agenda com vários períodos por dia e relatórios por paciente.',
-      tags='Site · Painel · Agenda · Relatórios', stack='React · Vite · Supabase · Hostinger', para='Consultório de neuropsicologia',
-      media=dict(kind='typo', big='Agenda, pacientes e relatórios num lugar só.', items=['Site', 'Painel', 'Agenda', 'Relatórios', 'WhatsApp']),
-      problem='A agenda ficava espalhada entre caderno e WhatsApp, e os relatórios de atendimento não tinham um lugar fixo. Era preciso um site para apresentar o trabalho e um painel simples para o dia a dia.',
-      out=('O site apresenta o consultório.', 'Abordagem, atendimentos e contato, com visual verde e branco e o WhatsApp a um toque.'),
-      inn=('O painel organiza a rotina.', 'Agenda com vários períodos no mesmo dia e relatórios de atendimento por paciente, em ordem alfabética. Acesso só pela profissional.'),
-      feats=[('Agenda flexível', 'Mais de um período de atendimento por dia.'), ('Relatórios por paciente', 'Histórico organizado em ordem alfabética.'), ('WhatsApp com um toque', 'A mensagem sai pronta pelo app, sem automação.'), ('Dados separados', 'Banco próprio, isolado dos outros projetos.')],
-      demo=None, demo_note='O painel guarda dados reais de pacientes, por isso não tem demonstração pública.'),
+      desc='Site público e painel privado para um consultório de neuropsicologia: pedido de horário, agenda com vários períodos por dia e relatórios de sessão por paciente.',
+      tags='Site · Painel · Agenda · Relatórios', stack='Vite · Supabase · Hostinger', para='Consultório de neuropsicologia',
+      media=dict(kind='typo', big='Agenda, pacientes e relatórios num lugar só.', items=['Site', 'Painel', 'Agenda', 'Relatórios', 'Pedido de horário']),
+      problem='Era preciso um site para apresentar o trabalho e receber pedidos de horário, e um painel para organizar agenda e relatórios num lugar só, com acesso restrito.',
+      out=('O site apresenta o consultório.', 'Apresentação da profissional, página de avaliação neuropsicológica e pedido de horário online.'),
+      inn=('O painel organiza a rotina.', 'Agenda com vários períodos no mesmo dia, pedidos vindos do site para confirmar e relatórios de sessão por paciente, com histórico de versões. Acesso restrito à equipe autorizada.'),
+      feats=[('Agenda flexível', 'Mais de um período de atendimento por dia.'), ('Pedidos do site', 'Chegam como pendentes e são confirmados no painel.'), ('Relatórios de sessão', 'Por paciente, com histórico de versões.'), ('Acesso restrito', 'Regras de acesso no banco (RLS) em todas as tabelas.')],
+      demo=None, demo_note='O painel guarda dados reais de pacientes, por isso não tem demonstração pública.',
+      og=None),
  dict(slug='feitiva-clinic', name='Feitiva Clinic', st='dev', cats='sistemas integradas', short='Site + painel para clínicas',
       desc='Plataforma para clínicas: o paciente pede um dia pelo site e a clínica confirma horário e profissional no painel.',
       tags='Site · Painel · Multi-clínica', stack='Supabase · Vercel', para='Clínicas e consultórios',
@@ -29,7 +30,8 @@ P = [
       out=('O paciente conhece a clínica e pede um dia.', 'Especialidades, equipe e contato com a identidade de cada clínica. O pedido é conferido antes de ser enviado.'),
       inn=('A clínica confirma horário e profissional no painel.', 'Login para a equipe, regras de acesso no banco e cada clínica vendo apenas os próprios dados.'),
       feats=[('Agendamento online', 'O paciente escolhe a especialidade e o dia.'), ('Gestão de pedidos', 'Status de cada solicitação num lugar só.'), ('Equipe e especialidades', 'Cadastro feito pela própria clínica.'), ('Dados protegidos', 'Acesso por login e por clínica.')],
-      demo='https://feitiva-clinic.vercel.app', demo_note='Clínica Aurora: ambiente de demonstração, só com dados fictícios.'),
+      demo='https://feitiva-clinic.vercel.app', demo_note='Clínica Aurora: ambiente de demonstração, só com dados fictícios.',
+      og='https://feitiva.com.br/assets/img/clinic-site.webp'),
  dict(slug='maison-rose', name='Maison Rosé', st='con', cats='sites', short='Confeitaria',
       desc='Confeitaria com cardápio de bolos, bolo assinatura em camadas e encomenda que chega pronta no WhatsApp.',
       tags='Site · Encomendas', stack='HTML · CSS · JavaScript', para='Confeitarias e pâtisseries',
@@ -37,7 +39,8 @@ P = [
       problem='Encomenda de bolo costuma virar uma conversa longa: sabor, tamanho, data, retirada. O site resolve isso antes de chegar no WhatsApp.',
       out=('O cliente escolhe o bolo e monta a encomenda.', 'Cardápio com preços, o bolo assinatura com as camadas por dentro e um formulário que manda o pedido pronto.'),
       feats=[('Cardápio com preços', 'Bolos organizados e fáceis de comparar.'), ('Bolo assinatura', 'As camadas mostradas por dentro.'), ('Encomenda guiada', 'Sabor, tamanho e data num formulário.'), ('Pedido no WhatsApp', 'A mensagem já sai completa.')],
-      demo='https://maison-rose.feitiva.com.br/', demo_note='Marca fictícia, criada para demonstração.'),
+      demo='https://maison-rose.feitiva.com.br/', demo_note='Marca fictícia, criada para demonstração.',
+      og=f'https://maison-rose.feitiva.com.br/img/og.jpg', cap_d='maison-rose-desktop', cap_m='maison-rose-mobile'),
  dict(slug='na-chapa-burger', name='Na Chapa Burger', st='con', cats='sites', short='Hamburgueria',
       desc='Cardápio com carrinho, taxa por bairro e aviso de aberto ou fechado. Pedido direto no WhatsApp, sem taxa de aplicativo.',
       tags='Site · Pedidos', stack='HTML · CSS · JavaScript', para='Hamburguerias e delivery',
@@ -45,7 +48,8 @@ P = [
       problem='Aplicativos de entrega cobram uma parte de cada pedido. Um cardápio próprio leva o cliente direto para o WhatsApp da loja.',
       out=('O cliente monta o pedido e envia.', 'Carrinho, taxa de entrega por bairro e aviso de aberto ou fechado conforme o horário.'),
       feats=[('Carrinho', 'Itens, quantidades e observações.'), ('Taxa por bairro', 'Calculada antes de enviar.'), ('Aberto ou fechado', 'Segue o horário da loja.'), ('Sem taxa de app', 'O pedido vai direto para o WhatsApp.')],
-      demo=B.replace('/novo/', '/') + 'portfolio/hamburgueria/', demo_note='Marca fictícia, criada para demonstração.'),
+      demo=B.replace('/novo/', '/') + 'portfolio/hamburgueria/', demo_note='Marca fictícia, criada para demonstração.',
+      og='https://feitiva.com.br/assets/img/hamburgueria-site.webp'),
  dict(slug='rose-nail-studio', name='Rosé Nail Studio', st='con', cats='sites', short='Estúdio de unhas',
       desc='Serviços com preço, galeria e agendamento em que a cliente escolhe serviço, dia e período.',
       tags='Site · Agendamento', stack='HTML · CSS · JavaScript', para='Estúdios de beleza',
@@ -53,7 +57,8 @@ P = [
       problem='Responder um por um quanto custa e se tem horário toma o dia de quem atende. O site responde as duas perguntas antes da conversa.',
       out=('A cliente escolhe o serviço e o horário.', 'Serviços com preço, galeria de trabalhos e um pedido de agendamento que chega no WhatsApp do estúdio.'),
       feats=[('Serviços com preço', 'Sem precisar perguntar.'), ('Galeria', 'Trabalhos do estúdio em destaque.'), ('Agendamento', 'Serviço, dia e período.'), ('Pedido no WhatsApp', 'Chega pronto para confirmar.')],
-      demo='/portfolio/unhas/', demo_note='Marca fictícia, criada para demonstração.'),
+      demo='/portfolio/unhas/', demo_note='Marca fictícia, criada para demonstração.',
+      og='https://feitiva.com.br/assets/img/unhas-site.webp'),
  dict(slug='kori', name='Kōri', st='con', cats='sites', short='Marca de bebidas',
       desc='Marca de bebidas geladas: cardápio por categoria, sacola, lojas com horário e edição limitada com contagem regressiva.',
       tags='Site · Pedidos', stack='HTML · CSS · JavaScript', para='Marcas de bebidas e cafeterias',
@@ -61,7 +66,8 @@ P = [
       problem='Uma marca com várias lojas precisa mostrar o cardápio, onde comprar e o que é novidade, sem parecer um catálogo genérico.',
       out=('O cliente escolhe a bebida e a loja.', 'Cardápio por categoria, sacola de pedidos, lojas com horário de funcionamento e uma edição limitada com contagem regressiva.'),
       feats=[('Cardápio por categoria', 'Fácil de navegar no celular.'), ('Sacola', 'Pedido montado antes de enviar.'), ('Lojas e horários', 'Aberto ou fechado em cada uma.'), ('Edição limitada', 'Com contagem regressiva.')],
-      demo='/demos/kori/', demo_note='Marca fictícia, criada para demonstração.'),
+      demo='/demos/kori/', demo_note='Marca fictícia, criada para demonstração.',
+      og='https://feitiva.com.br/novo/assets/img/kori-desktop.webp', cap_d='kori-desktop', cap_m='kori-mobile'),
 ]
 # corrige o link da hamburgueria (fica na raiz do site atual)
 P[3]['demo'] = '/portfolio/hamburgueria/'
@@ -104,12 +110,23 @@ def poster(p, ratio):
             f'<p class="pn">{e(p["name"])}</p><button type="button" class="pv">Ver prévia ao vivo</button></div>')
 
 
+CAPS = {'d': (792, 495, '16/10', 'no computador'), 'm': (390, 844, '390/844', 'no celular')}
+
+
+def capture(p, k, ratio=None, lazy=True):
+    """Real screenshot of the live project site, taken from the browser (no mock frames)."""
+    w, h, r, where = CAPS[k]
+    src = f'{B}assets/img/{p["cap_" + k]}.webp'
+    return (f'<div class="ph" style="aspect-ratio:{ratio or r}"><img src="{src}" alt="Captura da página inicial do site {e(p["name"])} {where}." '
+            f'width="{w}" height="{h}"{LZ if lazy else ""} decoding="async"></div><figcaption>Captura real do site {where}</figcaption>')
+
+
 def tag(p):
     s = STATUS[p['st']]
     return f'<span class="tag {s[2]}">{s[0]} {s[1]}</span>'
 
 
-def page(title, desc, body, path, cur=''):
+def page(title, desc, body, path, cur='', og='https://feitiva.com.br/assets/img/clinic-site.webp'):
     nav = [('Projetos', B + 'projetos/'), ('Soluções', B + '#solucoes'), ('Estúdio', B + '#estudio'), ('Contato', B + '#contato')]
     nv = ''.join(f'<a href="{u}"{" aria-current=page" if cur == n else ""}><span class="k">0{i+1}</span>{n}</a>' for i, (n, u) in enumerate(nav))
     mv = ''.join(f'<li><a href="{u}"{" aria-current=page" if cur == n else ""}><span class="k">0{i+1}</span>{n}</a></li>' for i, (n, u) in enumerate(nav))
@@ -125,7 +142,7 @@ def page(title, desc, body, path, cur=''):
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="https://feitiva.com.br{B}{path}">
-<meta property="og:image" content="https://feitiva.com.br/assets/img/clinic-site.webp">
+{f'<meta property="og:image" content="{og}">' if og else ''}
 <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
 <link rel="preload" href="/assets/fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/albert-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -201,7 +218,7 @@ def work():
 <a class="m-hero" href="{u(mr)}" tabindex="-1" aria-hidden="true">{pimg(MR + 'hero-1600.webp', 1600, 900, '', '21/9')}</a>
 {pcap(1, mr, 'Pâtisserie com fotografia em rosa empoeirado, bolo assinatura em camadas e encomenda guiada até o WhatsApp.')}
 <div class="m-d1">{pimg(MR + 'bolo-cortado.webp', 900, 900, 'Bolo da Maison Rosé cortado, mostrando as camadas.', '1/1')}</div>
-<div class="m-d2">{pimg(MR + 'detalhe.webp', 620, 775, 'Detalhe de confeitaria da Maison Rosé.', '4/5')}</div>
+<figure class="m-d2 capt">{capture(mr, 'm', '4/5')}</figure>
 </div></article>
 
 <article class="pj pj-clinic" data-rv><div class="wrap grid">
@@ -226,18 +243,18 @@ def work():
 </div></article>
 
 <article class="pj pj-kori" data-rv><div class="wrap grid">
-<div class="k-hero">{pimg(UN + '1676506739319-70bff65bfc48?auto=format&fit=crop&w=900&h=1125&q=80', 900, 1125, 'Bebida gelada servida no gelo, imagem de abertura da Kōri.', '4/5')}</div>
+<figure class="k-hero capt">{capture(ko, 'm', '4/5')}</figure>
 <ul class="k-drinks" aria-label="Cardápio da Kōri">{dk}</ul>
 {pcap(5, ko, 'Marca de bebidas geladas: cada bebida tem a sua cor, com sacola de pedidos e lojas com horário.')}
-<p class="k-note">Fotografias do Unsplash usadas no próprio site da Kōri. <a href="/demos/kori/" target="_blank" rel="noopener">Abrir o site ↗</a></p>
+<p class="k-note">À esquerda, captura real do site. As fotos das bebidas são do Unsplash e são as mesmas usadas no site da Kōri. <a href="/demos/kori/" target="_blank" rel="noopener">Abrir o site ↗</a></p>
 </div></article>
 
 <article class="pj pj-neuro" data-rv><div class="wrap grid">
-{pcap(6, ne, 'Site público e painel privado para uma profissional de neuropsicologia, em uso no dia a dia.')}
+{pcap(6, ne, 'Site público e painel privado para uma profissional de neuropsicologia, publicados e em uso.')}
 <div class="ne-flow" aria-label="Como o projeto funciona">
-<div><p class="eyebrow">Site público</p><ul><li>Apresentação e abordagem</li><li>Atendimentos</li><li>Contato pelo WhatsApp</li></ul></div>
+<div><p class="eyebrow">Site público</p><ul><li>Apresentação da profissional</li><li>Avaliação neuropsicológica</li><li>Pedido de horário online</li></ul></div>
 <span class="ne-arrow" aria-hidden="true">→</span>
-<div><p class="eyebrow">Painel da profissional</p><ul><li>Agenda com vários períodos por dia</li><li>Relatórios por paciente</li><li>Acesso só da profissional</li></ul></div>
+<div><p class="eyebrow">Painel da profissional</p><ul><li>Agenda com vários períodos por dia</li><li>Relatórios de sessão por paciente</li><li>Acesso restrito à equipe</li></ul></div>
 </div>
 <p class="ne-note">O painel guarda dados reais de pacientes, por isso não mostramos telas dele.</p>
 </div></article>
@@ -251,6 +268,7 @@ def cta():
 <div class="cta-h"><h2 class="serif">Tem um projeto em <em>mente</em><span class="dot">?</span></h2>
 <p>Conte o que você precisa. Respondemos com os próximos passos e um orçamento claro.</p>
 <p class="cta-direct"><a class="link" href="{WA}" target="_blank" rel="noopener">WhatsApp (11) 91536-7166</a><a class="link" href="mailto:{MAIL}">{MAIL}</a></p></div>
+<p class="cform-nojs">O formulário precisa de JavaScript. Fale com a gente pelo WhatsApp ou pelo e-mail ao lado.</p>
 <form class="cform" data-contact-form novalidate>
 <div class="field"><label for="cf-name">Nome</label><input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120"><p class="field-error" id="cf-name-error"></p></div>
 <div class="field"><label for="cf-company">Empresa</label><input id="cf-company" name="company" type="text" autocomplete="organization" required maxlength="120"><p class="field-error" id="cf-company-error"></p></div>
@@ -316,10 +334,10 @@ def home():
 THUMB = {
     'consultorio-neuropsicologia': None,
     'feitiva-clinic': ('/assets/img/clinic-admin.webp', 1600, 1000, 'Painel do Feitiva Clinic com solicitações de agendamento.'),
-    'maison-rose': ('https://maison-rose.feitiva.com.br/img/hero-1600.webp', 1600, 900, 'Bolo de framboesa da Maison Rosé.'),
+    'maison-rose': ('/novo/assets/img/maison-rose-desktop.webp', 792, 495, 'Captura da página inicial do site da Maison Rosé.'),
     'na-chapa-burger': ('/assets/img/hamburgueria-site.webp', 1600, 1000, 'Site da Na Chapa Burger.'),
     'rose-nail-studio': ('/assets/img/unhas-site.webp', 1600, 1000, 'Site do Rosé Nail Studio.'),
-    'kori': ('https://images.unsplash.com/photo-1676506739319-70bff65bfc48?auto=format&fit=crop&w=1200&h=750&q=80', 1200, 750, 'Bebida gelada da Kōri.'),
+    'kori': ('/novo/assets/img/kori-desktop.webp', 792, 495, 'Captura da página inicial do site da Kōri.'),
 }
 KIND = {'sites': 'Website', 'sistemas': 'Sistema', 'integradas': 'Solução integrada'}
 
@@ -362,7 +380,10 @@ def case(i, p):
     m = p['media']
     hero = media(m, ratio='21/9', lazy=False, phone=False)
     side_imgs = ''
-    if m['kind'] in ('img', 'live', 'photo'):
+    if p.get('cap_d'):
+        side_imgs = (f'<figure class="m1 capt" data-rv>{capture(p, "d")}</figure>'
+                     f'<figure class="m2 capt" data-rv>{capture(p, "m")}</figure>')
+    elif m['kind'] in ('img', 'live', 'photo'):
         side_imgs = f'<div class="m1" data-rv>{media(m, phone=False)}</div><div class="m2" data-rv>{phone_media(m, "9/19")}</div>'
     else:
         side_imgs = f'<div class="m1" style="grid-column:6/span 7" data-rv>{media(m)}</div>'
@@ -393,12 +414,14 @@ def case(i, p):
 {inside}
 <section class="wrap demo"><div><p class="eyebrow">Demonstração</p><h2 class="serif">{dh}</h2><p class="note">{e(p["demo_note"])}</p></div>{demo}</section>
 <a class="wrap next" href="{B}projetos/{nxt["slug"]}/"><span><span class="eyebrow" style="display:block;margin-bottom:16px">Próximo projeto</span><span class="t">{e(nxt["name"])}</span></span><span style="font-size:28px" aria-hidden="true">→</span></a>'''
-    write(f'projetos/{p["slug"]}/index.html', page(f'{p["name"]} | Projetos Feitiva', p['desc'], body, f'projetos/{p["slug"]}/', 'Projetos'))
+    og = p['og'] if 'og' in p else 'https://feitiva.com.br/assets/img/clinic-site.webp'
+    write(f'projetos/{p["slug"]}/index.html', page(f'{p["name"]} | Projetos Feitiva', p['desc'], body, f'projetos/{p["slug"]}/', 'Projetos', og))
 
 
 if __name__ == '__main__':
     shutil.rmtree(OUT, ignore_errors=True)
     src = os.path.join(os.path.dirname(__file__), 'src')
+    shutil.copytree(os.path.join(src, 'img'), os.path.join(OUT, 'assets', 'img'))
     for f in ('site.css', 'site.js'):
         os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
         shutil.copy(os.path.join(src, f), os.path.join(OUT, 'assets', f))

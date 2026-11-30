@@ -416,3 +416,18 @@ a:hover .shot img{transform:scale(1.025)}
 .form-status.is-error{color:#a3402f}.form-status.is-success{color:#2f6b45}
 @media (max-width:900px){.cta .cta-h,.cform{grid-column:1/-1}}
 @media (max-width:560px){.cform{grid-template-columns:1fr}}
+
+/* FEI-001-R1 */
+.capt{margin:0;display:flex;flex-direction:column;gap:8px}
+.capt figcaption{font-size:12px;letter-spacing:.04em;color:var(--muted)}
+.pj-maison .m-d2.capt{border:0}
+.pj-maison .m-d2 .ph{border:8px solid var(--paper)}
+/* without the script the form cannot send: hide it and point to direct contacts */
+.cform-nojs{grid-column:7/-1;font-size:15px;color:var(--ink2)}
+.ready .cform-nojs{display:none}
+html:not(.ready) .cform{display:none}
+@media (max-width:900px){.cform-nojs{grid-column:1/-1}}
+/* long Portuguese words ("neuropsicologia") must not overflow narrow phones */
+.ph1{font-size:clamp(42px,9vw,128px)}
+.ph1,.next .t,.pj-t,.ix-nm{overflow-wrap:break-word;hyphens:auto}
+@media (max-width:560px){.next .t{font-size:clamp(36px,10vw,56px)}}
