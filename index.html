@@ -76,18 +76,17 @@ em{font-style:italic}
 
 /* hero */
 .hero{position:relative;height:clamp(640px,100vh,940px);color:#fff;background:var(--wine);overflow:hidden}
-.hero picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:64% 62%;transform:scale(1.04);animation:settle 1.8s cubic-bezier(.2,.7,.2,1) forwards}
+.hero picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:64% 62%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(43,22,26,.55) 0%,rgba(43,22,26,.32) 34%,rgba(43,22,26,0) 56%),linear-gradient(180deg,rgba(43,22,26,.35),rgba(43,22,26,0) 22%)}
 .hero-copy{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;max-width:1440px;margin:0 auto;padding:80px var(--pad) 0}
 .hero-copy>*{max-width:560px}
 .hero-copy>h1{max-width:760px}
 .hero .label{color:#f6e6e9;font-size:23px}
-.hero h1{font-size:clamp(46px,5.6vw,86px);line-height:1}
+.hero h1{font-size:clamp(44px,4.9vw,74px);line-height:1.02}
 .hero p{font-size:19px;margin:24px 0 36px;color:#f8ecee;max-width:26em}
 .hero .acts{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
 .hero .btn.light{background:var(--ivory);border-color:var(--ivory);color:var(--ink)}
 .hero .btn.light:hover{background:#fff}
-@keyframes settle{to{transform:none}}
 
 /* a casa */
 .intro{padding:var(--sec) 0}
@@ -211,28 +210,14 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
 .js .rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
 .js .rv.in{opacity:1;transform:none}
 
-/* abertura */
-.intro-seq{position:fixed;inset:0;z-index:200;--s:min(560px,84vw,70vh)}
-.intro-seq .half{position:absolute;inset:0;background:var(--wine);transition:transform 1s cubic-bezier(.75,0,.2,1)}
-.intro-seq .l{clip-path:inset(0 50% 0 0)}
-.intro-seq .r{clip-path:inset(0 0 0 50%)}
-.intro-seq.open .l{transform:translateX(-50.5%)}
-.intro-seq.open .r{transform:translateX(50.5%)}
-.intro-seq .stage{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);transform:translate(-50%,-50%);-webkit-mask-image:radial-gradient(circle at 50% 52%,#000 54%,transparent 71%);mask-image:radial-gradient(circle at 50% 52%,#000 54%,transparent 71%);opacity:0;transition:opacity .6s ease}
-.intro-seq.on .stage{opacity:1}
-.intro-seq .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .55s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
-.intro-seq .stage .cut{opacity:0}
-.intro-seq.split .stage .cut{opacity:1}
-.intro-seq.split .stage .whole{opacity:0}
-.intro-seq.split .l .stage img{transform:translateX(-1.2%)}
-.intro-seq.split .r .stage img{transform:translateX(1.2%)}
-.intro-seq .blade{position:absolute;left:50%;top:50%;width:1px;height:calc(var(--s)*.56);margin:calc(var(--s)*-.3) 0 0 -.5px;background:linear-gradient(transparent,#fff3f5 12%,#fff3f5 88%,transparent);box-shadow:0 0 12px 1px rgba(255,236,240,.7);transform:scaleY(0);transform-origin:top;transition:transform .65s cubic-bezier(.6,0,.3,1),opacity .3s}
-.intro-seq.cutting .blade{transform:scaleY(1)}
-.intro-seq.split .blade,.intro-seq.open .blade{opacity:0}
-.intro-seq .brand{position:absolute;left:0;right:0;top:calc(50% - var(--s)/2 - 8px);text-align:center;font:500 20px var(--serif);letter-spacing:.34em;color:#f0dde1;opacity:0;transition:opacity .6s}
-.intro-seq.on .brand{opacity:1}
-.intro-seq .skip{position:absolute;right:20px;bottom:20px;z-index:3;min-height:44px;padding:0 18px;border-radius:999px;background:none;border:1px solid rgba(255,255,255,.4);color:#fff;font-size:14px;cursor:pointer}
-.intro-seq.open .skip{opacity:0;pointer-events:none}
+/* abertura: assinatura da marca, só opacidade, ~2 s */
+.intro-seq{position:fixed;inset:0;z-index:200;background:var(--ivory);display:grid;place-items:center;transition:opacity .7s ease}
+.intro-seq.out{opacity:0}
+.intro-seq .mark{margin:0;text-align:center;color:var(--wine);opacity:0;transition:opacity .8s ease}
+.intro-seq.on .mark{opacity:1}
+.intro-seq .mark b{display:block;font:500 clamp(34px,5vw,58px)/1 var(--serif);letter-spacing:.12em}
+.intro-seq .mark i{display:block;margin-top:14px;font:italic 500 21px var(--serif);color:var(--label)}
+.intro-seq .skip{position:absolute;right:20px;bottom:20px;min-height:44px;padding:0 18px;background:none;border:1px solid rgba(63,29,37,.3);color:var(--wine);font-size:14px;cursor:pointer}
 
 /* responsivo */
 @media(max-width:1180px){
@@ -277,10 +262,8 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
 
 <template id="seq-tpl">
 <div class="intro-seq" id="seq">
-  <div class="half l"><div class="brand">MAISON ROSÉ</div><div class="stage"><img class="cut" src="img/bolo-cortado.webp" alt="" width="900" height="900"><img class="whole" src="img/bolo-inteiro.webp" alt="" width="900" height="900"></div></div>
-  <div class="half r"><div class="brand">MAISON ROSÉ</div><div class="stage"><img class="cut" src="img/bolo-cortado.webp" alt="" width="900" height="900"><img class="whole" src="img/bolo-inteiro.webp" alt="" width="900" height="900"></div></div>
-  <div class="blade" aria-hidden="true"></div>
-  <button class="skip" type="button" id="skip">Pular abertura</button>
+  <p class="mark" aria-hidden="true"><b>MAISON ROSÉ</b><i>Pâtisserie artesanal</i></p>
+  <button class="skip" type="button" id="skip">Pular</button>
 </div>
 </template>
 
@@ -621,7 +604,7 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
   const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('.rv').forEach((el) => io.observe(el));
 
-  // abertura: bolo inteiro → corte → abre. Uma vez por visita, pulável, desligada com "reduzir movimento".
+  // abertura: assinatura da marca que se dissolve no site. Uma vez por visita, pulável, desligada com "reduzir movimento".
   const tpl = document.getElementById('seq-tpl');
   let seq = null, timers = [];
   const end = () => {
@@ -638,17 +621,10 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
     document.body.classList.add('lock');
     addEventListener('keydown', onKey);
     seq.querySelector('#skip').addEventListener('click', end);
-    const img = seq.querySelector('.whole');
-    const go = () => {
-      if (!seq) return;
-      const at = (ms, fn) => timers.push(setTimeout(fn, ms));
-      at(30, () => seq && seq.classList.add('on'));
-      at(700, () => seq && seq.classList.add('cutting'));
-      at(1400, () => seq && seq.classList.add('split'));
-      at(2150, () => seq && seq.classList.add('open'));
-      at(3200, end);
-    };
-    Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 900))]).then(go);
+    const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+    at(50, () => seq && seq.classList.add('on'));
+    at(1300, () => seq && seq.classList.add('out'));
+    at(2000, end);
   };
   document.getElementById('replay').addEventListener('click', () => { scrollTo({ top: 0 }); play(); });
 
