@@ -46,9 +46,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;line-height:1.05;text
 h2{font-size:clamp(36px,4vw,56px)}
 h3{font-size:26px;line-height:1.15}
 em{font-style:italic}
-.label{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--label);margin-bottom:18px;font-weight:400;font-family:var(--sans);line-height:1.4}
+.label{display:block;font:italic 500 21px/1.3 var(--serif);letter-spacing:0;color:var(--label);margin:0 0 14px}
 .lead{font-size:clamp(17px,1.4vw,19px);color:var(--muted);max-width:34em}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:999px;border:1px solid currentColor;text-decoration:none;font-size:15px;letter-spacing:.02em;cursor:pointer;background:none;transition:background .25s,color .25s,border-color .25s}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 30px;border-radius:0;border:1px solid currentColor;text-decoration:none;font-size:15px;letter-spacing:.03em;cursor:pointer;background:none;transition:background .25s,color .25s,border-color .25s}
 .btn.solid{background:var(--burgundy);border-color:var(--burgundy);color:#fff}
 .btn.solid:hover{background:var(--wine);border-color:var(--wine)}
 .link{text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px;transition:opacity .2s}
@@ -64,7 +64,7 @@ em{font-style:italic}
 .menu{display:flex;gap:clamp(20px,3vw,44px);list-style:none;margin:0;padding:0}
 .menu a{text-decoration:none;font-size:15px;padding:10px 0;transition:opacity .2s}
 .menu a:hover{opacity:.7}
-.nav .btn{min-height:44px;padding:0 22px}
+.nav .btn{min-height:44px;padding:0 20px;font-size:14px}
 .burger{display:none;width:44px;height:44px;border:0;background:none;cursor:pointer;place-items:center}
 .burger span{display:block;width:22px;height:1.5px;background:currentColor;box-shadow:0 -7px currentColor,0 7px currentColor}
 .sheet{position:fixed;inset:0;z-index:60;background:var(--ivory);display:flex;flex-direction:column;padding:24px var(--pad) 40px;transform:translateY(-100%);visibility:hidden;transition:transform .45s cubic-bezier(.7,0,.2,1),visibility 0s .45s}
@@ -81,7 +81,7 @@ em{font-style:italic}
 .hero-copy{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;max-width:1440px;margin:0 auto;padding:80px var(--pad) 0}
 .hero-copy>*{max-width:560px}
 .hero-copy>h1{max-width:760px}
-.hero .label{color:#f3dfe3}
+.hero .label{color:#f6e6e9;font-size:23px}
 .hero h1{font-size:clamp(46px,5.6vw,86px);line-height:1}
 .hero p{font-size:19px;margin:24px 0 36px;color:#f8ecee;max-width:26em}
 .hero .acts{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
@@ -120,34 +120,31 @@ em{font-style:italic}
 .sec-head .lead{margin:0;max-width:26em}
 .prods{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
 .prod{display:flex;flex-direction:column}
+.prod>article{display:flex;flex-direction:column;height:100%}
+@media(min-width:761px){.prods{align-items:start}.prod:nth-child(even){margin-top:clamp(40px,6vw,96px)}}
 .prod .ph{aspect-ratio:3/4;overflow:hidden;background:var(--blush);margin-bottom:20px}
 .prod .ph img{width:100%;height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
 .prod:hover .ph img{transform:scale(1.045)}
 .prod h3{font-size:25px}
 .prod p{margin:6px 0 16px;font-size:15px;color:var(--muted);line-height:1.5}
-.prod .row{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:14px;border-top:1px solid rgba(43,29,26,.14)}
+.prod .row{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .prod .price{font-size:15px;white-space:nowrap}
-.prod .row a{font-size:15px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;margin:-10px 0}
+.prod .row a{color:var(--burgundy);font-size:15px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;margin:-10px 0}
 .prod .row a:hover{color:var(--burgundy)}
 .note{margin:36px 0 0;font-size:13px;color:var(--muted)}
 
 /* ateliê */
-.atelie{padding:var(--sec) 0}
-.atelie .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,7vw,110px);align-items:center}
-.atelie figure{margin:0;aspect-ratio:4/5;overflow:hidden;background:var(--wine)}
-.atelie figure img{width:100%;height:100%;object-fit:cover}
+.atelie{padding:0;background:var(--cream)}
+.atelie .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:stretch;max-width:none;padding:0}
+.atelie .wrap>div{padding:var(--sec) clamp(24px,7vw,120px);align-self:center;max-width:680px}
+.atelie figure{margin:0;min-height:min(820px,100vh);overflow:hidden;background:var(--wine)}
+.atelie figure img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
 .atelie .lead{margin:22px 0 0}
 .facts{list-style:none;margin:36px 0 0;padding:0}
-.facts li{padding:18px 0;border-top:1px solid rgba(43,29,26,.14)}
+.facts li{padding:12px 0}
 .facts b{display:block;font:500 22px var(--serif);margin-bottom:2px}
 .facts span{color:var(--muted);font-size:15px}
 
-/* como encomendar */
-.passos{padding:var(--sec) 0;background:var(--blush)}
-.passos ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);counter-reset:p}
-.passos li{counter-increment:p;border-top:1px solid rgba(43,29,26,.25);padding-top:22px}
-.passos li::before{content:counter(p,lower-roman) ".";display:block;font:italic 500 26px var(--serif);color:var(--burgundy);margin-bottom:10px}
-.passos li p{margin:8px 0 0;color:#4f3d40;font-size:16px}
 
 /* encomendas */
 .encomenda{padding:var(--sec) 0}
@@ -158,7 +155,7 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 20px;ba
 .f{display:flex;flex-direction:column;gap:8px}
 .f.full{grid-column:1/-1}
 .f label,.f legend{font-size:14px;color:var(--muted)}
-.f input,.f select,.f textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid rgba(43,29,26,.22);border-radius:2px;background:var(--ivory);font-size:16px}
+.f input,.f select,.f textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid rgba(43,29,26,.22);border-radius:0;background:var(--ivory);font-size:16px}
 .f textarea{min-height:110px;resize:vertical}
 .f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--burgundy);box-shadow:0 0 0 3px rgba(90,31,44,.12)}
 fieldset.f{border:0;margin:0;padding:0}
@@ -182,9 +179,10 @@ details[open] summary::after{transform:rotate(45deg)}
 details p{margin:0 0 24px;color:var(--muted);max-width:40em}
 
 /* chamada final */
-.final{background:var(--burgundy);color:#fff;padding:clamp(80px,10vw,130px) 0;text-align:center}
+.final{background:var(--burgundy);color:#fff;padding:clamp(72px,9vw,120px) 0}
+.final .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:32px 64px;flex-wrap:wrap}
 .final h2{font-size:clamp(38px,5vw,68px)}
-.final p{color:#ecd3d6;margin:18px auto 34px;max-width:30em}
+.final p{color:#ecd3d6;margin:16px 0 0;max-width:30em}
 .final .btn{background:var(--ivory);border-color:var(--ivory);color:var(--ink)}
 .final .btn:hover{background:#fff}
 
@@ -199,14 +197,18 @@ footer .bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wra
 footer .bottom button{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:6px 0;font-size:13px}
 
 .perks{list-style:none;margin:clamp(40px,5vw,64px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
-.perks li{border-top:1px solid rgba(43,29,26,.16);padding-top:18px}
+.perks li{padding:0}
 .perks b{display:block;font:500 21px/1.2 var(--serif);margin-bottom:6px}
 .perks span{font-size:15px;color:var(--muted)}
-.acts-c{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px 28px}
+.acts-c{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
 .final .link{color:#fff}
 .ft{color:#fff}
 .sheet[hidden]{display:none}
 [aria-invalid="true"]{border-color:#9b1c31!important}
+.steps-t{font:500 24px var(--serif);margin:48px 0 16px}
+.steps{margin:0;padding:0 0 0 1.4em;display:grid;gap:12px;color:var(--muted)}
+.steps li::marker{font:italic 500 20px var(--serif);color:var(--burgundy)}
+.steps b{color:var(--ink);font-weight:500}
 /* revelar ao rolar */
 .js .rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
 .js .rv.in{opacity:1;transform:none}
@@ -245,7 +247,8 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
   .intro .wrap,.faq .wrap{grid-template-columns:1fr;gap:20px}
   .sig .wrap,.atelie .wrap,.encomenda .wrap{grid-template-columns:1fr}
   .sig-fig{max-width:560px;width:100%;margin:0 auto}
-  .atelie figure{aspect-ratio:4/3}
+  .atelie figure{min-height:0;aspect-ratio:4/3}
+  .atelie .wrap>div{max-width:none;padding:56px var(--pad) 72px}
 }
 @media(max-width:760px){
   .nav .wrap{height:64px}
@@ -260,7 +263,6 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
   .prods{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin:0 calc(var(--pad)*-1);padding:0 var(--pad) 8px;scrollbar-width:none}
   .prods::-webkit-scrollbar{display:none}
   .prod{flex:0 0 72%;scroll-snap-align:start;scroll-margin-left:var(--pad)}
-  .passos ol{grid-template-columns:1fr}
   .perks{grid-template-columns:1fr}
   form{grid-template-columns:1fr}
   form .btn{justify-self:stretch}
@@ -321,7 +323,7 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
       <img src="img/hero-1600.webp" srcset="img/hero-960.webp 960w, img/hero-1600.webp 1600w" sizes="100vw" width="1600" height="900" alt="Bolo de mousse de framboesa coberto de framboesas frescas, sobre a mesa da confeitaria" fetchpriority="high">
     </picture>
     <div class="hero-copy">
-      <span class="label">Pâtisserie artesanal · sob encomenda</span>
+      <span class="label">Pâtisserie artesanal, sob encomenda</span>
       <h1 id="h-hero">Bolos feitos à&nbsp;mão,<br> <em>sem pressa.</em></h1>
       <p>Mousses delicadas, chantilly e frutas frescas, montados um a um para o seu dia. Escolha no cardápio e receba a confirmação pelo WhatsApp.</p>
       <div class="acts">
@@ -440,16 +442,6 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
     </div>
   </section>
 
-  <section class="passos" aria-labelledby="h-passos">
-    <div class="wrap">
-      <div class="sec-head"><div><span class="label">Como encomendar</span><h2 id="h-passos" class="rv">Três passos até a sua mesa</h2></div></div>
-      <ol>
-        <li><h3>Escolha o bolo</h3><p>Um sabor do cardápio ou a sua própria ideia, com o tamanho e a data que precisa.</p></li>
-        <li><h3>Envie o pedido</h3><p>Preencha o formulário: ele abre o WhatsApp com tudo já escrito. É só enviar.</p></li>
-        <li><h3>A gente confirma</h3><p>Respondemos com o valor final, a forma de pagamento e os detalhes da retirada ou entrega.</p></li>
-      </ol>
-    </div>
-  </section>
 
   <section class="encomenda" id="encomendas" aria-labelledby="h-enc">
     <div class="wrap">
@@ -458,6 +450,12 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
         <h2 id="h-enc" class="rv">Para a sua <em>data especial</em></h2>
         <p class="lead" style="margin-top:22px">Conte o que você imagina — sabor, tamanho, decoração — e a gente monta a proposta com você.</p>
         <ul class="occ"><li>Aniversários</li><li>Casamentos</li><li>Chás e batizados</li><li>Cafés da tarde</li></ul>
+        <h3 class="steps-t">Como funciona</h3>
+        <ol class="steps">
+          <li><b>Escolha o bolo</b> do cardápio, ou descreva a sua ideia.</li>
+          <li><b>Envie o pedido</b> — o formulário abre o WhatsApp com tudo escrito.</li>
+          <li><b>A gente confirma</b> valor, pagamento e retirada ou entrega.</li>
+        </ol>
       </div>
       <form id="form" novalidate>
         <div class="f full">
@@ -515,8 +513,8 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
 
   <section class="final" aria-labelledby="h-final">
     <div class="wrap">
-      <h2 id="h-final" class="rv">Tem uma data especial <em>chegando?</em></h2>
-      <p>Escolha o bolo e mande o pedido em menos de um minuto.</p>
+      <div><h2 id="h-final" class="rv">Tem uma data especial <em>chegando?</em></h2>
+      <p>Escolha o bolo e mande o pedido em menos de um minuto.</p></div>
       <div class="acts-c"><a class="btn" href="#encomendas">Montar meu pedido</a><a class="link" href="https://wa.me/?text=Ol%C3%A1%2C%20Maison%20Ros%C3%A9%21%20Tenho%20uma%20d%C3%BAvida%20sobre%20encomendas." data-wa target="_blank" rel="noopener">Tirar uma dúvida no WhatsApp</a></div>
     </div>
   </section>
