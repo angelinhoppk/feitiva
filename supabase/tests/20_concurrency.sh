@@ -4,7 +4,7 @@ set -euo pipefail
 P="psql -X -q -At -U postgres -d postgres"
 ADMIN=00000000-0000-0000-0000-0000000000a1
 req() { # $1 nome, $2 telefone, $3 data, $4 chave
-  $P -c "set role anon; select public.request_order('{\"idempotencyKey\":\"$4\",\"name\":\"$1\",\"phone\":\"$2\",\"date\":\"$3\",\"fulfillment\":\"retirada\",\"items\":[{\"slug\":\"framboesa-real\",\"qty\":1}]}')->>'code'"
+  $P -c "set role anon; select public.request_order('{\"idempotencyKey\":\"$4\",\"trackingSecret\":\"${5:-segredo_${4//-/}}\",\"name\":\"$1\",\"phone\":\"$2\",\"date\":\"$3\",\"fulfillment\":\"retirada\",\"items\":[{\"slug\":\"framboesa-real\",\"qty\":1}]}')->>'code'"
 }
 D=$($P -c "update capacity_days set capacity_units = 1, used_units = 0 where day = (select min(day) from capacity_days where day >= current_date + 5 and capacity_units > 0 and not exists (select 1 from orders where event_date = day)) returning day")
 
@@ -39,3 +39,9 @@ K=$(cat /proc/sys/kernel/random/uuid)
 for i in $(seq 1 6); do ( req "Duplo Clique" "11955554444" "$D2" "$K" 2>/dev/null ) & done > /tmp/mr-c5.txt; wait
 CODES=$(sort -u /tmp/mr-c5.txt | grep -c . || true); N=$($P -c "select count(*) from orders where idempotency_key = '$K'")
 [ "$CODES" = 1 ] && [ "$N" = 1 ] && echo "ok - mesma chave em 6 envios simultâneos: 1 encomenda, mesmo código" || { echo "FALHOU c5 codes=$CODES n=$N"; exit 1; }
+
+# 6) mesma chave em paralelo com conteúdos diferentes: só 1 grava, os outros são recusados
+K=$(cat /proc/sys/kernel/random/uuid)
+for i in $(seq 1 6); do ( req "Conteudo $i" "1194444000$i" "$D2" "$K" >/dev/null 2>&1 && echo ok || echo recusado ) & done > /tmp/mr-c6.txt; wait
+OK=$(grep -c '^ok' /tmp/mr-c6.txt || true); N=$($P -c "select count(*) from orders where idempotency_key = '$K'")
+[ "$OK" = 1 ] && [ "$N" = 1 ] && echo "ok - mesma chave com 6 conteúdos diferentes em paralelo: 1 aceito, 5 recusados" || { echo "FALHOU c6 ok=$OK n=$N"; exit 1; }

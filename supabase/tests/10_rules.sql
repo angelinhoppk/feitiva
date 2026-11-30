@@ -82,17 +82,17 @@ do $$
 declare d date := current_date + 3; r jsonb; st jsonb; used int;
 begin
   while extract(isodow from d) = 1 loop d := d + 1; end loop; -- evita segunda (fechado)
-  perform pg_temp.fails(format('select public.request_order(%L::jsonb)', jsonb_build_object('idempotencyKey',gen_random_uuid(),'name','Cliente Teste','phone','123','date',d,'fulfillment','retirada','items',jsonb_build_array(jsonb_build_object('slug','framboesa-real','qty',1)))), 'telefone', 'recusa telefone inválido');
-  perform pg_temp.fails(format('select public.request_order(%L::jsonb)', jsonb_build_object('idempotencyKey',gen_random_uuid(),'name','Cliente Teste','phone','11999990000','date',current_date,'fulfillment','retirada','items',jsonb_build_array(jsonb_build_object('slug','framboesa-real','qty',1)))), 'escolha uma data', 'recusa data sem antecedência');
-  perform pg_temp.fails(format('select public.request_order(%L::jsonb)', jsonb_build_object('idempotencyKey',gen_random_uuid(),'name','Cliente Teste','phone','11999990000','date',d,'fulfillment','retirada','items',jsonb_build_array(jsonb_build_object('slug','bolo-teste-rascunho','qty',1)))), 'indisponível', 'recusa produto não publicado');
-  perform pg_temp.fails(format('select public.request_order(%L::jsonb)', jsonb_build_object('idempotencyKey',gen_random_uuid(),'name','Cliente Teste','phone','11999990000','date',d,'fulfillment','entrega','items',jsonb_build_array(jsonb_build_object('slug','framboesa-real','qty',1)))), 'endereço', 'entrega exige endereço');
-  perform pg_temp.fails(format('select public.request_order(%L::jsonb)', jsonb_build_object('idempotencyKey',gen_random_uuid(),'name','Cliente Teste','phone','11999990000','date',d,'fulfillment','retirada','items',jsonb_build_array(jsonb_build_object('slug','framboesa-real','qty',9)))), 'quantidade', 'recusa quantidade fora do limite');
-  perform pg_temp.fails(format('select public.request_order(%L::jsonb)', jsonb_build_object('idempotencyKey',gen_random_uuid(),'name','Cliente Teste','phone','11999990000','date',d,'fulfillment','retirada','items',jsonb_build_array(jsonb_build_object('slug','framboesa-real','qty',1,'options',jsonb_build_array(gen_random_uuid()))))), 'opção', 'recusa opção que não é do produto');
-  r := public.request_order(jsonb_build_object('idempotencyKey',gen_random_uuid(),'name','Cliente Teste','phone','(11) 99999-0000','date',d,'fulfillment','retirada','items',jsonb_build_array(jsonb_build_object('slug','rose-de-framboesa','qty',1))));
+  perform pg_temp.fails(format('select public.request_order(%L::jsonb)', jsonb_build_object('idempotencyKey',gen_random_uuid(),'trackingSecret',replace(gen_random_uuid()::text,'-',''),'name','Cliente Teste','phone','123','date',d,'fulfillment','retirada','items',jsonb_build_array(jsonb_build_object('slug','framboesa-real','qty',1)))), 'telefone', 'recusa telefone inválido');
+  perform pg_temp.fails(format('select public.request_order(%L::jsonb)', jsonb_build_object('idempotencyKey',gen_random_uuid(),'trackingSecret',replace(gen_random_uuid()::text,'-',''),'name','Cliente Teste','phone','11999990000','date',current_date,'fulfillment','retirada','items',jsonb_build_array(jsonb_build_object('slug','framboesa-real','qty',1)))), 'escolha uma data', 'recusa data sem antecedência');
+  perform pg_temp.fails(format('select public.request_order(%L::jsonb)', jsonb_build_object('idempotencyKey',gen_random_uuid(),'trackingSecret',replace(gen_random_uuid()::text,'-',''),'name','Cliente Teste','phone','11999990000','date',d,'fulfillment','retirada','items',jsonb_build_array(jsonb_build_object('slug','bolo-teste-rascunho','qty',1)))), 'indisponível', 'recusa produto não publicado');
+  perform pg_temp.fails(format('select public.request_order(%L::jsonb)', jsonb_build_object('idempotencyKey',gen_random_uuid(),'trackingSecret',replace(gen_random_uuid()::text,'-',''),'name','Cliente Teste','phone','11999990000','date',d,'fulfillment','entrega','items',jsonb_build_array(jsonb_build_object('slug','framboesa-real','qty',1)))), 'endereço', 'entrega exige endereço');
+  perform pg_temp.fails(format('select public.request_order(%L::jsonb)', jsonb_build_object('idempotencyKey',gen_random_uuid(),'trackingSecret',replace(gen_random_uuid()::text,'-',''),'name','Cliente Teste','phone','11999990000','date',d,'fulfillment','retirada','items',jsonb_build_array(jsonb_build_object('slug','framboesa-real','qty',9)))), 'quantidade', 'recusa quantidade fora do limite');
+  perform pg_temp.fails(format('select public.request_order(%L::jsonb)', jsonb_build_object('idempotencyKey',gen_random_uuid(),'trackingSecret',replace(gen_random_uuid()::text,'-',''),'name','Cliente Teste','phone','11999990000','date',d,'fulfillment','retirada','items',jsonb_build_array(jsonb_build_object('slug','framboesa-real','qty',1,'options',jsonb_build_array(gen_random_uuid()))))), 'opção', 'recusa opção que não é do produto');
+  r := public.request_order(jsonb_build_object('idempotencyKey',gen_random_uuid(),'trackingSecret','segredo_de_teste_0000000001','name','Cliente Teste','phone','(11) 99999-0000','date',d,'fulfillment','retirada','items',jsonb_build_array(jsonb_build_object('slug','rose-de-framboesa','qty',1))));
   perform pg_temp.ok(r->>'code' ~ '^MR-[A-Z0-9]{6}$' and r->>'status' = 'solicitado', 'pedido válido devolve código e nasce como solicitado');
-  st := public.order_status_public(r->>'code', gen_random_uuid());
+  st := public.order_status_public(r->>'code', 'segredo_errado_000000000001');
   perform pg_temp.ok(st is null, 'acompanhamento com token errado não devolve nada');
-  st := public.order_status_public(r->>'code', (r->>'token')::uuid);
+  st := public.order_status_public(r->>'code', 'segredo_de_teste_0000000001');
   perform pg_temp.ok(st->>'status' = 'solicitado' and st::text !~* 'phone|99999|Cliente Teste|address', 'acompanhamento correto sem dados pessoais');
 end $$;
 reset role;
@@ -103,7 +103,7 @@ select pg_temp.ok((select count(*) from public.orders where status = 'solicitado
 select pg_temp.as_role('anon');
 do $$ declare d date := current_date + 2; begin
   while extract(isodow from d) <> 1 loop d := d + 1; end loop;
-  perform pg_temp.fails(format('select public.request_order(%L::jsonb)', jsonb_build_object('idempotencyKey',gen_random_uuid(),'name','Outra Pessoa','phone','11988887777','date',d,'fulfillment','retirada','items',jsonb_build_array(jsonb_build_object('slug','framboesa-real','qty',1)))), 'sem disponibilidade', 'dia fechado recusa pedido');
+  perform pg_temp.fails(format('select public.request_order(%L::jsonb)', jsonb_build_object('idempotencyKey',gen_random_uuid(),'trackingSecret',replace(gen_random_uuid()::text,'-',''),'name','Outra Pessoa','phone','11988887777','date',d,'fulfillment','retirada','items',jsonb_build_array(jsonb_build_object('slug','framboesa-real','qty',1)))), 'sem disponibilidade', 'dia fechado recusa pedido');
 end $$;
 reset role;
 

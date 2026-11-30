@@ -70,7 +70,10 @@ const errorState = (title, err) => {
 const empty = (msg, extra = '') => `<div class="state"><p>${esc(msg)}</p>${extra}</div>`;
 const head = (title, sub = '', right = '') => `<div class="page-head"><div><h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right}</div>`;
 async function act(fn, okMsg) {
-  try { await fn(); if (okMsg) toast(okMsg); return true; } catch (e) { toast(e.message, true); return false; }
+  try { await fn(); if (okMsg) toast(okMsg); return true; } catch (e) {
+    if (e.code === 'SESSION_EXPIRED') { showLogin(e.message); return false; } // volta ao login dizendo que não salvou
+    toast(e.message, true); return false;
+  }
 }
 
 // ---------- telas ----------
@@ -417,7 +420,7 @@ async function route() {
   loading(TITLES[name]);
   try { await views[name](new URLSearchParams(qs || '')); } catch (e) {
     if (seq !== routeSeq) return;
-    if (/sessão expirada|JWT/i.test(e.message)) return showLogin(e.message);
+    if (e.code === 'SESSION_EXPIRED' || /sessão expirada/i.test(e.message)) return showLogin(e.message);
     errorState(TITLES[name], e);
   }
 }

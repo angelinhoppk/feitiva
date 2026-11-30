@@ -1,0 +1,72 @@
+// Site público × RPC (Chrome headless, API simulada por interceptação CDP). Uso: servidor na raiz :8766 e node tests/site/pedido.e2e.mjs
+import { spawn } from 'node:child_process';
+const BASE = 'http://127.0.0.1:8766/';
+const chrome = spawn('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9335', 'about:blank'], { stdio: 'ignore' });
+await new Promise((r) => setTimeout(r, 2500));
+const t = (await (await fetch('http://127.0.0.1:9335/json/list')).json()).find((x) => x.type === 'page');
+const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => ws.addEventListener('open', r));
+let id = 0; const pend = new Map(); const handlers = []; const logs = []; let fails = 0;
+ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } else handlers.forEach((h) => h(m)); });
+const send = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async (x) => (await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true })).result?.result?.value;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const ok = (c, m) => { console.log(`${c ? 'ok' : 'FALHOU'} - ${m}`); if (!c) fails++; };
+const b64 = (s) => Buffer.from(s).toString('base64');
+
+let configured = false, mode = 'lose'; const orders = []; const urls = [];
+handlers.push(async (m) => {
+  if (m.method === 'Runtime.consoleAPICalled') logs.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
+  if (m.method === 'Network.requestWillBeSent') urls.push(m.params.request.url);
+  if (m.method !== 'Fetch.requestPaused') return;
+  const { requestId, request } = m.params;
+  const reply = (body, code = 200, type = 'application/json') => send('Fetch.fulfillRequest', { requestId, responseCode: code, responseHeaders: [{ name: 'Content-Type', value: type }, { name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Access-Control-Allow-Headers', value: '*' }], body: b64(body) });
+  if (request.url.endsWith('/site-config.js')) return configured ? reply(`export const SITE = { SUPABASE_URL: 'https://api.exemplo.test', SUPABASE_ANON_KEY: 'anon-publica', WHATSAPP: '' };`, 200, 'text/javascript') : send('Fetch.continueRequest', { requestId });
+  if (request.method === 'OPTIONS') return reply('', 204);
+  if (request.url.includes('public_catalog')) return reply(JSON.stringify([{ slug: 'framboesa-real', name: 'Framboesa Real', priceCents: 9290, options: [] }, { slug: 'red-velvet-da-casa', name: 'Red Velvet da Casa', priceCents: 10990, options: [] }]));
+  if (request.url.includes('request_order')) {
+    const p = JSON.parse(request.postData).payload; orders.push(p);
+    if (mode === 'lose') { mode = 'ok'; return send('Fetch.failRequest', { requestId, errorReason: 'ConnectionReset' }); } // pedido gravado, resposta perdida
+    if (mode === 'html502') { mode = 'ok'; return reply('<html>Bad Gateway</html>', 502, 'text/html'); }
+    return reply(JSON.stringify({ code: 'MR-TESTE1', status: 'solicitado', date: p.date }));
+  }
+  send('Fetch.continueRequest', { requestId });
+});
+await send('Runtime.enable'); await send('Network.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true });
+await send('Fetch.enable', { patterns: [{ urlPattern: '*site-config.js' }, { urlPattern: 'https://api.exemplo.test/*' }] });
+await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+
+// 1) sem configuração: nada muda
+await send('Page.navigate', { url: BASE }); await sleep(1500);
+ok(await ev(`document.querySelector('#form button[type=submit]').textContent`) === 'Enviar pedido pelo WhatsApp', 'sem config: botão continua "Enviar pedido pelo WhatsApp"');
+ok(!urls.some((u) => u.includes('api.exemplo.test')) && !(await ev(`!!document.getElementById('tel')`)), 'sem config: nenhuma chamada à API e nenhum campo novo');
+
+// 2) com configuração
+configured = true; urls.length = 0;
+await send('Page.navigate', { url: BASE }); await sleep(1800);
+ok(await ev(`document.querySelector('#form button[type=submit]').textContent`) === 'Enviar pedido', 'com config: botão "Enviar pedido" + link de WhatsApp como alternativa');
+ok(/R\$\s92,90/.test(await ev(`[...document.querySelectorAll('a[data-bolo]')].find(a=>a.dataset.bolo==='Framboesa Real').closest('.row').querySelector('.price').textContent`)), 'preço vem do catálogo publicado (R$ 92,90)');
+const d = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
+const fill = (obs) => ev(`(()=>{const f=document.getElementById('form'); f.bolo.value='Framboesa Real'; f.pessoas.selectedIndex=1; f.data.value='${d}'; f.nome.value='Cliente Fictícia'; f.tel.value='(11) 95555-1234'; f.obs.value='${obs}'; return true})()`);
+const submit = async () => { await ev(`document.getElementById('form').requestSubmit()`); await sleep(700); };
+await fill('sem glúten');
+await submit();
+ok(orders.length === 1 && /não será duplicado/.test(await ev(`document.getElementById('err').textContent`)), 'resposta perdida: aviso para reenviar sem duplicar');
+await submit();
+ok(orders.length === 2 && orders[1].idempotencyKey === orders[0].idempotencyKey && orders[1].trackingSecret === orders[0].trackingSecret && JSON.stringify(orders[1]) === JSON.stringify(orders[0]), 'reenvio usa a MESMA chave, o MESMO segredo e o mesmo conteúdo');
+ok(/^[A-Za-z0-9_-]{32}$/.test(orders[0].trackingSecret) && /^[0-9a-f-]{36}$/.test(orders[0].idempotencyKey), 'segredo de 192 bits (base64url) e chave UUID gerados no navegador');
+const okTxt = await ev(`document.getElementById('ok').textContent`);
+ok(/MR-TESTE1/.test(okTxt) && okTxt.includes(orders[0].trackingSecret) && /nada foi cobrado/.test(okTxt), 'sucesso mostra código e a chave de acompanhamento, sem prometer pagamento');
+await fill('sem glúten'); await submit();
+ok(orders[2].idempotencyKey !== orders[0].idempotencyKey && orders[2].trackingSecret !== orders[0].trackingSecret, 'novo pedido após sucesso gera nova chave e novo segredo');
+mode = 'html502'; await fill('com flores'); await submit();
+ok(/não será duplicado/.test(await ev(`document.getElementById('err').textContent`)), 'erro 502 com HTML: mensagem clara de reenvio');
+await ev(`document.getElementById('form').obs.value='com flores e escrita'`); await submit();
+ok(orders[4].idempotencyKey !== orders[3].idempotencyKey, 'pedido alterado antes do reenvio usa nova chave (não reaproveita a antiga)');
+await ev(`(()=>{const f=document.getElementById('form'); f.bolo.value='Bolo personalizado'; f.pessoas.selectedIndex=1; f.data.value='${d}'; f.nome.value='X'; f.requestSubmit()})()`); await sleep(500);
+ok(orders.length === 5 && !(await ev(`document.getElementById('ok').hidden`)) && /WhatsApp/.test(await ev(`document.getElementById('ok').textContent`)), 'bolo fora do catálogo (personalizado) segue pelo WhatsApp');
+const secrets = orders.map((o) => o.trackingSecret);
+ok(!urls.some((u) => secrets.some((s) => u.includes(s))) && !logs.some((l) => secrets.some((s) => l.includes(s))), 'segredo nunca aparece em URL nem no console');
+ok(await ev(`!Object.keys(localStorage).length && Object.keys(sessionStorage).every(k=>k==='mr-intro')`), 'pedido não guarda nada em localStorage/sessionStorage (só o flag de abertura que já existia)');
+ok(await ev('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), '390px sem rolagem horizontal');
+if (fails) console.log(logs.join('\n'), urls.filter(u=>/api|config/.test(u)));
+chrome.kill(); console.log(fails ? `${fails} FALHA(S)` : 'TODOS OS TESTES DO SITE PASSARAM'); process.exit(fails ? 1 : 0);

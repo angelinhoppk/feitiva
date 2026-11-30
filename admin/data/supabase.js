@@ -2,21 +2,49 @@
 // Toda regra sensível roda no banco (RLS + RPCs). Sessão fica só em memória.
 // ATENÇÃO: ainda não testado contra um Supabase real (ver docs/fei-002/FEI-002-B.md).
 
-export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }) {
+export class SessionExpiredError extends Error {
+  constructor() { super('Sua sessão expirou. Entre novamente — a última alteração não foi salva.'); this.code = 'SESSION_EXPIRED'; }
+}
+
+// Lê a resposta sem quebrar com corpo vazio ou não-JSON (ex.: página HTML de erro 502 do gateway).
+async function readBody(res) {
+  const text = await res.text();
+  if (!text) return null;
+  try { return JSON.parse(text); } catch { return { message: `resposta inesperada do servidor (${res.status})`, raw: text.slice(0, 200) }; }
+}
+
+export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetchImpl = (...a) => fetch(...a)) {
   const base = SUPABASE_URL.replace(/\/$/, '');
   let session = null;
+  let refreshing = null;
 
-  async function call(path, { method = 'GET', body, prefer } = {}) {
+  // Renova com o refresh_token (uma vez por vez). Falhou → sessão encerrada, sem tentar de novo.
+  function refresh() {
+    if (!refreshing) {
+      refreshing = (async () => {
+        const res = await fetchImpl(base + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: session?.refresh_token }) });
+        const data = await readBody(res);
+        if (!res.ok || !data?.access_token) { session = null; throw new SessionExpiredError(); }
+        session = withExpiry(data);
+      })().finally(() => { refreshing = null; });
+    }
+    return refreshing;
+  }
+  const withExpiry = (s) => ({ ...s, expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (s.expires_in || 3600) });
+
+  async function call(path, { method = 'GET', body, prefer } = {}, retried = false) {
+    if (session && !path.startsWith('/auth/') && session.expires_at - Date.now() / 1000 < 60) await refresh();
     const headers = { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' };
     if (session) headers.Authorization = `Bearer ${session.access_token}`;
     if (prefer) headers.Prefer = prefer;
-    const res = await fetch(base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
-    const text = await res.text();
-    const data = text ? JSON.parse(text) : null;
-    if (!res.ok) {
-      if (res.status === 401) session = null;
-      throw new Error(data?.message || data?.error_description || data?.msg || `erro ${res.status}`);
+    const res = await fetchImpl(base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    const data = await readBody(res);
+    if (res.status === 401 && session && !path.startsWith('/auth/')) {
+      if (retried) { session = null; throw new SessionExpiredError(); }
+      await refresh();
+      return call(path, { method, body, prefer }, true);
     }
+    if (!res.ok) throw new Error(data?.message || data?.error_description || data?.msg || `erro ${res.status}`);
     return data;
   }
   const rest = (p, o) => call('/rest/v1/' + p, o);
@@ -25,7 +53,7 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }) {
   return {
     mode: 'supabase',
     async signIn(email, password) {
-      session = await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
+      session = withExpiry(await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } }));
       if (!(await rpc('is_admin', {}))) { session = null; throw new Error('esta conta não tem acesso ao painel'); }
       return { email: session.user?.email };
     },

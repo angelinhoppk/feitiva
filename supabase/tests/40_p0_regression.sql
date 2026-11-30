@@ -127,7 +127,7 @@ select pg_temp.as_role('anon');
 do $$
 declare d date := (select v::date from t where k = 'day'); base jsonb; r jsonb; r2 jsonb; opts jsonb; tam uuid[];
 begin
-  base := jsonb_build_object('name', 'Cliente P0', 'phone', '+55 (21) 98888-1111', 'date', d, 'fulfillment', 'retirada',
+  base := jsonb_build_object('trackingSecret', 'segredo_p0_aaaaaaaaaaaaaaaa', 'name', 'Cliente P0', 'phone', '+55 (21) 98888-1111', 'date', d, 'fulfillment', 'retirada',
                              'items', jsonb_build_array(jsonb_build_object('slug', 'framboesa-real', 'qty', 1)));
   perform pg_temp.fails(format('select public.request_order(%L)', base), 'idempotencyKey', 'exige chave de idempotência');
   perform pg_temp.fails('select public.request_order(null)', 'pedido inválido', 'payload nulo recusado');
@@ -149,9 +149,8 @@ begin
   perform pg_temp.fails(format('select public.request_order(%L)', base || jsonb_build_object('idempotencyKey', gen_random_uuid(), 'items', jsonb_build_array(jsonb_build_object('slug', 'framboesa-real', 'qty', 1, 'options', jsonb_build_array('nao-e-uuid'))))), 'opção inválida', 'opção malformada recusada');
   -- pedido válido com opção grande: snapshot e idempotência
   r := public.request_order(base || jsonb_build_object('idempotencyKey', '11111111-2222-3333-4444-555555555555', 'items', jsonb_build_array(jsonb_build_object('slug', 'framboesa-real', 'qty', 2, 'options', jsonb_build_array(tam[2])))));
-  r2 := public.request_order(base || jsonb_build_object('idempotencyKey', '11111111-2222-3333-4444-555555555555'));
-  perform pg_temp.ok(r2->>'code' = r->>'code' and (r2->>'duplicate')::boolean and r2->'token' is null, 'reenvio com a mesma chave devolve o mesmo pedido e não repete o token');
-  perform pg_temp.ok((public.order_status_public(r->>'code', (r->>'token')::uuid)->'items'->0->>'name') = 'Framboesa Real', 'acompanhamento mostra o nome guardado no pedido');
+  perform pg_temp.ok(r->'token' is null and r::text !~ 'segredo', 'resposta não contém segredo nem token');
+  perform pg_temp.ok((public.order_status_public(r->>'code', 'segredo_p0_aaaaaaaaaaaaaaaa')->'items'->0->>'name') = 'Framboesa Real', 'acompanhamento com o segredo gerado pelo cliente mostra o nome guardado');
 end $$;
 reset role;
 select pg_temp.ok((select phone from public.customers c join public.orders o on o.customer_id = c.id where o.idempotency_key = '11111111-2222-3333-4444-555555555555') = '21988881111', 'telefone normalizado (+55 e máscara removidos)');
