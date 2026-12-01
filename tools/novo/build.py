@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Gera o site novo da Feitiva em ./out (publicado em feitiva.com.br/novo/)."""
-import os, shutil, html
+import os, shutil, html, json
+from urllib.parse import quote
 
 B = '/novo/'           # base do site novo
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'novo')  # publicado em feitiva.com.br/novo/
 WA = 'https://wa.me/5511915367166?text=' + 'Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Feitiva.'
 MAIL = 'contact.feitiva@gmail.com'
+wa = lambda t: 'https://wa.me/5511915367166?text=' + quote(t)
 e = html.escape
 
 STATUS = {'cli': ('●', 'Projeto de cliente', 'cli'), 'dev': ('◐', 'Produto em desenvolvimento', 'dev'), 'con': ('○', 'Projeto conceito', '')}
@@ -126,8 +128,8 @@ def tag(p):
     return f'<span class="tag {s[2]}">{s[0]} {s[1]}</span>'
 
 
-def page(title, desc, body, path, cur='', og='https://feitiva.com.br/assets/img/clinic-site.webp'):
-    nav = [('Projetos', B + 'projetos/'), ('Soluções', B + '#solucoes'), ('Estúdio', B + '#estudio'), ('Contato', B + '#contato')]
+def page(title, desc, body, path, cur='', og='https://feitiva.com.br/assets/img/clinic-site.webp', ld=None):
+    nav = [('Projetos', B + 'projetos/'), ('Soluções', B + '#solucoes'), ('Processo', B + '#processo'), ('Estúdio', B + '#estudio'), ('Contato', B + '#contato')]
     nv = ''.join(f'<a href="{u}"{" aria-current=page" if cur == n else ""}><span class="k">0{i+1}</span>{n}</a>' for i, (n, u) in enumerate(nav))
     mv = ''.join(f'<li><a href="{u}"{" aria-current=page" if cur == n else ""}><span class="k">0{i+1}</span>{n}</a></li>' for i, (n, u) in enumerate(nav))
     return f'''<!doctype html>
@@ -148,6 +150,7 @@ def page(title, desc, body, path, cur='', og='https://feitiva.com.br/assets/img/
 <link rel="preload" href="/assets/fonts/albert-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{B}assets/site.css">
 <script>document.documentElement.classList.add("js")</script>
+{f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ''}
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -285,12 +288,36 @@ def home():
     mr, cl, nc, rn, ko = BY['maison-rose'], BY['feitiva-clinic'], BY['na-chapa-burger'], BY['rose-nail-studio'], BY['kori']
     def cap(p, size=''):
         return f'<div class="cap"><div><p class="t">{e(p["name"])}</p><p class="d">{e(p["short"])}</p></div>{tag(p)}</div>'
-    sol = [('Sites e landing pages', 'Quando o cliente procura você no Google e não encontra nada que passe confiança.'),
-           ('Sistemas administrativos', 'Quando a agenda vive no caderno e os pedidos se perdem no WhatsApp.'),
-           ('Plataformas integradas', 'Quando o site e a operação precisam falar a mesma língua, sem retrabalho.'),
-           ('Automação', 'Quando alguém passa horas repetindo a mesma tarefa toda semana.'),
-           ('Desenvolvimento sob medida', 'Quando nenhuma ferramenta pronta encaixa no jeito que a sua empresa trabalha.')]
-    solh = ''.join(f'<li class="grid sol-row" data-rv><span class="num">0{i+1}</span><h3>{a}</h3><p>{b}</p></li>' for i, (a, b) in enumerate(sol))
+    # (título, problema, o que entra, o que muda, prazo, mensagem do WhatsApp). Só o que a Feitiva já entrega ou já decidiu.
+    sol = [('Sites e landing pages', 'Quando o cliente procura você no Google e não encontra nada que passe confiança.',
+            ['Design próprio, sem template', 'Pensado primeiro para o celular', 'Pedido, agendamento ou encomenda direto no WhatsApp', 'Título, descrição e imagem de compartilhamento para Google e redes', 'Publicação no seu domínio'],
+            'Quem chega pelo Google ou pelo Instagram entende o que você faz, vê preço e foto, e já começa a conversa com o pedido pronto.',
+            'Site de uma página: 7 a 14 dias depois de receber fotos e textos.', 'Olá! Quero conversar sobre um site para o meu negócio.'),
+           ('Sistemas administrativos', 'Quando a agenda vive no caderno e os pedidos se perdem no WhatsApp.',
+            ['Login por pessoa, com função de administrador ou equipe', 'Agenda, cadastros e histórico', 'Relatórios com exportação para planilha', 'Regras de acesso no próprio banco de dados', 'Funciona no computador e no celular'],
+            'Pedidos, horários e histórico num lugar só, que qualquer pessoa da equipe consulta sem depender de quem anotou.',
+            'Prazo e valor definidos depois da primeira conversa, a partir das telas necessárias.', 'Olá! Quero conversar sobre um sistema/painel para a minha empresa.'),
+           ('Plataformas integradas', 'Quando o site e a operação precisam falar a mesma língua, sem retrabalho.',
+            ['O site público e o painel da equipe no mesmo projeto', 'O pedido feito no site chega no painel', 'A equipe confirma e responde de lá', 'Cada empresa vê só os próprios dados'],
+            'Ninguém copia pedido de uma conversa para uma planilha: o que o cliente envia já está no lugar onde a equipe trabalha.',
+            'Prazo e valor definidos depois da primeira conversa.', 'Olá! Quero conversar sobre um site integrado a um sistema.'),
+           ('Automação', 'Quando alguém passa horas repetindo a mesma tarefa toda semana.',
+            ['Mensagens prontas a partir de um formulário', 'Relatórios e exportações sem montar à mão', 'Ligação entre ferramentas que você já usa'],
+            'A tarefa repetida passa a acontecer sozinha, e o tempo volta para o atendimento.',
+            'Escopo definido depois de entender a tarefa.', 'Olá! Quero conversar sobre automatizar uma tarefa.'),
+           ('Desenvolvimento sob medida', 'Quando nenhuma ferramenta pronta encaixa no jeito que a sua empresa trabalha.',
+            ['Começa pela rotina real de quem vai usar', 'Telas desenhadas e aprovadas antes do código', 'Entregas em partes, com link de prévia'],
+            'Você não adapta a empresa ao software. O software é feito do jeito que a empresa já funciona.',
+            'Escopo, prazo e valor por escrito antes de começar.', 'Olá! Tenho uma ideia de sistema sob medida.')]
+    solh = ''.join(f'''<li class="sol-row" data-rv><details><summary class="grid"><span class="num">0{i+1}</span><h3>{a}</h3><p>{b}</p><span class="pm" aria-hidden="true"></span></summary>
+<div class="grid sol-body"><div class="sb-in"><p class="eyebrow">O que entra</p><ul>{''.join(f'<li>{x}</li>' for x in inc)}</ul></div>
+<div class="sb-out"><p class="eyebrow">O que muda no dia a dia</p><p>{ben}</p><p class="sb-time">{t}</p><a class="link" href="{wa(m)}" target="_blank" rel="noopener">Conversar sobre isso no WhatsApp <span aria-hidden="true">→</span></a></div></div></details></li>''' for i, (a, b, inc, ben, t, m) in enumerate(sol))
+    proc = [('Conversa', 'Entendemos o negócio, quem vai usar e o que precisa ser resolvido.', 'Escopo, prazo e valor por escrito'),
+            ('Layout', 'Você vê o desenho das telas antes de qualquer linha de código e aprova.', 'Telas aprovadas'),
+            ('Construção', 'Desenvolvemos e mostramos o andamento num link de teste.', 'Link de prévia'),
+            ('Ajustes e publicação', 'Rodadas de ajuste combinadas e publicação no seu domínio.', 'Projeto no ar'),
+            ('Acompanhamento', 'Depois de publicado, o site ou sistema continua com quem fez.', 'Pequenas alterações e suporte pelo WhatsApp')]
+    proch = ''.join(f'<li><span class="num">0{i+1}</span><h3>{a}</h3><p>{b}</p><p class="pr-out"><span class="sr">Resultado: </span>{c}</p></li>' for i, (a, b, c) in enumerate(proc))
     steps = [('O cliente pede no site', 'Escolhe o serviço, o dia ou o produto. Os dados são conferidos antes do envio.'),
              ('Chega no painel', 'A equipe vê o pedido na hora, com login e acesso só aos dados do próprio negócio.'),
              ('A equipe confirma', 'Define horário e responsável, ou aceita e prepara o pedido.'),
@@ -324,11 +351,18 @@ def home():
 </div></section>
 
 <section class="sol" id="solucoes"><div class="wrap sec">
-<h2 class="serif h2" style="margin-bottom:56px">Soluções</h2>
+<h2 class="serif h2" style="margin-bottom:16px">Soluções</h2>
+<p class="sol-lead">Toque em cada linha para ver o que entra e o que muda no dia a dia.</p>
 <ul>{solh}</ul>
 </div></section>
+
+<section class="sec proc" id="processo" aria-labelledby="proc-t"><div class="wrap">
+<div class="grid proc-h"><h2 class="serif h2" id="proc-t">Como trabalhamos</h2><p>Cinco etapas, com uma entrega clara em cada uma. Você aprova o desenho antes do código e acompanha tudo por um link de teste.</p></div>
+<ol class="proc-l">{proch}</ol>
+<div class="proc-cta"><a class="btn" href="{WA}" target="_blank" rel="noopener">Começar pela conversa</a><a class="link" href="#contato">Ou escreva pelo formulário</a></div>
+</div></section>
 {cta()}'''
-    write('index.html', page('Feitiva | Design que se sente. Sistemas que funcionam.', 'Estúdio de design e engenharia: criamos o site que o seu cliente vê e o painel que a sua equipe usa, no mesmo projeto.', body, ''))
+    write('index.html', page('Feitiva | Design que se sente. Sistemas que funcionam.', 'Estúdio de design e engenharia: criamos o site que o seu cliente vê e o painel que a sua equipe usa, no mesmo projeto.', body, '', ld={'@context': 'https://schema.org', '@type': 'ProfessionalService', 'name': 'Feitiva', 'url': 'https://feitiva.com.br/', 'description': 'Sites e sistemas sob medida: o site que o cliente vê e o painel que a equipe usa.', 'email': MAIL, 'telephone': '+55 11 91536-7166', 'areaServed': 'BR', 'sameAs': ['https://instagram.com/feitiva.br']}))
 
 
 THUMB = {
