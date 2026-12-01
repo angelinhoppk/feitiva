@@ -21,6 +21,39 @@ function init() {
   const list = document.getElementById('prods');
   const status = document.getElementById('catalog-status');
   const productSelect = form.elements.bolo;
+  const dateSelect = document.createElement('select');
+  dateSelect.id = dateSelect.name = 'data';
+  dateSelect.required = true;
+  form.elements.data.replaceWith(dateSelect);
+  const dateStatus = document.createElement('p');
+  dateStatus.setAttribute('role', 'status');
+  dateSelect.after(dateStatus);
+  dateSelect.setAttribute('aria-describedby', 'availability-status');
+  dateStatus.id = 'availability-status';
+  let availabilityRequest = 0;
+  async function refreshDates() {
+    const request = ++availabilityRequest;
+    const previous = dateSelect.value;
+    const selected = productSelect.value;
+    dateSelect.disabled = true;
+    dateSelect.replaceChildren(new Option('Selecione o bolo primeiro', ''));
+    dateStatus.textContent = '';
+    if (!catalog?.has(selected)) return;
+    dateStatus.textContent = 'Consultando datas disponíveis…';
+    const ids = new FormData(form).getAll('catalogOption').filter(Boolean);
+    try {
+      const dates = await rpc('public_available_dates', { product_slug: selected, option_ids: ids });
+      if (request !== availabilityRequest) return;
+      dateSelect.replaceChildren(new Option('Selecione', ''), ...dates.map((date) =>
+        new Option(date.split('-').reverse().join('/'), date)));
+      if (dates.includes(previous)) dateSelect.value = previous;
+      dateSelect.disabled = dates.length === 0;
+      dateStatus.textContent = dates.length ? 'A data será validada ao enviar o pedido.' : 'Nenhuma data disponível para esta seleção.';
+    } catch {
+      if (request === availabilityRequest) dateStatus.textContent = 'Não foi possível consultar as datas. Selecione o bolo novamente.';
+    }
+  }
+  refreshDates();
   document.getElementById('assinatura').hidden = true;
   list.replaceChildren();
   productSelect.replaceChildren(new Option('Carregando cardápio…', ''));
@@ -41,6 +74,9 @@ function init() {
 
   rpc('public_catalog', {}).then((items) => {
     catalog = mountCatalog(list, productSelect, optionsBox, items);
+    productSelect.addEventListener('change', refreshDates);
+    optionsBox.addEventListener('change', refreshDates);
+    refreshDates();
     status.textContent = catalog.size ? 'O valor final será confirmado no orçamento.' : 'Nenhum produto disponível para encomenda.';
     btn.textContent = 'Enviar pedido';
     btn.disabled = !catalog.size;
@@ -94,6 +130,7 @@ function init() {
           (waHref ? `Se preferir, <a href="${waHref}" target="_blank" rel="noopener noreferrer">fale pelo WhatsApp</a>.` : ''));
       } else {
         if (/já foi usada/.test(ex.message)) attempt = null;
+        if (/sem disponibilidade/.test(ex.message)) refreshDates();
         show(err, esc(ex.message.charAt(0).toUpperCase() + ex.message.slice(1)) + '.');
       }
     } finally { btn.disabled = false; }

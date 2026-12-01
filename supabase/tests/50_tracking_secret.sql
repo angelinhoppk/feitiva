@@ -16,6 +16,10 @@ do $$
 declare d date := current_date + 10; p jsonb; r1 jsonb; r2 jsonb;
 begin
   while extract(isodow from d) = 1 loop d := d + 1; end loop;
+  perform pg_temp.ok(d = any(public.public_available_dates('rose-chantilly')), 'data com capacidade retornada pelo catálogo');
+  perform pg_temp.ok(cardinality(public.public_available_dates('produto-ausente')) = 0
+    and cardinality(public.public_available_dates('rose-chantilly', array[gen_random_uuid()])) = 0,
+    'produto ausente ou opção incompatível não retorna datas');
   p := jsonb_build_object('idempotencyKey', 'aaaaaaaa-0000-4000-8000-000000000001', 'trackingSecret', 'Zr3sq_kP-9vYc2LmQx7tWb4n',
        'name', 'Cliente C', 'phone', '11944443333', 'date', d, 'fulfillment', 'retirada', 'items', jsonb_build_array(jsonb_build_object('slug', 'rose-chantilly', 'qty', 1)));
   perform pg_temp.fails(format('select public.request_order(%L)', p - 'trackingSecret'), 'trackingSecret', 'sem segredo de acompanhamento é recusado');

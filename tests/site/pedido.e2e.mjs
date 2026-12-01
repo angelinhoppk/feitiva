@@ -18,6 +18,7 @@ const ok = (c, m) => { console.log(`${c ? 'ok' : 'FALHOU'} - ${m}`); if (!c) fai
 const b64 = (s) => Buffer.from(s).toString('base64');
 
 let configured = false, mode = 'lose'; const orders = []; const urls = [];
+const d = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
 handlers.push(async (m) => {
   if (m.method === 'Runtime.consoleAPICalled') logs.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
   if (m.method === 'Network.requestWillBeSent') urls.push(m.params.request.url);
@@ -27,6 +28,10 @@ handlers.push(async (m) => {
   if (request.url.endsWith('/site-config.js')) return configured ? reply(`export const SITE = { SUPABASE_URL: 'https://api.exemplo.test', SUPABASE_ANON_KEY: 'anon-publica', WHATSAPP: '' };`, 200, 'text/javascript') : send('Fetch.continueRequest', { requestId });
   if (request.method === 'OPTIONS') return reply('', 204);
   if (request.url.includes('public_catalog')) return reply(JSON.stringify([{ slug: 'framboesa-real', name: 'Framboesa da estação', description: 'Descrição do catálogo', image: 'img/framboesa-real-34.webp', priceCents: 9290, options: [{ id: '00000000-0000-4000-8000-000000000123', kind:'tamanho', label:'Grande', extraCents:500 }] }]));
+  if (request.url.includes('public_available_dates')) {
+    const selection = JSON.parse(request.postData);
+    return reply(JSON.stringify(selection.product_slug === 'framboesa-real' && selection.option_ids.length ? [d] : []));
+  }
   if (request.url.includes('request_order')) {
     const p = JSON.parse(request.postData).payload; orders.push(p);
     if (mode === 'lose') { mode = 'ok'; return send('Fetch.failRequest', { requestId, errorReason: 'ConnectionReset' }); } // pedido gravado, resposta perdida
@@ -58,8 +63,14 @@ if (process.env.FEITIVA_SHOTS) {
   const image = await send('Page.captureScreenshot', { format:'png' });
   writeFileSync(join(process.env.FEITIVA_SHOTS, 'catalogo-390.png'), Buffer.from(image.result.data, 'base64'));
 }
-const d = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
-const fill = (obs) => ev(`(()=>{const f=document.getElementById('form'); f.bolo.value='framboesa-real'; f.bolo.dispatchEvent(new Event('change')); f.catalogOption.selectedIndex=1; f.pessoas.selectedIndex=1; f.data.value='${d}'; f.nome.value='Cliente Fictícia'; f.tel.value='(11) 95555-1234'; f.obs.value='${obs}'; return true})()`);
+const fill = async (obs) => {
+  await ev(`(()=>{const f=document.getElementById('form'); f.bolo.value='framboesa-real'; f.bolo.dispatchEvent(new Event('change')); f.catalogOption.selectedIndex=1; f.catalogOption.dispatchEvent(new Event('change',{bubbles:true})); f.pessoas.selectedIndex=1; f.nome.value='Cliente Fictícia'; f.tel.value='(11) 95555-1234'; f.obs.value='${obs}'; return true})()`);
+  for (let i=0; i<40; i++) {
+    if (await ev(`document.querySelector('#data option[value="${d}"]') !== null`)) break;
+    await sleep(50);
+  }
+  await ev(`document.getElementById('data').value='${d}'`);
+};
 const submit = async () => { await ev(`document.getElementById('form').requestSubmit()`); await sleep(700); };
 await fill('sem glúten');
 await submit();
