@@ -17,7 +17,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ok = (c, m) => { console.log(`${c ? 'ok' : 'FALHOU'} - ${m}`); if (!c) fails++; };
 const b64 = (s) => Buffer.from(s).toString('base64');
 
-let configured = false, mode = 'lose'; const orders = []; const urls = [];
+let configured = false, mode = 'lose'; const orders = []; const urls = []; const gatewayCalls = [];
 const d = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
 handlers.push(async (m) => {
   if (m.method === 'Runtime.consoleAPICalled') logs.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
@@ -25,6 +25,9 @@ handlers.push(async (m) => {
   if (m.method !== 'Fetch.requestPaused') return;
   const { requestId, request } = m.params;
   const reply = (body, code = 200, type = 'application/json') => send('Fetch.fulfillRequest', { requestId, responseCode: code, responseHeaders: [{ name: 'Content-Type', value: type }, { name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Access-Control-Allow-Headers', value: '*' }], body: b64(body) });
+  if (request.url.startsWith('https://challenges.cloudflare.com/')) return reply(`let n=0,o;window.turnstile={render:(sel,opt)=>{o=opt;document.querySelector(sel).textContent='verificação falsa';setTimeout(()=>o.callback('token-'+(++n)),10);return 1},reset:()=>setTimeout(()=>o.callback('token-'+(++n)),10)};window.mrTurnstileReady();`, 200, 'text/javascript');
+  if (request.url.startsWith('https://gw.exemplo.test/') && request.method === 'POST') { const b = JSON.parse(request.postData); gatewayCalls.push(b); return reply(JSON.stringify({ code: 'MR-GATE01', status: 'solicitado', date: b.payload.date })); }
+  if (request.url.endsWith('/site-config.js') && configured === 'gateway') return reply(`export const SITE = { SUPABASE_URL: 'https://api.exemplo.test', SUPABASE_ANON_KEY: 'anon-publica', WHATSAPP: '', ORDER_GATEWAY_URL: 'https://gw.exemplo.test/order', TURNSTILE_SITE_KEY: 'chave-publica-teste' };`, 200, 'text/javascript');
   if (request.url.endsWith('/site-config.js')) return configured ? reply(`export const SITE = { SUPABASE_URL: 'https://api.exemplo.test', SUPABASE_ANON_KEY: 'anon-publica', WHATSAPP: '' };`, 200, 'text/javascript') : send('Fetch.continueRequest', { requestId });
   if (request.method === 'OPTIONS') return reply('', 204);
   if (request.url.includes('public_catalog')) return reply(JSON.stringify([{ slug: 'framboesa-real', name: 'Framboesa da estação', description: 'Descrição do catálogo', image: 'img/framboesa-real-34.webp', priceCents: 9290, options: [{ id: '00000000-0000-4000-8000-000000000123', kind:'tamanho', label:'Grande', extraCents:500 }] }]));
@@ -42,7 +45,7 @@ handlers.push(async (m) => {
 });
 await send('Runtime.enable'); await send('Network.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true });
 await send('Network.setBlockedURLs', { urls:['*fonts.googleapis.com*', '*fonts.gstatic.com*'] });
-await send('Fetch.enable', { patterns: [{ urlPattern: '*site-config.js' }, { urlPattern: 'https://api.exemplo.test/*' }] });
+await send('Fetch.enable', { patterns: [{ urlPattern: '*site-config.js' }, { urlPattern: 'https://api.exemplo.test/*' }, { urlPattern: 'https://gw.exemplo.test/*' }, { urlPattern: 'https://challenges.cloudflare.com/*' }] });
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 await send('Emulation.setEmulatedMedia', { features:[{ name:'prefers-reduced-motion', value:'reduce' }] });
 
@@ -94,4 +97,14 @@ ok(!urls.some((u) => secrets.some((s) => u.includes(s))) && !logs.some((l) => se
 ok(await ev(`!Object.keys(localStorage).length && Object.keys(sessionStorage).every(k=>k==='mr-intro')`), 'pedido não guarda nada em localStorage/sessionStorage (só o flag de abertura que já existia)');
 ok(await ev('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), '390px sem rolagem horizontal');
 if (fails) console.log(logs.join('\n'), urls.filter(u=>/api|config/.test(u)));
+// gateway com CAPTCHA (Turnstile simulado): pedido vai à Edge Function com token de uso único, nunca direto à RPC
+configured = 'gateway'; urls.length = 0; const before = orders.length;
+await send('Page.navigate', { url: BASE }); await sleep(1800);
+ok(await ev(`document.getElementById('captcha')?.textContent === 'verificação falsa'`), 'gateway: verificação anti-robô aparece no formulário');
+await fill('com gateway'); await submit();
+ok(gatewayCalls.length === 1 && gatewayCalls[0].turnstileToken === 'token-1' && gatewayCalls[0].payload.idempotencyKey && orders.length === before
+  && !urls.some((u) => u.includes('rpc/request_order')), 'gateway: pedido enviado à Edge Function com token, sem chamar a RPC diretamente');
+ok(/MR-GATE01/.test(await ev(`document.getElementById('ok').textContent`)), 'gateway: código do pedido exibido');
+await sleep(100); await fill('segundo'); await submit();
+ok(gatewayCalls.length === 2 && gatewayCalls[1].turnstileToken === 'token-2', 'gateway: cada envio usa um token novo (uso único)');
 chrome.kill(); console.log(fails ? `${fails} FALHA(S)` : 'TODOS OS TESTES DO SITE PASSARAM'); process.exit(fails ? 1 : 0);

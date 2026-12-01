@@ -18,6 +18,30 @@ function init() {
   const btn = form.querySelector('button[type=submit]');
   const waHref = /^\d{12,15}$/.test(SITE.WHATSAPP) ? 'https://wa.me/' + SITE.WHATSAPP : null;
   let catalog = null, attempt = null;
+  // CAPTCHA (Turnstile) + gateway: só quando configurados; o token é de uso único e vai junto do pedido
+  const gateway = /^https:\/\//.test(SITE.ORDER_GATEWAY_URL || '') && SITE.TURNSTILE_SITE_KEY ? SITE.ORDER_GATEWAY_URL : null;
+  let captchaToken = null, captchaWidget = null;
+  if (gateway) {
+    const box = document.createElement('div'); box.className = 'f full'; box.id = 'captcha';
+    btn.before(box);
+    window.mrTurnstileReady = () => {
+      captchaWidget = window.turnstile.render('#captcha', { sitekey: SITE.TURNSTILE_SITE_KEY, callback: (t) => { captchaToken = t; }, 'expired-callback': () => { captchaToken = null; } });
+    };
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=mrTurnstileReady&render=explicit'; s.async = true; s.defer = true;
+    document.head.append(s);
+  }
+  const sendOrder = async (payload) => {
+    if (!gateway) return rpc('request_order', { payload });
+    if (!captchaToken) { const e = new Error('confirme a verificação anti-robô antes de enviar'); e.status = 400; throw e; }
+    const token = captchaToken; captchaToken = null;
+    try {
+      const res = await fetch(gateway, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ payload, turnstileToken: token }) });
+      let data = null; try { data = JSON.parse(await res.text()); } catch { /* corpo não JSON */ }
+      if (!res.ok) { const e = new Error(data?.message || `erro ${res.status}`); e.status = res.status; throw e; }
+      return data;
+    } finally { if (captchaWidget != null) window.turnstile.reset(captchaWidget); }
+  };
   const list = document.getElementById('prods');
   const status = document.getElementById('catalog-status');
   const productSelect = form.elements.bolo;
@@ -119,7 +143,7 @@ function init() {
     if (!attempt || attempt.sig !== sig) attempt = { sig, key: crypto.randomUUID(), secret: secret() }; // pedido mudou = nova chave
     btn.disabled = true;
     try {
-      const r = await rpc('request_order', { payload: { ...payload, idempotencyKey: attempt.key, trackingSecret: attempt.secret } });
+      const r = await sendOrder({ ...payload, idempotencyKey: attempt.key, trackingSecret: attempt.secret });
       show(ok, `<b>Pedido ${esc(r.code)} recebido.</b> A confeitaria vai responder pelo WhatsApp com o orçamento — nada foi cobrado.<br>
         Guarde sua chave de acompanhamento: <code>${esc(attempt.secret)}</code><br>
         <a href="acompanhar.html">Acompanhar pedido</a>`);
