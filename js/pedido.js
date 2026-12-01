@@ -64,7 +64,8 @@ function init() {
     try {
       const r = await rpc('request_order', { payload: { ...payload, idempotencyKey: attempt.key, trackingSecret: attempt.secret } });
       show(ok, `<b>Pedido ${esc(r.code)} recebido.</b> A confeitaria vai responder pelo WhatsApp com o orçamento — nada foi cobrado.<br>
-        Guarde sua chave de acompanhamento: <code>${esc(attempt.secret)}</code>`);
+        Guarde sua chave de acompanhamento: <code>${esc(attempt.secret)}</code><br>
+        <a href="acompanhar.html">Acompanhar pedido</a>`);
       attempt = null; form.reset(); fEnd.hidden = true;
     } catch (ex) {
       if (!ex.status || ex.status >= 500) {
