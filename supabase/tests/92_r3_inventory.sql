@@ -73,4 +73,14 @@ select pg_temp.ok((select used_units from public.capacity_days where day = :'d')
 select used_units as u1 from public.capacity_days where day = :'d' \gset
 select public.admin_transition_order(:'o3','cancelado');
 select pg_temp.ok((select used_units from public.capacity_days where day = :'d') = :u1, 'A-10: cancelar depois de iniciar a produção não devolve a agenda');
+-- fatores pelo painel: admin altera via PostgREST (RLS + grant de tabela); não-admin não altera
+grant execute on all functions in schema pg_temp to authenticated;
+set local role authenticated;
+update public.product_options set production_factor = 2, needs_review = false where id = :'opt_std';
+select pg_temp.ok((select production_factor from public.product_options where id = :'opt_std') = 2, 'painel: admin ajusta o fator de produção da opção');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000dead',true);
+update public.product_options set production_factor = 3 where id = :'opt_std';
+reset role;
+select pg_temp.ok((select production_factor from public.product_options where id = :'opt_std') = 2, 'painel: usuário não-admin não altera fatores (RLS)');
+select pg_temp.fails($$update public.product_options set production_factor = 0 where label = 'Tamanho padrão'$$, 'check', 'fator zero recusado pelo banco');
 rollback;

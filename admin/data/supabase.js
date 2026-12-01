@@ -192,6 +192,18 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
       if (result?.error) { const e = new Error(result.error); e.code = 'STOCK_BLOCKED'; throw e; }
     },
     inventoryReadiness: () => rpc('admin_inventory_readiness', {}),
+    async searchCustomers(q) {
+      const digits = String(q ?? '').replace(/\D/g, '');
+      const text = String(q ?? '').normalize('NFC').replace(/[^\p{L}\p{N} ]/gu, '').trim().slice(0, 60);
+      const filter = digits.length >= 8 ? `phone=like.*${digits.slice(-11)}*` : text ? `name=ilike.*${encodeURIComponent(text)}*` : '';
+      const rows = await rest(`customers?select=id,name,phone,email,merged_into,anonymized_at,orders(event_date,status)&order=name&limit=50${filter ? '&' + filter : ''}`);
+      return rows.map(({ orders = [], ...c }) => ({ ...c, orders: orders.length,
+        lastOrder: orders.reduce((m, o) => (o.event_date > m ? o.event_date : m), ''), open: orders.some((o) => !['entregue', 'cancelado'].includes(o.status)) }));
+    },
+    anonymizeCustomer: (id, reason) => rpc('admin_anonymize_customer', { customer:id, reason }),
+    privacyCandidates: (months) => rpc('admin_privacy_candidates', { months }),
+    listAllOptions: () => rest('product_options?select=*&order=product_id,sort,id'),
+    saveOptionFactor: (id, factor, needsReview) => rest(`product_options?id=eq.${encodeURIComponent(id)}`, { method:'PATCH', body:{ production_factor:factor, needs_review:needsReview } }),
     ingredientCostSuggestions: () => rpc('admin_ingredient_cost_suggestions', {}),
     applyIngredientCost: (ingredient, source, reason) => rpc('admin_apply_ingredient_cost', { ingredient, source, reason }),
 

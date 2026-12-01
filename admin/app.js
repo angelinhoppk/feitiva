@@ -5,6 +5,7 @@ import { createSupabaseAdapter } from './data/supabase.js';
 import { validateCostSettings } from './data/cost-settings.js';
 import { addInventoryViews } from './inventory.js';
 import { addFinanceViews } from './finance.js';
+import { addR3Views } from './r3-views.js';
 import { addReportingViews, businessDay, shiftDay } from './reporting.js';
 import { brazilianWhatsApp, orderMessage, orderMessages, whatsappLink } from './order-messages.js';
 import { catalogImage } from '../js/public-catalog.js';
@@ -762,9 +763,10 @@ views.catalogo = async () => {
 };
 
 // ---------- roteador e sessão ----------
-const TITLES = { painel: 'Visão geral', encomendas: 'Encomendas', 'nova-encomenda': 'Nova encomenda', agenda: 'Agenda e capacidade', calculadora: 'Calculadora de preço', custos: 'Configurações de custos', fichas: 'Fichas técnicas', ingredientes: 'Ingredientes', catalogo: 'Catálogo', estoque: 'Estoque', fornecedores: 'Fornecedores', compras: 'Compras', 'revisar-estoque': 'Ficha para produção', financeiro: 'Financeiro', relatorios: 'Relatórios' };
+const TITLES = { painel: 'Visão geral', encomendas: 'Encomendas', 'nova-encomenda': 'Nova encomenda', agenda: 'Agenda e capacidade', calculadora: 'Calculadora de preço', custos: 'Configurações de custos', fichas: 'Fichas técnicas', ingredientes: 'Ingredientes', catalogo: 'Catálogo', estoque: 'Estoque', fornecedores: 'Fornecedores', compras: 'Compras', 'revisar-estoque': 'Ficha para produção', financeiro: 'Financeiro', relatorios: 'Relatórios' , clientes: 'Clientes', retencao: 'Retenção de dados', opcoes: 'Fatores de produção', prontidao: 'Prontidão do estoque' };
 addInventoryViews({ views, api, main, head, dialog, toast, empty, esc, cents, route, currentRoute: () => routeSeq });
 addFinanceViews({ views, api, main, head, dialog, toast, empty, esc, cents, route, currentRoute: () => routeSeq });
+addR3Views({ views, api, main, head, dialog, toast, empty, esc, route, demo: DEMO });
 addReportingViews({ views, api, main, head, empty, esc, cents, pctFmt, currentRoute: () => routeSeq });
 let routeSeq = 0;
 async function route() {

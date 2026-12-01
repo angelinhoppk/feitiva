@@ -77,12 +77,26 @@ function seed() {
   return db;
 }
 
+const customerKey = (c) => c?._key || `c-${(c?.phone || '').replace(/\D/g, '')}-${(c?.name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
 export function createDemoAdapter() {
   let db = seed();
   const purchaseTransition = (purchase, status) => finance.transition('purchases',purchase,status);
   const makeFinance = () => createFinanceDemo(db, () => inventory.costMovements(), (ids) => inventory.approvals(ids));
   let inventory = createInventoryDemo(db,purchaseTransition), finance = makeFinance();
   let session = null;
+  const demoCustomers = () => {
+    db.customerMeta ||= {};
+    const map = new Map();
+    for (const o of db.orders) {
+      const id = customerKey(o.customer);
+      const c = map.get(id) || { id, name: o.customer?.name, phone: o.customer?.phone || '', email: o.customer?.email || null, orders: 0, lastOrder: '', open: false, ...db.customerMeta[id] };
+      c.orders += 1; if (o.event_date > c.lastOrder) c.lastOrder = o.event_date;
+      if (!['entregue', 'cancelado'].includes(o.status)) c.open = true;
+      map.set(id, c);
+    }
+    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  };
   const need = () => { if (!session) fail('sessão expirada: entre novamente'); };
   const product = (id) => db.products.find((p) => p.id === id) || fail('produto não encontrado');
   function recordQuote(order, cents) {
@@ -245,6 +259,48 @@ export function createDemoAdapter() {
       })));
     },
     async salesSummary(from, to) { return salesMetrics(await this.listReportOrders(from, to)); },
+    // R3: clientes (cadastro derivado das encomendas da demo), unificação, anonimização, fatores, prontidão
+    async searchCustomers(q) {
+      need(); await wait();
+      const term = String(q ?? '').toLowerCase().replace(/\D/g, '') || String(q ?? '').toLowerCase().trim();
+      return clone(demoCustomers().filter((c) => !term || c.phone.includes(term) || c.name.toLowerCase().includes(term)).slice(0, 50));
+    },
+    async mergeCustomers(keep, merge, reason) {
+      need(); await wait();
+      if (!keep || !merge || keep === merge) fail('Escolha dois cadastros diferentes.');
+      if (String(reason ?? '').trim().length < 3) fail('Informe o motivo da unificação.');
+      const k = demoCustomers().find((c) => c.id === keep), m = demoCustomers().find((c) => c.id === merge);
+      if (!k || !m || k.merged_into || m.merged_into) fail('Cadastro já unificado.');
+      db.customerMeta[merge] = { ...(db.customerMeta[merge] || {}), merged_into: keep };
+      return { kept: keep, merged: merge, orders: m.orders };
+    },
+    async anonymizeCustomer(id, reason) {
+      need(); await wait();
+      if (String(reason ?? '').trim().length < 3) fail('Informe o motivo.');
+      const c = demoCustomers().find((x) => x.id === id) || fail('Cliente não encontrado.');
+      if (c.anonymized_at) fail('Cliente já anonimizado.');
+      const ids = [id, ...demoCustomers().filter((x) => x.merged_into === id).map((x) => x.id)];
+      const orders = db.orders.filter((o) => ids.includes(customerKey(o.customer)));
+      if (orders.some((o) => !['entregue', 'cancelado'].includes(o.status))) fail('Há encomenda em andamento para este cliente.');
+      for (const o of orders) { o.customer = { name: 'Cliente anonimizado', phone: '0000000000', email: null, _key: customerKey(o.customer) }; o.notes = null; if (o.fulfillment === 'entrega') o.address = 'Endereço removido (anonimização)'; for (const i of o.items) i.customization = null; }
+      for (const k of ids) db.customerMeta[k] = { ...(db.customerMeta[k] || {}), anonymized_at: new Date().toISOString() };
+      return { customers: ids.length, orders: orders.length };
+    },
+    async privacyCandidates(months) {
+      need(); await wait();
+      if (!(months >= 6 && months <= 120)) fail('Informe de 6 a 120 meses.');
+      const limit = iso(addDays(-30 * months));
+      return clone(demoCustomers().filter((c) => !c.merged_into && !c.anonymized_at && c.lastOrder < limit && !c.open)
+        .map((c) => ({ customerId: c.id, lastOrder: c.lastOrder, orders: c.orders })));
+    },
+    async listAllOptions() { need(); await wait(); return clone(db.options.map((o) => ({ production_factor: 1, needs_review: false, ...o }))); },
+    async saveOptionFactor(id, factor, needsReview) {
+      need(); await wait();
+      if (!(factor > 0 && factor <= 10)) fail('Fator entre 0,01 e 10.');
+      const o = db.options.find((x) => x.id === id) || fail('Opção não encontrada.');
+      Object.assign(o, { production_factor: factor, needs_review: !!needsReview });
+    },
+    async inventoryReadiness() { need(); await wait(); return []; },
     async listOrderOptions() {
       need();
       return clone(db.options.filter((option) => option.active).sort((a, b) => a.sort - b.sort || a.id.localeCompare(b.id)));

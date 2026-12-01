@@ -54,3 +54,20 @@ test('A-01: limite por cliente chega à interface como mensagem legível', async
   const { api } = await adapter(() => response({ message:'muitas solicitações deste dispositivo; aguarde alguns minutos ou fale com a loja', hint:'rate_limited' }, 400));
   await assert.rejects(api.listProducts(), /muitas solicitações/);
 });
+
+test('telas R3: busca de clientes sanitizada, fator de opção por PATCH, anonimização e retenção', async () => {
+  const { api, calls } = await adapter((url) => response(url.includes('customers?') ? [{ id:'c1', name:'Ana', phone:'11999990000', orders:[{ event_date:'2026-01-02', status:'entregue' }] }] : null));
+  const found = await api.searchCustomers('Ana),or=(id.gt.0');
+  const url = decodeURIComponent(calls.at(-1).url);
+  assert.match(url, /name=ilike\.\*Anaoridgt0\*/);
+  assert.deepEqual(found[0], { id:'c1', name:'Ana', phone:'11999990000', orders:1, lastOrder:'2026-01-02', open:false });
+  await api.searchCustomers('(11) 99999-0000');
+  assert.match(calls.at(-1).url, /phone=like\.\*11999990000\*/);
+  await api.saveOptionFactor('o1', 1.5, true);
+  assert.match(calls.at(-1).url, /product_options\?id=eq\.o1$/);
+  assert.deepEqual(calls.at(-1).body, { production_factor:1.5, needs_review:true });
+  await api.anonymizeCustomer('c1', 'pedido do titular');
+  assert.deepEqual(calls.at(-1).body, { customer:'c1', reason:'pedido do titular' });
+  await api.privacyCandidates(24);
+  assert.deepEqual(calls.at(-1).body, { months:24 });
+});
