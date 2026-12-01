@@ -39,7 +39,7 @@ export function addInventoryViews({ views, api, main, head, dialog, toast, empty
 
   views.estoque = async () => {
     const seq = currentRoute();
-    const [data, suppliers] = await Promise.all([api.inventoryOverview(), api.listSuppliers()]);
+    const [data, suppliers, exceptions] = await Promise.all([api.inventoryOverview(),api.listSuppliers(),api.listInventoryExceptions()]);
     if (seq !== currentRoute()) return;
     const { today, stock, batches } = data;
     let movements = data.movements, hasMore = movements.length === 100;
@@ -68,7 +68,10 @@ export function addInventoryViews({ views, api, main, head, dialog, toast, empty
         <div id="stock-lots"></div></section>
       <section class="card"><div class="section-title"><h2>Últimos movimentos</h2></div>
       <label>Ingrediente<select id="movement-filter">${opt('','Todos')}${stock.map((i) => opt(i.id,i.name)).join('')}</select></label>
-      <div id="stock-movements"></div></section>`;
+      <div id="stock-movements"></div></section>
+      <section class="card"><h2>Bloqueios recentes de encomendas</h2>${table(['Data','Ação','Motivo','Encomenda'],exceptions.map((r) => row(
+        localDate.format(new Date(r.created_at)),r.requested_status==='confirmado'?'Confirmar':'Iniciar produção',esc(r.detail),
+        `<a href="#/revisar-estoque?pedido=${esc(r.order_id)}">Revisar ficha</a>`)), 'Nenhum bloqueio recente.')}</section>`;
     const configuration = (i) => save('profile', (d) => ({
       ingredientId: i.id, sku: optional(d.sku), category: optional(d.category), minimum: decimal(d.minimum),
       target: decimal(d.target), supplierId: optional(d.supplier), location: optional(d.location),
@@ -162,7 +165,9 @@ export function addInventoryViews({ views, api, main, head, dialog, toast, empty
 
   views.fornecedores = async () => {
     const seq = currentRoute();
-    const [suppliers, ingredients, purchases] = await Promise.all([api.listSuppliers(), api.listIngredients(), api.listPurchases()]);
+    const [suppliers, ingredients, purchases, finance] = await Promise.all([
+      api.listSuppliers(),api.listIngredients(),api.listPurchases(),api.financeOverview(null,null),
+    ]);
     if (seq !== currentRoute()) return;
     main.innerHTML = head('Fornecedores','Contatos, ingredientes e histórico de compras.',
       '<button class="btn primary" id="supplier-new">Novo fornecedor</button>')
@@ -184,11 +189,13 @@ export function addInventoryViews({ views, api, main, head, dialog, toast, empty
     const draw = () => {
       const mode = $('#supplier-filter').value, search = norm($('#supplier-search').value);
       const rows = suppliers.filter((s) => norm(`${s.name} ${s.contact ?? ''}`).includes(search) && (mode === 'all' || s.active === (mode === 'active')));
-      $('#supplier-list').innerHTML = table(['Fornecedor','Contato','Prazo','Ingredientes','Compras','Ação'],
+      $('#supplier-list').innerHTML = table(['Fornecedor','Contato','Prazo','Ingredientes','Compras','Em aberto','Ação'],
         rows.map((s) => row(`<b>${esc(s.name)}</b>${s.active ? '' : ' · Inativo'}`,
           esc([s.contact,s.whatsapp || s.phone,s.email].filter(Boolean).join(' · ') || '—'),`${s.lead_days} dia(s)`,
           esc(ingredients.filter((i) => s.ingredients.includes(i.id)).map((i) => i.name).join(', ') || '—'),
           `<a href="#/compras?fornecedor=${esc(s.id)}">${purchases.filter((p) => p.supplier_id === s.id).length} compra(s)</a>`,
+          `<a href="#/financeiro?visao=pagar&amp;fornecedor=${esc(s.id)}">${cents(finance.obligations.filter((o) =>
+            o.direction==='payable'&&o.supplier_id===s.id&&!o.cancelled).reduce((sum,o) => sum+Number(o.outstanding_cents),0))}</a>`,
           button('supplier-edit',s.id,'Editar'))),'Nenhum fornecedor neste filtro.');
       bind($('#supplier-list'),'supplier-edit',(id) => edit(suppliers.find((s) => s.id === id)));
     };

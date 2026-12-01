@@ -113,14 +113,25 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
     listInventoryMovements: (before, ingredient) => rest('inventory_movements?select=*&order=id.desc&limit=100'
       + (before ? '&id=lt.' + encodeURIComponent(before) : '') + (ingredient ? '&ingredient_id=eq.' + encodeURIComponent(ingredient) : '')),
     listInventoryRecipes: (ids) => ids.length ? rest('order_inventory_recipes?select=*&order_item_id=in.(' + ids.map(encodeURIComponent).join(',') + ')') : [],
+    listInventoryExceptions: () => rest('inventory_order_exceptions?select=*&order=id.desc&limit=50'),
     async listSuppliers() {
       const rows = await rest('suppliers?select=*,links:supplier_ingredients(ingredient_id)&order=name,id');
       return rows.map(({ links, ...row }) => ({ ...row, ingredients: links.map((link) => link.ingredient_id) }));
     },
     listPurchases: () => rest('purchases?select=*,items:purchase_items(*)&order=purchase_date.desc,id'),
     inventoryCommand: (command, payload, request_id) => rpc('admin_inventory', { command, payload, request_id }),
+    financeOverview: (from_day,to_day) => rpc('admin_finance_overview', { from_day,to_day }),
+    async financeHistory(id) {
+      const query = '?select=*&obligation_id=eq.' + encodeURIComponent(id) + '&order=id.desc';
+      const [transactions, adjustments] = await Promise.all([rest('finance_transactions'+query),rest('finance_adjustments'+query)]);
+      return { transactions, adjustments };
+    },
+    financeCommand: (command,payload,request_id) => rpc('admin_finance', { command,payload,request_id }),
     quoteOrder: (id, cents) => rpc('admin_quote_order', { oid: id, total_cents: cents }),
-    setOrderStatus: (id, status) => rpc('admin_set_order_status', { oid: id, new_status: status }),
+    async setOrderStatus(id,status) {
+      const result = await rpc('admin_transition_order', { oid:id,next_status:status });
+      if (result?.error) throw new Error(result.error);
+    },
 
     listCapacity: (from, to) => rest(`capacity_days?select=*&day=gte.${from}&day=lte.${to}&order=day`),
     async setCapacity(day, units) {

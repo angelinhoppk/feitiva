@@ -4,6 +4,7 @@ import { createDemoAdapter } from './data/demo.js';
 import { createSupabaseAdapter } from './data/supabase.js';
 import { validateCostSettings } from './data/cost-settings.js';
 import { addInventoryViews } from './inventory.js';
+import { addFinanceViews } from './finance.js';
 import { UNITS } from '../lib/pricing.js';
 
 const api = CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY ? createSupabaseAdapter(CONFIG) : createDemoAdapter();
@@ -607,8 +608,9 @@ views.catalogo = async () => {
 };
 
 // ---------- roteador e sessão ----------
-const TITLES = { painel: 'Visão geral', encomendas: 'Encomendas', 'nova-encomenda': 'Nova encomenda', agenda: 'Agenda e capacidade', calculadora: 'Calculadora de preço', custos: 'Configurações de custos', fichas: 'Fichas técnicas', ingredientes: 'Ingredientes', catalogo: 'Catálogo', estoque: 'Estoque', fornecedores: 'Fornecedores', compras: 'Compras', 'revisar-estoque': 'Ficha para produção' };
+const TITLES = { painel: 'Visão geral', encomendas: 'Encomendas', 'nova-encomenda': 'Nova encomenda', agenda: 'Agenda e capacidade', calculadora: 'Calculadora de preço', custos: 'Configurações de custos', fichas: 'Fichas técnicas', ingredientes: 'Ingredientes', catalogo: 'Catálogo', estoque: 'Estoque', fornecedores: 'Fornecedores', compras: 'Compras', 'revisar-estoque': 'Ficha para produção', financeiro: 'Financeiro' };
 addInventoryViews({ views, api, main, head, dialog, toast, empty, esc, cents, route, currentRoute: () => routeSeq });
+addFinanceViews({ views, api, main, head, dialog, toast, empty, esc, cents, route, currentRoute: () => routeSeq });
 let routeSeq = 0;
 async function route() {
   const [path, qs] = (location.hash.slice(2) || 'painel').split('?');

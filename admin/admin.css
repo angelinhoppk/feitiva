@@ -82,6 +82,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--mauve);outline:none;b
 .inventory-checks input{width:16px;min-height:16px;accent-color:var(--burgundy)}
 .inventory-purchase{border-top:1px solid var(--line);padding:12px 0}
 .inventory-purchase summary{cursor:pointer}
+.finance-dates{margin-bottom:16px}
+.finance-dates .actions{align-items:end}
+.finance-chart{margin:12px 0;display:grid;gap:8px}
+.finance-chart>div{display:grid;grid-template-columns:5rem minmax(0,1fr);gap:8px;align-items:center}
+.finance-bars{display:grid;gap:3px}
+.finance-bars i{display:block;height:8px;background:var(--burgundy);border-radius:4px}
+.finance-bars .outflows{background:var(--mauve)}
+.finance-bars .projected_in,.finance-bars .projected_out{background:none;border:1px solid var(--burgundy)}
+.finance-bars .projected_out{border-color:var(--mauve)}
 .form-error{color:var(--bad);background:var(--bad-bg);border-radius:10px;padding:8px 12px;margin:0;font-size:14px}
 .hint{font-size:12px;color:var(--muted);font-weight:400}
 

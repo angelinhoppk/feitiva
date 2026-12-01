@@ -22,7 +22,7 @@ const lotOrder = (a, b) => (a.expires || '9999').localeCompare(b.expires || '999
 const keyOrder = (_, value) => value && typeof value === 'object' && !Array.isArray(value)
   ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, value[key]])) : value;
 
-export function createInventoryDemo(db) {
+export function createInventoryDemo(db, onPurchaseTransition) {
   let state = { profiles: {}, suppliers: [], purchases: [], batches: [], movements: [], requests: {}, approvals: {}, requirements: {}, allocations: {}, enabledAt: null };
   const ingredient = (id) => db.ingredients.find((i) => i.id === id);
   const base = (unit) => Object.keys(UNITS).find((key) => UNITS[key].toBase === 1 && UNITS[key].dim === UNITS[unit]?.dim);
@@ -216,6 +216,10 @@ export function createInventoryDemo(db) {
       const next = structuredClone(state);
       const resultId = apply(next, command, payload, id);
       next.requests[id] = { signature, id: resultId };
+      if (['order_purchase','cancel_purchase'].includes(command)) {
+        const purchase = next.purchases.find((p) => p.id === resultId);
+        onPurchaseTransition(purchase, purchase.status);
+      }
       state = next;
       return { id: resultId };
     },
@@ -223,6 +227,7 @@ export function createInventoryDemo(db) {
     movements(before, ingredient) {
       return structuredClone(state.movements.filter((m) => (!before || m.id < before) && (!ingredient || m.ingredient_id === ingredient)).slice(-100).reverse());
     },
+    costMovements() { return state.movements.filter((m) => m.kind === 'consume'); },
     approvals(ids) {
       return ids.filter((id) => state.approvals[id]).map((id) => ({ order_item_id: id,
         recipe_id: state.approvals[id].recipeId, units_per_item: state.approvals[id].unitsPerItem }));
@@ -247,8 +252,11 @@ export function createInventoryDemo(db) {
             last_purchase: lots.filter((b) => b.purchase_item_id).map((b) => b.acquired).sort().at(-1) };
         }) };
     },
-    transition(order, status) {
-      if (!state.enabledAt || !order.created_at || order.created_at < state.enabledAt || !['confirmado', 'em_producao', 'cancelado'].includes(status)) return;
+    transition(order, status, after) {
+      if (!state.enabledAt || !order.created_at || order.created_at < state.enabledAt || !['confirmado', 'em_producao', 'cancelado'].includes(status)) {
+        after();
+        return;
+      }
       const next = structuredClone(state);
       if (status === 'confirmado') {
         const totals = {};
@@ -272,6 +280,7 @@ export function createInventoryDemo(db) {
         reserve(next, order, day());
         release(next, order, true);
       } else release(next, order);
+      after();
       state = next;
     },
   };

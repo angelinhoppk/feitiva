@@ -3,6 +3,7 @@
 import { calcPrice, simulateDiscount, breakEven, unitCost, recipeCost, UNITS } from '../../lib/pricing.js';
 import { validateCostSettings } from './cost-settings.js';
 import { createInventoryDemo } from './inventory-demo.js';
+import { createFinanceDemo } from './finance-demo.js';
 
 const uid = () => crypto.randomUUID();
 const clone = (v) => structuredClone(v);
@@ -36,7 +37,7 @@ const TRANSITIONS = { solicitado: ['cancelado'], orcado: ['confirmado', 'cancela
 const RESERVED = ['confirmado', 'em_producao', 'pronto', 'entregue'];
 
 function seed() {
-  const db = { products: [], options: [], ingredients: [], recipes: [], items: [], sims: [], pubs: [], capacity: [], orders: [], events: [], manualAttempts: new Map() };
+  const db = { products: [], options: [], ingredients: [], recipes: [], items: [], sims: [], pubs: [], capacity: [], orders: [], events: [], inventoryExceptions: [], manualAttempts: new Map() };
   db.settings = { labor_hour_cents: 2500, overhead_monthly_cents: 150000, units_monthly: 120, fixed_fee_cents: 0, pct_fees: 0.05, default_margin: 0.3 };
   PRODUCTS.forEach(([slug, name, description, image_path, serves, cap, price], i) => db.products.push({ id: uid(), slug, name, description, image_path, serves, capacity_units: cap, published: true, published_price_cents: price, published_at: new Date().toISOString(), sort: i, is_demo: true }));
   db.products.push({ id: uid(), slug: 'bolo-teste-rascunho', name: 'Bolo em teste (rascunho)', description: 'Produto não publicado.', image_path: null, serves: null, capacity_units: 1, published: false, published_price_cents: null, published_at: null, sort: 9, is_demo: true });
@@ -76,7 +77,9 @@ function seed() {
 
 export function createDemoAdapter() {
   let db = seed();
-  let inventory = createInventoryDemo(db);
+  const purchaseTransition = (purchase, status) => finance.transition('purchases',purchase,status);
+  const makeFinance = () => createFinanceDemo(db, () => inventory.costMovements(), (ids) => inventory.approvals(ids));
+  let inventory = createInventoryDemo(db,purchaseTransition), finance = makeFinance();
   let session = null;
   const need = () => { if (!session) fail('sessão expirada: entre novamente'); };
   const product = (id) => db.products.find((p) => p.id === id) || fail('produto não encontrado');
@@ -118,13 +121,17 @@ export function createDemoAdapter() {
     async signIn() { await wait(); session = { email: 'demonstracao@exemplo.test' }; return clone(session); },
     async signOut() { session = null; },
     async session() { return clone(session); },
-    async reset() { db = seed(); inventory = createInventoryDemo(db); },
+    async reset() { db = seed(); inventory = createInventoryDemo(db,purchaseTransition); finance = makeFinance(); },
     async inventoryOverview() { need(); return inventory.overview(); },
     async listInventoryMovements(before, ingredient) { need(); return inventory.movements(before, ingredient); },
     async listInventoryRecipes(ids) { need(); return inventory.approvals(ids); },
+    async listInventoryExceptions() { need(); return clone(db.inventoryExceptions.slice(-50).reverse()); },
     async listSuppliers() { need(); return inventory.suppliers(); },
     async listPurchases() { need(); return inventory.purchases(); },
     async inventoryCommand(command, payload, id) { need(); return inventory.mutate(command, payload, id); },
+    async financeOverview(from,to) { need(); return finance.overview(from,to); },
+    async financeHistory(id) { need(); return finance.history(id); },
+    async financeCommand(command,payload,id) { need(); return finance.mutate(command,payload,id); },
 
     async listProducts() { need(); await wait(); return clone([...db.products].sort((a, b) => a.sort - b.sort)); },
     async saveProduct(p) {
@@ -290,16 +297,25 @@ export function createDemoAdapter() {
       need(); await wait();
       const o = db.orders.find((x) => x.id === id) || fail('encomenda não encontrada');
       if (!(TRANSITIONS[o.status] || []).includes(status)) fail(`mudança de ${o.status} para ${status} não é permitida`);
+      const transition = () => {
+        try { inventory.transition(o,status,() => finance.transition('orders',o,status)); }
+        catch (err) {
+          if (['confirmado','em_producao'].includes(status) && /^(Estoque elegível|Falta ficha|Revise ficha|Ingrediente inativo)/.test(err.message)) {
+            db.inventoryExceptions.push({ order_id:o.id,requested_status:status,detail:err.message,created_at:new Date().toISOString() });
+          }
+          throw err;
+        }
+      };
       if (status === 'confirmado') {
         if (o.quoted_total_cents == null) fail('envie o orçamento antes de confirmar');
         const c = db.capacity.find((x) => x.day === o.event_date);
         if (!c || c.used_units + o.capacity_units > c.capacity_units) fail(`sem capacidade em ${o.event_date} para confirmar`);
-        inventory.transition(o, status);
+        transition();
         c.used_units += o.capacity_units; o.capacity_reserved = true;
       } else if (status === 'cancelado' && o.capacity_reserved) {
-        inventory.transition(o, status);
+        transition();
         const c = db.capacity.find((x) => x.day === o.event_date); if (c) c.used_units -= o.capacity_units; o.capacity_reserved = false;
-      } else inventory.transition(o, status);
+      } else transition();
       db.events.push({ order_id: id, from_status: o.status, to_status: status, note: null, created_at: new Date().toISOString() });
       o.status = status;
     },
