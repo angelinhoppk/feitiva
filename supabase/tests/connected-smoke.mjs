@@ -32,11 +32,11 @@ async function request(path, { token, key = publicKey, body } = {}) {
 const rpc = (name, body, token) => request('/rest/v1/rpc/' + name, { body, token });
 async function identity(label) {
   const email = label + '@example.test';
-  const password = randomUUID();
+  const password = randomUUID() + 'Aa1!'; // atende à política de senha do config.toml
   const created = await request('/auth/v1/admin/users', {
     key:privateKey, token:settings.SERVICE_ROLE_KEY, body:{ email, password, email_confirm:true },
   });
-  assert.ok(created.status >= 200 && created.status < 300, 'Não foi possível criar a identidade sintética.');
+  assert.ok(created.status >= 200 && created.status < 300, `Não foi possível criar a identidade sintética (${created.status} ${created.data?.msg ?? created.data?.error_code ?? ''}).`);
   assert.match(created.data.id, /^[a-f0-9-]{36}$/);
   const login = await request('/auth/v1/token?grant_type=password', { body:{ email, password } });
   assert.equal(login.status, 200);
@@ -62,7 +62,7 @@ const refreshed = await request('/auth/v1/token?grant_type=refresh_token', { bod
 assert.equal(refreshed.status, 200);
 assert.equal((await request('/auth/v1/logout', { token:refreshed.data.access_token, body:{} })).status, 204);
 // A-11: cadastro público desativado
-const signup = await request('/auth/v1/signup', { body:{ email:'aberto-' + randomUUID() + '@example.test', password:randomUUID() } });
+const signup = await request('/auth/v1/signup', { body:{ email:'aberto-' + randomUUID() + '@example.test', password:randomUUID() + 'Aa1!' } });
 assert.ok(signup.status >= 400, 'O cadastro público deveria estar desativado.');
 // A-01: limite por cliente aplicado na RPC chamada diretamente pelo PostgREST (cabeçalho do gateway)
 let limited = null;

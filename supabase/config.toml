@@ -29,13 +29,10 @@ sign_in_sign_ups = 30
 token_refresh = 150
 
 [auth.email]
-enable_signup = false
 double_confirm_changes = true
 enable_confirmations = true
 secure_password_change = true
 
-[auth.sms]
-enable_signup = false
 
 [auth.mfa]
 max_enrolled_factors = 10

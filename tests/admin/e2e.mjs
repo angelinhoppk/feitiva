@@ -10,7 +10,7 @@ const OUT = process.env.SHOTS || 'docs/fei-002/fei-002-b';
 mkdirSync(OUT, { recursive: true });
 const profile = mkdtempSync(join(tmpdir(), 'maison-admin-'));
 const chrome = spawn(process.env.CHROME_BIN || 'google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9334', '--user-data-dir=' + profile, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
-await new Promise((r) => setTimeout(r, 2500));
+for (let i = 0; i < 60; i++) { try { await fetch('http://127.0.0.1:9334/json/version'); break; } catch { await new Promise((r) => setTimeout(r, 250)); } } // Chrome pronto (CI pode ser lento)
 const targets = await (await fetch('http://127.0.0.1:9334/json/list')).json();
 const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
 await new Promise((r) => ws.addEventListener('open', r));

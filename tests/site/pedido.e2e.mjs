@@ -6,7 +6,7 @@ import { join } from 'node:path';
 const BASE = process.env.BASE || 'http://127.0.0.1:8766/';
 const profile = mkdtempSync(join(tmpdir(), 'maison-public-'));
 const chrome = spawn(process.env.CHROME_BIN || 'google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9335', '--user-data-dir=' + profile, 'about:blank'], { stdio: 'ignore' });
-await new Promise((r) => setTimeout(r, 2500));
+for (let i = 0; i < 60; i++) { try { await fetch('http://127.0.0.1:9335/json/version'); break; } catch { await new Promise((r) => setTimeout(r, 250)); } } // Chrome pronto (CI pode ser lento)
 const t = (await (await fetch('http://127.0.0.1:9335/json/list')).json()).find((x) => x.type === 'page');
 const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => ws.addEventListener('open', r));
 let id = 0; const pend = new Map(); const handlers = []; const logs = []; let fails = 0;
