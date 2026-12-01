@@ -45,12 +45,12 @@ P = [
       demo='https://maison-rose.feitiva.com.br/', demo_note='Marca fictícia, criada para demonstração.',
       og=f'https://maison-rose.feitiva.com.br/img/og.jpg', cap_d='maison-rose-desktop', cap_m='maison-rose-mobile'),
  dict(slug='na-chapa-burger', name='Na Chapa Burger', st='con', cats='sites', short='Hamburgueria',
-      desc='Cardápio com carrinho, taxa por bairro e aviso de aberto ou fechado. Pedido direto no WhatsApp, sem taxa de aplicativo.',
+      desc='Site de pedidos com painel da loja ao vivo: o pedido chega no painel e no WhatsApp, com preços, horário e taxas controlados pela loja. Sem taxa de aplicativo.',
       tags='Site · Pedidos', stack='HTML · CSS · JavaScript', para='Hamburguerias e delivery',
-      media=dict(kind='img', src='hamburgueria-site', phone='hamburgueria-mobile', bar='Na Chapa Burger', alt='Site da hamburgueria Na Chapa Burger, com fundo escuro e um hambúrguer em destaque.'),
+      media=dict(kind='img', src='hamburgueria-site', phone='hamburgueria-mobile', bar='Na Chapa Burger', alt='Site da hamburgueria Na Chapa Burger, em amarelo, com o hambúrguer Clássico em destaque num cartaz de papel.'),
       problem='Aplicativos de entrega cobram uma parte de cada pedido. Um cardápio próprio leva o cliente direto para o WhatsApp da loja.',
       out=('O cliente monta o pedido e envia.', 'Carrinho, taxa de entrega por bairro e aviso de aberto ou fechado conforme o horário.'),
-      feats=[('Carrinho', 'Itens, quantidades e observações.'), ('Taxa por bairro', 'Calculada antes de enviar.'), ('Aberto ou fechado', 'Segue o horário da loja.'), ('Sem taxa de app', 'O pedido vai direto para o WhatsApp.')],
+      feats=[('Carrinho', 'Itens, quantidades e observações.'), ('Taxa por bairro', 'Calculada antes de enviar.'), ('Aberto ou fechado', 'Segue o horário da loja.'), ('Painel da loja', 'Pedidos ao vivo, cardápio, horário e relatório.')],
       demo=B.replace('/novo/', '/') + 'portfolio/hamburgueria/', demo_note='Marca fictícia, criada para demonstração.',
       og='https://feitiva.com.br/assets/img/hamburgueria-site.webp'),
  dict(slug='rose-nail-studio', name='Rosé Nail Studio', st='con', cats='sites', short='Estúdio de unhas',
@@ -235,7 +235,7 @@ def work():
 <article class="pj pj-chapa" data-rv><div class="wrap grid">
 <p class="ch-word" aria-hidden="true">Na Chapa</p>
 <div class="ch-mob">{pimg(IMG + 'hamburgueria-mobile.webp', 600, 1298, 'Cardápio da Na Chapa Burger no celular.', '9/17')}</div>
-<div class="ch-desk">{pimg(IMG + 'hamburgueria-site.webp', 1600, 1000, 'Site da hamburgueria Na Chapa Burger, com fundo escuro e um hambúrguer em destaque.', '16/10')}</div>
+<div class="ch-desk">{pimg(IMG + 'hamburgueria-site.webp', 1600, 1000, 'Site da hamburgueria Na Chapa Burger, em amarelo, com o hambúrguer Clássico em destaque num cartaz de papel.', '16/10')}</div>
 {pcap(3, nc, 'Cardápio com carrinho, taxa por bairro e aviso de aberto ou fechado. O pedido sai pronto para o WhatsApp.')}
 </div></article>
 

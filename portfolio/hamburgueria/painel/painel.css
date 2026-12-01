@@ -1,0 +1,50 @@
+.pn{background:#ECE9DF}
+.gate{min-height:calc(100dvh - 44px);background:var(--ouro);display:grid;place-items:center;padding:24px}
+.gate-card{max-width:440px;padding:28px 24px;transform:rotate(-1deg)}
+.gate-card h1{font-family:var(--disp);font-weight:400;font-size:56px;margin:6px 0;text-transform:uppercase;line-height:1}
+.ph{background:var(--tinta);color:var(--papel);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:6px 16px}
+.ph .logo{color:var(--ouro)}
+.tabsn{display:flex;gap:4px;flex-wrap:wrap}
+.tabsn button{min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--papel);font-weight:700;cursor:pointer}
+.tabsn button[aria-selected=true]{background:var(--ouro);color:var(--tinta)}
+.tools{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.snd{min-height:44px;background:transparent;border:1px solid #888;color:var(--papel);padding:0 12px;cursor:pointer;font-size:13px}
+.loja{min-height:48px;border:0;padding:0 18px;font-weight:700;cursor:pointer;background:var(--verde);color:#fff;display:flex;align-items:center;gap:8px}
+.loja .dot{background:#fff}
+.loja[aria-pressed=false]{background:var(--vermelho)}
+.yel{background:var(--ouro);padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.yel h1{margin:0;font-family:var(--disp);font-weight:400;font-size:44px;text-transform:uppercase;line-height:1}
+.yel p{margin:0;flex:1;min-width:240px;font-size:14px}
+#view{padding:14px 16px 40px;max-width:1500px;margin:0 auto}
+.kpi{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:14px;padding:4px 0 14px}
+.cols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}
+.col{background:#fff;border:2px solid var(--tinta);padding:10px}
+.col.n{background:var(--ouro);border-color:var(--ouro)}
+.col h2{margin:0 0 10px;font-family:var(--disp);font-weight:400;font-size:28px;text-transform:uppercase;display:flex;justify-content:space-between}
+.ord{background:var(--papel);padding:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.ord.new{outline:4px solid var(--rosa)}
+.ord h3{margin:0;font-family:var(--disp);font-weight:400;font-size:30px;line-height:1;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ord .meta{font-size:13px;color:#4a463f;margin:2px 0 8px}
+.ord .late{color:var(--vermelho);font-weight:700}
+.ord ul{list-style:none;margin:0 0 8px;padding:0;font-size:17px;font-weight:700}
+.ord .obs{background:#FFF1A8;padding:6px 8px;font-size:14px;margin:0 0 8px}
+.ord .info{font-size:14px;margin:0 0 10px}
+.ord .btns{display:flex;flex-wrap:wrap;gap:6px}
+.b{min-height:44px;padding:0 14px;border:2px solid var(--tinta);background:transparent;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.b.go{background:var(--tinta);color:var(--ouro);flex:1;justify-content:center}
+.b.link{border-color:transparent;color:var(--vermelho);text-decoration:underline}
+.tag2{border:2px solid var(--tinta);font-size:11px;padding:1px 6px;font-weight:700}
+.tag2.atr{border-color:var(--vermelho);color:var(--vermelho)}
+.done{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid #ccc}
+.card2{background:#fff;border:2px solid var(--tinta);padding:14px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #ddd;vertical-align:middle}
+td input[type=number]{width:88px;min-height:44px;padding:0 8px;border:2px solid var(--tinta)}
+.sold{color:var(--vermelho);font-weight:700}
+.big{font-family:var(--slab);font-size:40px;margin:0}
+.grid3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.bar2{height:18px;background:var(--tinta)}
+.fld{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.fld input{min-height:44px;padding:0 10px;border:2px solid var(--tinta);width:140px}
+@media print{body *{visibility:hidden}#print,#print *{visibility:visible}#print{position:absolute;left:0;top:0;width:80mm;font:14px monospace}}
+.gate[hidden],[hidden]{display:none!important}

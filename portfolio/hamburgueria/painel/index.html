@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel da loja · Na Chapa Burger (demonstração da Feitiva)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Hanken+Grotesk:wght@400;500;700&family=League+Gothic&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="painel.css">
+</head>
+<body class="pn">
+<div class="demo"><span>Demonstração da Feitiva · dados fictícios que voltam ao início todo dia</span><a href="/#contato">Quero um sistema assim</a></div>
+<div id="gate" class="gate" hidden>
+ <div class="paper gate-card"><span class="tape" aria-hidden="true"></span>
+  <p class="logo" style="font-size:40px">NA CHAPA<small>burger</small></p>
+  <h1>Painel da loja</h1>
+  <p>Entre para ver os pedidos chegando, mudar preços, fechar a loja e ver o relatório do dia. Tudo é de mentira: pode mexer à vontade.</p>
+  <button class="cta fill" id="enter" type="button" style="background:var(--tinta);color:var(--ouro);border-color:var(--tinta);min-height:56px">Entrar como demonstração</button>
+  <p><a href="../">← Voltar ao site da loja</a></p></div>
+</div>
+<div id="app" hidden>
+ <header class="ph">
+  <a class="logo" href="../" aria-label="Voltar ao site da loja">NA CHAPA</a>
+  <nav aria-label="Seções do painel" class="tabsn" role="tablist">
+   <button role="tab" data-v="pedidos" aria-selected="true">Pedidos</button>
+   <button role="tab" data-v="cardapio" aria-selected="false">Cardápio</button>
+   <button role="tab" data-v="loja" aria-selected="false">Horário e taxas</button>
+   <button role="tab" data-v="relatorio" aria-selected="false">Relatório do dia</button>
+  </nav>
+  <div class="tools"><button class="snd" id="snd" type="button" aria-pressed="false">Som de pedido novo: desligado</button>
+  <button class="loja" id="loja" type="button" aria-pressed="true"><span class="dot"></span><span id="loja-t">Loja aberta · recebendo pedidos</span></button></div>
+ </header>
+ <div class="yel"><h1 id="v-title">Pedidos de hoje</h1><p id="v-help">Faça um pedido de teste no site e ele aparece aqui na hora (atualiza a cada 3 segundos).</p><a class="cta" style="border-color:var(--tinta);color:var(--tinta);min-height:44px" href="../" target="_blank" rel="noopener">Abrir o site da loja</a></div>
+ <main id="view" tabindex="-1" aria-live="polite"></main>
+</div>
+<script src="../config.js"></script>
+<script src="painel.js"></script>
+</body>
+</html>
