@@ -8,6 +8,8 @@
 - [ ] Concorrência de fechamento e consumo e ensaio de restauração no ambiente-alvo.
 - [ ] Auth, PostgREST e RLS por papel na configuração efetiva.
 - [x] Catálogo dinâmico por identificador e opções no pedido em navegador com RPC simulada.
+- [x] Seleção de datas com disponibilidade de produto e opções verificada em SQL e navegador simulado.
+- [x] Resumo de vendas agregado em banco e acesso por administrador verificados em SQL.
 - [ ] Catálogo, publicação, opções e capacidade na jornada com PostgREST real.
 - [x] Rotação manual de chave, hash e invalidação confirmados em SQL.
 - [ ] Acompanhamento conectado e limites de frequência em todos os caminhos públicos.
@@ -17,4 +19,4 @@
 - [ ] Instância, marca, contato, catálogo, fichas, estoque inicial, fornecedores, custos, capacidade, saldo e perfis administrativos da confeitaria.
 - [ ] Hosting, domínio, credenciais, proteção de borda, backup operativo e onboarding autorizados.
 
-**Liberação bloqueada.** O próximo passo é disponibilizar a CLI Supabase e um runtime compatível com Docker, subir a instância local em loopback e rodar a matriz Auth, PostgREST e RLS por papel com dados sintéticos. Consulte [os resultados da remediação](FEI-002-R1.md).
+**Liberação bloqueada.** Disponibilize a CLI Supabase e um runtime compatível com Docker. Execute o roteiro local em loopback conforme [o diagnóstico e as instruções da R2](FEI-002-R2.md).
