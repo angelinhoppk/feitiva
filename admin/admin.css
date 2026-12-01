@@ -72,6 +72,9 @@ input,select,textarea{border:1px solid var(--line);background:var(--ivory);borde
 textarea{min-height:80px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--mauve);outline:none;box-shadow:0 0 0 3px var(--blush-2)}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+#manual-order [data-options]{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0}
+#manual-order [data-options] label{display:flex;align-items:center;min-height:32px}
+#manual-order [data-options] input{width:16px;min-height:16px;accent-color:var(--burgundy)}
 .form-error{color:var(--bad);background:var(--bad-bg);border-radius:10px;padding:8px 12px;margin:0;font-size:14px}
 .hint{font-size:12px;color:var(--muted);font-weight:400}
 

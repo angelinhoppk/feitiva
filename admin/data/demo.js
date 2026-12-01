@@ -35,7 +35,7 @@ const TRANSITIONS = { solicitado: ['cancelado'], orcado: ['confirmado', 'cancela
 const RESERVED = ['confirmado', 'em_producao', 'pronto', 'entregue'];
 
 function seed() {
-  const db = { products: [], options: [], ingredients: [], recipes: [], items: [], sims: [], pubs: [], capacity: [], orders: [], events: [] };
+  const db = { products: [], options: [], ingredients: [], recipes: [], items: [], sims: [], pubs: [], capacity: [], orders: [], events: [], manualAttempts: new Map() };
   db.settings = { labor_hour_cents: 2500, overhead_monthly_cents: 150000, units_monthly: 120, fixed_fee_cents: 0, pct_fees: 0.05, default_margin: 0.3 };
   PRODUCTS.forEach(([slug, name, description, image_path, serves, cap, price], i) => db.products.push({ id: uid(), slug, name, description, image_path, serves, capacity_units: cap, published: true, published_price_cents: price, published_at: new Date().toISOString(), sort: i, is_demo: true }));
   db.products.push({ id: uid(), slug: 'bolo-teste-rascunho', name: 'Bolo em teste (rascunho)', description: 'Produto não publicado.', image_path: null, serves: null, capacity_units: 1, published: false, published_price_cents: null, published_at: null, sort: 9, is_demo: true });
@@ -78,6 +78,13 @@ export function createDemoAdapter() {
   let session = null;
   const need = () => { if (!session) fail('sessão expirada: entre novamente'); };
   const product = (id) => db.products.find((p) => p.id === id) || fail('produto não encontrado');
+  function recordQuote(order, cents) {
+    const now = new Date().toISOString();
+    db.events.push({ order_id: order.id, from_status: order.status, to_status: 'orcado', note: 'orçamento', created_at: now });
+    order.quoted_total_cents = cents;
+    order.quoted_at = now;
+    order.status = 'orcado';
+  }
   const recipeWithItems = (r) => ({ ...r, items: db.items.filter((i) => i.recipe_id === r.id).map((i) => ({ ...i, ingredient: db.ingredients.find((g) => g.id === i.ingredient_id) })) });
 
   function simulate(pid, { margin = null, pctFees = null, discount = 0, version = null } = {}) {
@@ -184,13 +191,87 @@ export function createDemoAdapter() {
     },
 
     async listOrders() { need(); await wait(); return clone([...db.orders].sort((a, b) => a.event_date.localeCompare(b.event_date))); },
+    async listOrderOptions() {
+      need();
+      return clone(db.options.filter((option) => option.active).sort((a, b) => a.sort - b.sort || a.id.localeCompare(b.id)));
+    },
+    async createOrder(payload) {
+      need();
+      const sorted = (value) => value && typeof value === 'object' && !Array.isArray(value)
+        ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, value[key]])) : value;
+      const signature = JSON.stringify(payload, (_, value) => sorted(value));
+      if (!payload || Array.isArray(payload) || typeof payload !== 'object' || new TextEncoder().encode(signature).length > 16000) fail('pedido inválido');
+      if (typeof payload.idempotencyKey !== 'string' || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(payload.idempotencyKey)) fail('chave do pedido inválida');
+      const key = payload.idempotencyKey.toLowerCase();
+      const old = db.manualAttempts.get(key);
+      const reply = (order, duplicate) => ({ code: order.public_code, status: order.status, date: order.event_date, duplicate });
+      if (old) {
+        if (old.signature !== signature) fail('esta chave de pedido já foi usada com outros dados');
+        return reply(old.order, true);
+      }
+      const field = (obj, key, max) => {
+        const raw = obj[key];
+        if (raw != null && typeof raw !== 'string') fail('campo de texto inválido');
+        const value = raw?.trim() || null;
+        if (value && Array.from(value).length > max) fail('campo de texto muito longo');
+        return value;
+      };
+      const name = field(payload, 'name', 120);
+      if (!name || Array.from(name).length < 2) fail('informe o nome do cliente');
+      const phone = field(payload, 'phone', 40)?.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+      if (!phone || !/^[1-9]\d{9,10}$/.test(phone)) fail('informe um telefone com DDD');
+      const email = field(payload, 'email', 254);
+      if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) fail('e-mail inválido');
+      const { date, fulfillment, quotedTotalCents, items } = payload;
+      const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+      const after = (days) => new Date(Date.parse(today) + days * 86400000).toISOString().slice(0, 10);
+      if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date < after(2) || date > after(60)
+          || !Number.isFinite(Date.parse(date)) || iso(new Date(date)) !== date) fail('escolha uma data entre 2 e 60 dias a partir de hoje');
+      if (!['retirada', 'entrega'].includes(fulfillment)) fail('escolha retirada ou entrega');
+      const address = field(payload, 'address', 300);
+      if (fulfillment === 'entrega' && !address) fail('informe o endereço de entrega');
+      const notes = field(payload, 'notes', 1000);
+      if (!Number.isInteger(quotedTotalCents) || quotedTotalCents < 0 || quotedTotalCents > 10000000) fail('valor do orçamento inválido');
+      if (!Array.isArray(items) || items.length < 1 || items.length > 10) fail('escolha de 1 a 10 itens');
+      const lines = items.map((item) => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) fail('item inválido');
+        const p = product(item.productId);
+        if (!Number.isInteger(item.qty) || item.qty < 1 || item.qty > 5) fail('quantidade entre 1 e 5');
+        const ids = item.options === undefined ? [] : item.options;
+        if (!Array.isArray(ids) || ids.length > 6 || new Set(ids).size !== ids.length) fail('opção inválida ou repetida');
+        const options = db.options.filter((option) => option.active && option.product_id === p.id && ids.includes(option.id));
+        const uniqueKinds = options.filter((option) => ['tamanho', 'recheio', 'cobertura'].includes(option.kind)).map((option) => option.kind);
+        if (options.length !== ids.length || new Set(uniqueKinds).size !== uniqueKinds.length) fail('opção inválida para este produto');
+        return {
+          product_id: p.id, product_name: p.name, qty: item.qty, unit_price_cents: p.published_price_cents,
+          options_snapshot: options.map(({ id, label, kind, extra_cents }) => ({ id, label, kind, extraCents: extra_cents })),
+          option_ids: ids.slice(), extra_cents: options.reduce((sum, option) => sum + option.extra_cents, 0),
+          capacity_units: (p.capacity_units + options.reduce((sum, option) => sum + option.capacity_extra, 0)) * item.qty,
+          customization: field(item, 'customization', 300),
+        };
+      });
+      const units = lines.reduce((sum, line) => sum + line.capacity_units, 0);
+      const capacity = db.capacity.find((entry) => entry.day === date);
+      if (!capacity || capacity.used_units + units > capacity.capacity_units) fail('sem disponibilidade para esta data');
+      let code;
+      do { code = 'MR-' + uid().slice(0, 6).toUpperCase(); } while (db.orders.some((order) => order.public_code === code));
+      const order = {
+        id: uid(), public_code: code, source: 'painel', status: 'solicitado', capacity_reserved: false,
+        event_date: date, fulfillment, address: fulfillment === 'entrega' ? address : null, notes,
+        capacity_units: units, customer: { name, phone, email }, items: lines,
+      };
+      db.orders.push(order);
+      db.events.push({ order_id: order.id, to_status: 'solicitado', note: 'pedido feito pelo painel', created_at: new Date().toISOString() });
+      recordQuote(order, quotedTotalCents);
+      db.manualAttempts.set(key, { signature, order });
+      return reply(order, false);
+    },
     async quoteOrder(id, cents) {
       need(); await wait();
       if (!(Number.isInteger(cents) && cents >= 0 && cents <= 1e7)) fail('valor do orçamento inválido');
       const o = db.orders.find((x) => x.id === id) || fail('encomenda não encontrada');
       if (!['solicitado', 'orcado'].includes(o.status)) fail('só dá para orçar encomendas solicitadas ou já orçadas');
-      db.events.push({ order_id: id, from_status: o.status, to_status: 'orcado', note: 'orçamento', created_at: new Date().toISOString() });
-      o.quoted_total_cents = cents; o.status = 'orcado';
+      recordQuote(o, cents);
     },
     async setOrderStatus(id, status) {
       need(); await wait();

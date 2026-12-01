@@ -18,6 +18,63 @@ const costSettings = {
   fixed_fee_cents: 250, pct_fees: 0.08, default_margin: 0.25,
 };
 
+test('pedido manual segue orçamento, reenvio e reserva somente na confirmação', async () => {
+  const api = createDemoAdapter();
+  await assert.rejects(api.createOrder({}), /sessão/i);
+  await api.signIn();
+  const [product, other] = await api.listProducts();
+  const options = await api.listOrderOptions();
+  const large = options.find((option) => option.product_id === product.id && option.capacity_extra === 1);
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+  const offset = (days) => new Date(Date.parse(today) + days * 86400000).toISOString().slice(0, 10);
+  const [day] = (await api.listCapacity(offset(20), offset(30))).filter((entry) => entry.capacity_units === 6 && entry.used_units === 0);
+  const payload = {
+    idempotencyKey: crypto.randomUUID(), name: 'Cliente fictício', phone: '+55 (11) 95555-0101',
+    date: day.day, fulfillment: 'entrega', address: 'Endereço fictício', notes: 'Nota de teste',
+    quotedTotalCents: 30000, items: [{ productId: product.id, qty: 2, options: [large.id], customization: 'Texto no topo' }],
+  };
+  await assert.rejects(api.createOrder({ ...payload, address: '' }), /endereço/);
+  await assert.rejects(api.createOrder({ ...payload, items: [{ ...payload.items[0], productId: other.id }] }), /opção/);
+  await assert.rejects(api.createOrder({ ...payload, items: [{ ...payload.items[0], qty: 3 }] }), /disponibilidade/);
+  const [created, retry] = await Promise.all([api.createOrder(payload), api.createOrder(payload)]);
+  assert.deepEqual(retry, { ...created, duplicate: true });
+  assert.equal(created.status, 'orcado');
+  await assert.rejects(api.createOrder({ ...payload, notes: 'Alterado' }), /já foi usada/);
+  const rows = (await api.listOrders()).filter((row) => row.public_code === created.code);
+  assert.equal(rows.length, 1);
+  const [order] = rows;
+  assert.equal(order.quoted_total_cents, 30000);
+  assert.equal(order.items[0].customization, 'Texto no topo');
+  assert.equal(order.capacity_units, 6);
+  const used = async () => (await api.listCapacity(day.day, day.day))[0].used_units;
+  assert.equal(await used(), 0);
+  await api.setOrderStatus(order.id, 'confirmado');
+  assert.equal(await used(), 6);
+  await api.setOrderStatus(order.id, 'cancelado');
+  assert.equal(await used(), 0);
+});
+
+test('Supabase envia o pedido manual pela RPC autenticada e mantém a chave no corpo', async () => {
+  const payload = { idempotencyKey: crypto.randomUUID(), name: 'Cliente fictício' };
+  const result = { code: 'MR-TESTE', status: 'orcado', date: '2026-12-10', duplicate: true };
+  const { f } = fake([
+    { match: (u) => u.includes('grant_type=password'), reply: () => res(200, login) },
+    { match: (u) => u.includes('rpc/is_admin'), reply: () => res(200, true) },
+    {
+      match: (u) => u.endsWith('/rest/v1/rpc/admin_create_order'),
+      reply: (_, options) => {
+        assert.equal(options.method, 'POST');
+        assert.equal(options.headers.Authorization, 'Bearer A1');
+        assert.deepEqual(JSON.parse(options.body), { payload });
+        return res(200, result);
+      },
+    },
+  ]);
+  const api = createSupabaseAdapter(cfg, f);
+  await api.signIn('admin@exemplo.test', 'x');
+  assert.deepEqual(await api.createOrder(payload), result);
+});
+
 test('Supabase atualiza apenas a linha única e rejeita atualizações sem retorno', async () => {
   let updated = [costSettings];
   const { f, calls } = fake([

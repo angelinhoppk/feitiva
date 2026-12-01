@@ -107,6 +107,8 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
       const rows = await rest('orders?select=*,customer:customers(name,phone,email),items:order_items(*)&order=event_date');
       return rows;
     },
+    listOrderOptions: () => rest('product_options?select=*&active=eq.true&order=sort,id'),
+    createOrder: (payload) => rpc('admin_create_order', { payload }),
     quoteOrder: (id, cents) => rpc('admin_quote_order', { oid: id, total_cents: cents }),
     setOrderStatus: (id, status) => rpc('admin_set_order_status', { oid: id, new_status: status }),
 

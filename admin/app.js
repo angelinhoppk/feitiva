@@ -115,11 +115,115 @@ views.encomendas = async (params) => {
   const groups = { abertas: (o) => !['entregue', 'cancelado'].includes(o.status), ...Object.fromEntries(Object.keys(STATUS).map((s) => [s, (o) => o.status === s])), todas: () => true };
   const list = orders.filter(groups[filter] || groups.abertas);
   const chip = (k, label) => `<button class="chip" data-filter="${k}" aria-pressed="${k === filter}">${label} <span class="muted">${orders.filter(groups[k]).length}</span></button>`;
-  main.innerHTML = head('Encomendas', 'Pedidos do site chegam como <b>solicitados</b>. A agenda só é reservada quando você confirma, depois de enviar o orçamento.') +
+  main.innerHTML = head('Encomendas', 'Pedidos do site chegam como <b>solicitados</b>. A agenda só é reservada quando você confirma, depois de enviar o orçamento.',
+    '<a class="btn primary" href="#/nova-encomenda">Nova encomenda</a>') +
     `<div class="chips" role="group" aria-label="Filtrar por estado">${chip('abertas', 'Em aberto')}${Object.entries(STATUS).map(([k, v]) => chip(k, v)).join('')}${chip('todas', 'Todas')}</div>
     <div class="orders">${list.length ? list.map(orderCard).join('') : empty('Nenhuma encomenda neste filtro.')}</div>`;
   main.querySelectorAll('[data-filter]').forEach((b) => (b.onclick = () => { location.hash = `#/encomendas?s=${b.dataset.filter}`; }));
   main.querySelectorAll('[data-act]').forEach((b) => (b.onclick = () => orderAction(b.dataset.id, b.dataset.act, orders.find((o) => o.id === b.dataset.id))));
+};
+views['nova-encomenda'] = async () => {
+  const seq = routeSeq;
+  const [products, options] = await Promise.all([api.listProducts(), api.listOrderOptions()]);
+  if (seq !== routeSeq || $('#app').hidden) return;
+  main.innerHTML = head('Nova encomenda', 'O pedido entra como orçado. Confirme na lista após a aprovação do cliente para reservar a agenda.',
+    '<a class="btn" href="#/encomendas">Voltar às encomendas</a>') + (products.length ? `
+    <form class="card" id="manual-order">
+      <fieldset style="border:0;margin:0;padding:0;min-width:0">
+        <div class="form-grid">
+          <label>Nome do cliente<input name="name" required minlength="2" maxlength="120"></label>
+          <label>Telefone com DDD<input name="phone" type="tel" required maxlength="40"></label>
+          <label>E-mail (opcional)<input name="email" type="email" maxlength="254"></label>
+          <label>Data da encomenda<input name="date" type="date" required></label>
+          <label>Entrega ou retirada<select name="fulfillment"><option value="retirada">Retirada</option><option value="entrega">Entrega</option></select></label>
+          <label data-address hidden>Endereço de entrega<input name="address" maxlength="300"></label>
+          <label>Orçamento total (R$)<input name="quote" inputmode="decimal" required></label>
+        </div>
+        <h2 style="margin:20px 0 8px">Produtos</h2>
+        <div id="manual-lines"></div>
+        <button class="btn small" id="manual-add" type="button">Adicionar produto</button>
+        <label style="margin:16px 0">Observações<textarea name="notes" maxlength="1000" rows="3"></textarea></label>
+        <p class="form-error" role="alert" hidden></p>
+        <div class="actions" style="margin-top:14px"><button class="btn primary" type="submit">Salvar encomenda</button></div>
+      </fieldset>
+    </form>` : empty('Cadastre um produto antes de registrar uma encomenda.', '<a class="btn" href="#/catalogo">Abrir catálogo</a>'));
+  if (!products.length) return;
+  const form = $('#manual-order'), fields = $('fieldset', form), lines = $('#manual-lines'), add = $('#manual-add');
+  const error = $('.form-error', form);
+  let attempt;
+  const updateButtons = () => {
+    add.disabled = lines.children.length >= 10;
+    lines.querySelectorAll('[data-remove]').forEach((button) => { button.disabled = lines.children.length === 1; });
+  };
+  function addLine() {
+    const row = document.createElement('fieldset');
+    row.className = 'card';
+    row.style.cssText = 'margin:0 0 12px;min-width:0';
+    row.innerHTML = `<legend>Item da encomenda</legend><div class="form-grid">
+      <label>Produto<select data-product>${products.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>
+      <label>Quantidade<input data-qty type="number" min="1" max="5" value="1" required></label>
+      <label>Personalização (opcional)<input data-customization maxlength="300" placeholder="Ex.: texto da decoração"></label>
+      </div><div data-options></div><button class="btn small" type="button" data-remove>Remover item</button>`;
+    const select = $('[data-product]', row), choices = $('[data-options]', row);
+    select.onchange = () => {
+      choices.innerHTML = options.filter((opt) => opt.product_id === select.value).map((opt) =>
+        `<label><input type="checkbox" value="${esc(opt.id)}"> ${esc(opt.label)}</label>`).join('');
+    };
+    select.onchange();
+    $('[data-remove]', row).onclick = () => { row.remove(); updateButtons(); add.focus(); };
+    lines.append(row);
+    updateButtons();
+    return select;
+  }
+  add.onclick = () => addLine().focus();
+  addLine();
+  const address = $('[data-address]', form);
+  form.elements.fulfillment.onchange = () => {
+    address.hidden = form.elements.fulfillment.value !== 'entrega';
+    form.elements.address.required = !address.hidden;
+  };
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (fields.disabled) return;
+    error.hidden = true;
+    const values = new FormData(form);
+    const read = (name) => values.get(name).trim();
+    const quote = read('quote');
+    const total = numInDot(quote);
+    if (!/^\d+(?:[.,]\d{1,2})?$/.test(quote) || total > 100000) {
+      error.textContent = 'Informe um orçamento entre R$ 0 e R$ 100.000, com até duas casas decimais.';
+      error.hidden = false;
+      form.elements.quote.focus();
+      return;
+    }
+    const payload = {
+      name: read('name'), phone: read('phone'), email: read('email'), date: read('date'),
+      fulfillment: read('fulfillment'), address: address.hidden ? '' : read('address'), notes: read('notes'),
+      quotedTotalCents: Math.round(total * 100),
+      items: [...lines.children].map((row) => ({
+        productId: $('[data-product]', row).value, qty: Number($('[data-qty]', row).value),
+        customization: $('[data-customization]', row).value.trim(),
+        options: [...row.querySelectorAll('[data-options] input:checked')].map((input) => input.value),
+      })),
+    };
+    const signature = JSON.stringify(payload);
+    if (attempt?.signature !== signature) attempt = { signature, key: crypto.randomUUID() };
+    fields.disabled = true;
+    try {
+      const order = await api.createOrder({ ...payload, idempotencyKey: attempt.key });
+      if (seq === routeSeq) {
+        toast(`Encomenda ${order.code} registrada.`);
+        location.hash = '#/encomendas';
+      }
+    } catch (err) {
+      if (seq !== routeSeq) return;
+      if (err.code === 'SESSION_EXPIRED') return showLogin(err.message);
+      error.textContent = err.message;
+      error.hidden = false;
+    } finally {
+      fields.disabled = false;
+    }
+  };
 };
 function orderCard(o) {
   const ref = o.items.reduce((a, i) => a + ((i.unit_price_cents || 0) + (i.extra_cents || 0)) * i.qty, 0);
@@ -137,7 +241,7 @@ function orderCard(o) {
       <div><dt>Ocupa na agenda</dt><dd>${o.capacity_units} unidade(s) ${o.capacity_reserved ? '· <b>reservada</b>' : '· não reservada'}</dd></div>
       <div><dt>Orçamento</dt><dd>${o.quoted_total_cents == null ? '<span class="muted">ainda não enviado</span>' : cents(o.quoted_total_cents)}</dd></div></dl>
       <div class="table-wrap"><table><thead><tr><th>Item</th><th>Opções</th><th class="num">Qtd</th><th class="num">Referência</th></tr></thead><tbody>
-      ${o.items.map((i) => `<tr><td>${esc(i.product_name)}</td><td>${esc((i.options_snapshot || []).map((x) => x.label).join(', ') || '—')}</td><td class="num">${i.qty}</td><td class="num">${cents(((i.unit_price_cents || 0) + (i.extra_cents || 0)) * i.qty)}</td></tr>`).join('')}
+      ${o.items.map((i) => `<tr><td>${esc(i.product_name)}</td><td>${esc([...(i.options_snapshot || []).map((x) => x.label), i.customization].filter(Boolean).join(', ') || '—')}</td><td class="num">${i.qty}</td><td class="num">${cents(((i.unit_price_cents || 0) + (i.extra_cents || 0)) * i.qty)}</td></tr>`).join('')}
       <tr class="total"><td colspan="3">Referência pelos preços do site no dia do pedido</td><td class="num">${cents(ref)}</td></tr></tbody></table></div>
       ${o.notes ? `<p><b>Observações do cliente:</b> ${esc(o.notes)}</p>` : ''}
       ${acts.length ? `<div class="actions">${acts.join('')}</div>` : ''}
@@ -472,7 +576,7 @@ views.catalogo = async () => {
 };
 
 // ---------- roteador e sessão ----------
-const TITLES = { painel: 'Visão geral', encomendas: 'Encomendas', agenda: 'Agenda e capacidade', calculadora: 'Calculadora de preço', custos: 'Configurações de custos', fichas: 'Fichas técnicas', ingredientes: 'Ingredientes', catalogo: 'Catálogo' };
+const TITLES = { painel: 'Visão geral', encomendas: 'Encomendas', 'nova-encomenda': 'Nova encomenda', agenda: 'Agenda e capacidade', calculadora: 'Calculadora de preço', custos: 'Configurações de custos', fichas: 'Fichas técnicas', ingredientes: 'Ingredientes', catalogo: 'Catálogo' };
 let routeSeq = 0;
 async function route() {
   const [path, qs] = (location.hash.slice(2) || 'painel').split('?');
