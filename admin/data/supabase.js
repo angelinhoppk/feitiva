@@ -6,7 +6,7 @@ import { validateCostSettings } from './cost-settings.js';
 import { businessDay, shiftDay } from '../reporting.js';
 
 export class SessionExpiredError extends Error {
-  constructor() { super('Sua sessão expirou. Entre novamente — a última alteração não foi salva.'); this.code = 'SESSION_EXPIRED'; }
+  constructor(message = 'Sua sessão expirou. Entre novamente — a última alteração não foi salva.') { super(message); this.code = 'SESSION_EXPIRED'; }
 }
 
 // Lê a resposta sem quebrar com corpo vazio ou não-JSON (ex.: página HTML de erro 502 do gateway).
@@ -55,6 +55,11 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
       await refresh();
       if (version !== authVersion) throw new SessionExpiredError();
       return call(path, { method, body, prefer }, true);
+    }
+    if (session && res.status === 403 && data?.code === '42501' && data.message === 'acesso restrito ao painel') {
+      ++authVersion;
+      session = refreshing = null;
+      throw new SessionExpiredError('Esta conta perdeu o acesso ao painel.');
     }
     if (!res.ok) throw new Error(data?.message || data?.error_description || data?.msg || `erro ${res.status}`);
     return data;

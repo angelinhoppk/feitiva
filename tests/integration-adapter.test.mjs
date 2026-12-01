@@ -60,3 +60,17 @@ test('consulta de encomendas pede somente campos necessários ao painel', async 
   assert.match(projection, /items:order_items\(id,product_id,product_name/);
   assert.doesNotMatch(projection, /\*|tracking|idempotency|request_hash/);
 });
+
+test('revogação administrativa do servidor elimina a sessão local sem renovar', async () => {
+  let requests = 0;
+  const api = createSupabaseAdapter(config, async (url) => {
+    requests++;
+    if (url.includes('grant_type=password')) return response({ access_token:'fixture', expires_in:3600 });
+    if (url.includes('is_admin')) return response(true);
+    return response({ code:'42501', message:'acesso restrito ao painel' }, 403);
+  });
+  await api.signIn('admin@example.invalid', 'ficticia');
+  await assert.rejects(api.rotateManualTracking('fixture'), { code:'SESSION_EXPIRED', message:'Esta conta perdeu o acesso ao painel.' });
+  assert.equal(await api.session(), null);
+  assert.equal(requests, 3);
+});

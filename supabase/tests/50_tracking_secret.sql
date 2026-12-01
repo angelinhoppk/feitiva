@@ -26,6 +26,9 @@ begin
   perform pg_temp.ok(r2->>'code' = r1->>'code' and (r2->>'duplicate')::boolean, 'resposta perdida: reenvio igual devolve o mesmo código');
   perform pg_temp.ok(public.order_status_public(r2->>'code', 'Zr3sq_kP-9vYc2LmQx7tWb4n')->>'status' = 'solicitado', 'após resposta perdida o acompanhamento funciona com o segredo do cliente');
   perform pg_temp.ok(public.order_status_public(r2->>'code', null) is null and public.order_status_public(r2->>'code', 'Zr3sq_kP-9vYc2LmQx7tWb4X') is null, 'segredo nulo ou diferente não acompanha');
+  perform pg_temp.ok(public.order_status_public(r2->>'code', repeat('a', 129)) is null
+    and public.order_status_public(repeat('a', 65), 'Zr3sq_kP-9vYc2LmQx7tWb4n') is null,
+    'RPC pública conserva resposta vazia para valores acima dos limites');
   perform pg_temp.fails(format('select public.request_order(%L)', p || '{"notes":"mudei o pedido"}'), 'já foi usada com outros dados', 'mesma chave com conteúdo diferente é recusada');
   perform pg_temp.fails(format('select public.request_order(%L)', p || '{"trackingSecret":"OutroSegredoQualquer_123"}'), 'já foi usada com outros dados', 'mesma chave com outro segredo é recusada');
   perform pg_temp.ok(r1::text !~ 'Zr3sq' and r2::text !~ 'Zr3sq', 'segredo nunca volta na resposta');

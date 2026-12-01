@@ -117,4 +117,18 @@ begin
   end;
   raise notice 'ok - RPC administrativa, validação, idempotência, histórico, capacidade e limite de taxas';
 end $$;
+reset role;
+delete from public.admin_users where user_id = '00000000-0000-0000-0000-0000000000f1';
+set local role authenticated;
+do $$ begin
+  if public.is_admin() or exists (select 1 from public.orders) or exists (select 1 from public.customers) then
+    raise exception 'privilégios anteriores continuaram acessíveis após revogação';
+  end if;
+  begin
+    perform public.admin_find_customers_by_phone('11955550101');
+    raise exception 'usuário revogado conseguiu buscar clientes';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'ok - revogação com a mesma identidade encerra acesso a pedidos e clientes';
+end $$;
 rollback;
