@@ -88,4 +88,24 @@ export function addR3Views({ views, api, main, head, dialog, toast, empty, esc, 
           <td class="num"><a class="btn small" href="#/revisar-estoque?pedido=${esc(r.orderId)}">Revisar</a></td></tr>`).join('')}</tbody></table></div></section>`
         : empty('Nenhuma encomenda em aberto com revisão pendente ou falta prevista.'));
   };
+
+  views.seguranca = async () => {
+    if (demo || !api.mfaFactors) {
+      main.innerHTML = head('Segurança da conta', 'Autenticação em dois fatores (TOTP) disponível quando o painel estiver ligado ao Supabase.') + empty('Na demonstração não há contas reais.');
+      return;
+    }
+    const factors = await api.mfaFactors();
+    const verified = factors.filter((f) => f.status === 'verified');
+    main.innerHTML = head('Segurança da conta', 'Ative a verificação em dois fatores com um aplicativo autenticador (Google Authenticator, Authy, 1Password…). Depois que todos os administradores ativarem, a MFA pode ser exigida pelo banco.') + `
+      <section class="card"><p>${verified.length ? `<span class="badge on">MFA ativa</span> ${verified.length} fator(es) verificado(s).` : '<span class="badge solicitado">MFA não ativada</span>'}</p>
+      ${verified.length ? '' : '<button class="btn primary" id="mfa-enroll">Ativar verificação em dois fatores</button>'}</section>`;
+    if ($('#mfa-enroll')) $('#mfa-enroll').onclick = async () => {
+      let f; try { f = await api.enrollMfa(); } catch (e) { return toast(e.message, true); }
+      const qr = typeof f.qr === 'string' && f.qr.startsWith('data:image/svg+xml') ? `<img src="${esc(f.qr)}" alt="QR code para o aplicativo autenticador" width="200" height="200">` : '';
+      const r = await dialog({ title: 'Ativar MFA', confirm: 'Confirmar código',
+        body: `${qr}<p>Ou digite a chave no aplicativo: <code>${esc(f.secret || '')}</code></p><label>Código de 6 dígitos<input name="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="one-time-code"></label>`,
+        validate: (d) => (/^\d{6}$/.test(d.code || '') ? null : 'Digite os 6 dígitos.') });
+      if (r) run(() => api.confirmMfa(f.id, r.code), 'MFA ativada. Use o código a cada entrada.');
+    };
+  };
 }

@@ -66,17 +66,30 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
   }
   const rest = (p, o) => call('/rest/v1/' + p, o);
   const rpc = (fn, args) => rest('rpc/' + fn, { method: 'POST', body: args });
+  async function verifyFactor(factorId, code) {
+    const id = encodeURIComponent(factorId);
+    const challenge = await call(`/auth/v1/factors/${id}/challenge`, { method: 'POST', body: {} });
+    const data = await call(`/auth/v1/factors/${id}/verify`, { method: 'POST', body: { challenge_id: challenge.id, code } });
+    session = withExpiry({ ...data, user: data.user || session.user });
+  }
 
   return {
     mode: 'supabase',
-    async signIn(email, password) {
+    async signIn(email, password, totp) {
       const version = ++authVersion;
       session = refreshing = null;
       try {
         const data = await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
         if (version !== authVersion) throw new SessionExpiredError();
         session = withExpiry(data);
-        if (!(await rpc('is_admin', {}))) throw new Error('esta conta não tem acesso ao painel');
+        // MFA (TOTP): com fator verificado, a sessão só vale depois do código (aal2)
+        const factor = (session.user?.factors || []).find((f) => f.factor_type === 'totp' && f.status === 'verified');
+        if (factor) {
+          if (!/^\d{6}$/.test(String(totp ?? ''))) { const e = new Error('Digite o código de 6 dígitos do aplicativo autenticador.'); e.code = 'MFA_REQUIRED'; throw e; }
+          await verifyFactor(factor.id, String(totp));
+          if (version !== authVersion) throw new SessionExpiredError();
+        }
+        if (!(await rpc('is_admin', {}))) throw new Error('esta conta não tem acesso ao painel (se a MFA for obrigatória, ative-a com outro administrador)');
         return { email: session.user?.email };
       } catch (err) {
         if (version === authVersion) session = refreshing = null;
@@ -192,6 +205,12 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
       if (result?.error) { const e = new Error(result.error); e.code = 'STOCK_BLOCKED'; throw e; }
     },
     inventoryReadiness: () => rpc('admin_inventory_readiness', {}),
+    async mfaFactors() { const user = await call('/auth/v1/user'); return (user?.factors || []).filter((f) => f.factor_type === 'totp'); },
+    async enrollMfa() {
+      const f = await call('/auth/v1/factors', { method: 'POST', body: { factor_type: 'totp', friendly_name: 'Painel Maison Rosé ' + new Date().toISOString().slice(0, 10) } });
+      return { id: f.id, qr: f.totp?.qr_code, secret: f.totp?.secret };
+    },
+    confirmMfa: (factorId, code) => verifyFactor(factorId, code),
     async searchCustomers(q) {
       const digits = String(q ?? '').replace(/\D/g, '');
       const text = String(q ?? '').normalize('NFC').replace(/[^\p{L}\p{N} ]/gu, '').trim().slice(0, 60);

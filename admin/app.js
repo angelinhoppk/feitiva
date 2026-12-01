@@ -763,7 +763,7 @@ views.catalogo = async () => {
 };
 
 // ---------- roteador e sessão ----------
-const TITLES = { painel: 'Visão geral', encomendas: 'Encomendas', 'nova-encomenda': 'Nova encomenda', agenda: 'Agenda e capacidade', calculadora: 'Calculadora de preço', custos: 'Configurações de custos', fichas: 'Fichas técnicas', ingredientes: 'Ingredientes', catalogo: 'Catálogo', estoque: 'Estoque', fornecedores: 'Fornecedores', compras: 'Compras', 'revisar-estoque': 'Ficha para produção', financeiro: 'Financeiro', relatorios: 'Relatórios' , clientes: 'Clientes', retencao: 'Retenção de dados', opcoes: 'Fatores de produção', prontidao: 'Prontidão do estoque' };
+const TITLES = { painel: 'Visão geral', encomendas: 'Encomendas', 'nova-encomenda': 'Nova encomenda', agenda: 'Agenda e capacidade', calculadora: 'Calculadora de preço', custos: 'Configurações de custos', fichas: 'Fichas técnicas', ingredientes: 'Ingredientes', catalogo: 'Catálogo', estoque: 'Estoque', fornecedores: 'Fornecedores', compras: 'Compras', 'revisar-estoque': 'Ficha para produção', financeiro: 'Financeiro', relatorios: 'Relatórios' , clientes: 'Clientes', retencao: 'Retenção de dados', opcoes: 'Fatores de produção', prontidao: 'Prontidão do estoque' , seguranca: 'Segurança da conta' };
 addInventoryViews({ views, api, main, head, dialog, toast, empty, esc, cents, route, currentRoute: () => routeSeq });
 addFinanceViews({ views, api, main, head, dialog, toast, empty, esc, cents, route, currentRoute: () => routeSeq });
 addR3Views({ views, api, main, head, dialog, toast, empty, esc, route, demo: DEMO });
@@ -822,11 +822,14 @@ $('#login-form').onsubmit = async (e) => {
   if (!DEMO && (!f.email.value || !f.password.value)) { p.textContent = 'Informe e-mail e senha.'; p.hidden = false; return; }
   btn.disabled = true; p.hidden = true;
   try {
-    const s = await api.signIn(f.email.value, f.password.value);
-    f.password.value = '';
+    const s = await api.signIn(f.email.value, f.password.value, f.totp?.value);
+    f.password.value = ''; if (f.totp) f.totp.value = ''; $('#totp-field').hidden = true;
     $('#user-email').textContent = DEMO ? 'Demonstração' : s.email;
     $('#login').hidden = true; $('#app').hidden = false; route();
-  } catch (err) { p.textContent = err.message; p.hidden = false; } finally { btn.disabled = false; }
+  } catch (err) {
+    if (err.code === 'MFA_REQUIRED') { $('#totp-field').hidden = false; f.totp.focus(); }
+    p.textContent = err.message; p.hidden = false;
+  } finally { btn.disabled = false; }
 };
 $('#logout').onclick = async () => {
   const logout = api.signOut();

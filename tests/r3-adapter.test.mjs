@@ -71,3 +71,25 @@ test('telas R3: busca de clientes sanitizada, fator de opção por PATCH, anonim
   await api.privacyCandidates(24);
   assert.deepEqual(calls.at(-1).body, { months:24 });
 });
+
+test('MFA: fator verificado exige código; desafio + verificação trocam a sessão por aal2', async () => {
+  const calls = [];
+  const api = createSupabaseAdapter(config, async (url, opt) => {
+    calls.push({ url, auth: opt.headers.Authorization, body: opt.body ? JSON.parse(opt.body) : null });
+    if (url.includes('grant_type=password')) return response({ access_token:'aal1', refresh_token:'r', expires_in:3600, user:{ email:'a@x', factors:[{ id:'f1', factor_type:'totp', status:'verified' }] } });
+    if (url.endsWith('/factors/f1/challenge')) return response({ id:'ch1' });
+    if (url.endsWith('/factors/f1/verify')) return response({ access_token:'aal2', refresh_token:'r2', expires_in:3600 });
+    if (url.includes('rpc/is_admin')) return response(opt.headers.Authorization === 'Bearer aal2');
+    return response([]);
+  });
+  await assert.rejects(api.signIn('a@x', 'p'), { code:'MFA_REQUIRED' });
+  assert.equal(await api.session(), null, 'sem código não fica sessão');
+  assert.ok(!calls.some((c) => c.url.includes('is_admin')), 'sem código nem consulta o banco');
+  await assert.rejects(api.signIn('a@x', 'p', '12ab56'), { code:'MFA_REQUIRED' });
+  assert.deepEqual(await api.signIn('a@x', 'p', '123456'), { email:'a@x' });
+  const verify = calls.find((c) => c.url.endsWith('/verify'));
+  assert.deepEqual(verify.body, { challenge_id:'ch1', code:'123456' });
+  assert.equal(verify.auth, 'Bearer aal1');
+  await api.listProducts();
+  assert.equal(calls.at(-1).auth, 'Bearer aal2');
+});

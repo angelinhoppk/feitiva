@@ -1,0 +1,47 @@
+# CI isolado e gratuito (repositório público): runner efêmero do GitHub com Docker. Sem segredos, sem deploy, sem recursos persistentes.
+name: FEI-002 R3 regressão
+on:
+  push:
+    branches: [feat/fei-002-r3-integration]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fei-002-r3-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Testes JavaScript
+        run: npm test
+      - name: Suítes SQL em PostgreSQL 16 descartável
+        run: |
+          [ -x /usr/lib/postgresql/16/bin/initdb ] || sudo apt-get install -y -qq postgresql-16 >/dev/null
+          PGBIN=/usr/lib/postgresql/16/bin bash supabase/tests/run.sh | tee sql.log
+          echo "verificações SQL: $(grep -c '^ok - ' sql.log)"
+      - name: Testes de navegador (painel demo e site)
+        run: |
+          npm install --no-save playwright@1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          (python3 -m http.server 8766 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          sleep 1
+          node tests/admin/e2e.mjs
+          node tests/admin/finance.e2e.mjs
+          node tests/admin/r3.e2e.mjs
+          node tests/site/pedido.e2e.mjs
+  connected:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - name: Auth, PostgREST, RLS e limites reais (stack local descartável)
+        run: bash supabase/tests/run-connected.sh
