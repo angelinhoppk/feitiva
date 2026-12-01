@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /novo/
+
+Sitemap: https://feitiva.com.br/sitemap.xml

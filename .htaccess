@@ -1,0 +1,3 @@
+# Arquivos internos do repositório não são públicos
+RedirectMatch 404 ^/(\.git|docs|tools)(/|$)
+RedirectMatch 404 ^/(README\.md|\.vercelignore)$

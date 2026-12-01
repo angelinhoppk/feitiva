@@ -3,8 +3,9 @@
 import os, shutil, html, json
 from urllib.parse import quote
 
-B = '/novo/'           # base do site novo
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'novo')  # publicado em feitiva.com.br/novo/
+B = os.environ.get('BASE', '/novo/')  # '/novo/' = staging (noindex); '/' = site principal
+OUT = os.environ.get('OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'novo')
+PROD = B == '/'
 WA = 'https://wa.me/5511915367166?text=' + 'Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Feitiva.'
 MAIL = 'contact.feitiva@gmail.com'
 wa = lambda t: 'https://wa.me/5511915367166?text=' + quote(t)
@@ -69,7 +70,7 @@ P = [
       out=('O cliente escolhe a bebida e a loja.', 'Cardápio por categoria, sacola de pedidos, lojas com horário de funcionamento e uma edição limitada com contagem regressiva.'),
       feats=[('Cardápio por categoria', 'Fácil de navegar no celular.'), ('Sacola', 'Pedido montado antes de enviar.'), ('Lojas e horários', 'Aberto ou fechado em cada uma.'), ('Edição limitada', 'Com contagem regressiva.')],
       demo='/demos/kori/', demo_note='Marca fictícia, criada para demonstração.',
-      og='https://feitiva.com.br/novo/assets/img/kori-desktop.webp', cap_d='kori-desktop', cap_m='kori-mobile'),
+      og=f'https://feitiva.com.br{B}assets/img/kori-desktop.webp', cap_d='kori-desktop', cap_m='kori-mobile'),
 ]
 # corrige o link da hamburgueria (fica na raiz do site atual)
 P[3]['demo'] = '/portfolio/hamburgueria/'
@@ -139,7 +140,7 @@ def page(title, desc, body, path, cur='', og='https://feitiva.com.br/assets/img/
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<meta name="robots" content="noindex">
+{'<link rel="canonical" href="https://feitiva.com.br' + B + path + '">' if PROD else '<meta name="robots" content="noindex">'}
 <meta name="theme-color" content="#F3F2EE">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
@@ -368,10 +369,10 @@ def home():
 THUMB = {
     'consultorio-neuropsicologia': None,
     'feitiva-clinic': ('/assets/img/clinic-admin.webp', 1600, 1000, 'Painel do Feitiva Clinic com solicitações de agendamento.'),
-    'maison-rose': ('/novo/assets/img/maison-rose-desktop.webp', 792, 495, 'Captura da página inicial do site da Maison Rosé.'),
+    'maison-rose': (B + 'assets/img/maison-rose-desktop.webp', 792, 495, 'Captura da página inicial do site da Maison Rosé.'),
     'na-chapa-burger': ('/assets/img/hamburgueria-site.webp', 1600, 1000, 'Site da Na Chapa Burger.'),
     'rose-nail-studio': ('/assets/img/unhas-site.webp', 1600, 1000, 'Site do Rosé Nail Studio.'),
-    'kori': ('/novo/assets/img/kori-desktop.webp', 792, 495, 'Captura da página inicial do site da Kōri.'),
+    'kori': (B + 'assets/img/kori-desktop.webp', 792, 495, 'Captura da página inicial do site da Kōri.'),
 }
 KIND = {'sites': 'Website', 'sistemas': 'Sistema', 'integradas': 'Solução integrada'}
 
@@ -462,6 +463,10 @@ if __name__ == '__main__':
     home(); projetos()
     for i, p in enumerate(P):
         case(i, p)
+    if PROD:  # só o site principal é indexado
+        urls = [''] + ['projetos/'] + [f'projetos/{p["slug"]}/' for p in P]
+        write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>https://feitiva.com.br/{u}</loc></url>\n' for u in urls) + '</urlset>\n')
+        write('robots.txt', 'User-agent: *\nDisallow: /novo/\n\nSitemap: https://feitiva.com.br/sitemap.xml\n')
     for r, _, fs in os.walk(OUT):
         for f in fs:
             print(os.path.relpath(os.path.join(r, f), OUT), os.path.getsize(os.path.join(r, f)))
