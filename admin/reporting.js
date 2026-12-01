@@ -33,6 +33,11 @@ export function reportRange(preset, today, from, to) {
   return range;
 }
 
+export function precedingRange(from, to) {
+  const inclusiveDays = (dateAt(to) - dateAt(from)) / 86400000 + 1;
+  return [shiftDay(from, -inclusiveDays), shiftDay(from, -1)];
+}
+
 const confirmed = new Set(['confirmado', 'em_producao', 'pronto', 'entregue']);
 const sum = (rows, field) => rows.reduce((total, row) => total + Number(row[field] ?? 0), 0);
 const rate = (numerator, denominator) => denominator ? numerator / denominator : null;
@@ -44,7 +49,9 @@ export function salesMetrics(orders) {
   const cancelled = orders.filter((order) => order.status === 'cancelado').length;
   const total = sum(pricedSales, 'quoted_total_cents');
   const products = new Map();
+  const customers = new Map();
   for (const order of sales) {
+    if (order.customer_id) customers.set(order.customer_id, (customers.get(order.customer_id) ?? 0) + 1);
     for (const item of order.items) {
       const key = item.product_id ?? item.product_name;
       const product = products.get(key) ?? { name: item.product_name || 'Produto sem nome histórico', quantity: 0 };
@@ -55,6 +62,7 @@ export function salesMetrics(orders) {
   return {
     received: orders.length, quoted: quoted.length, sold: sales.length, cancelled, total,
     average: pricedSales.length ? Math.round(total / pricedSales.length) : null,
+    repeatCustomers: [...customers.values()].filter((count) => count > 1).length,
     cancellation: rate(cancelled, orders.length), conversion: rate(pricedSales.length, quoted.length),
     products: [...products.values()].sort((a, b) => b.quantity - a.quantity || a.name.localeCompare(b.name)),
     byDay: groupedSales(sales, (o) => businessDay(new Date(o.created_at))),
@@ -100,10 +108,12 @@ export function addReportingViews({ views, api, main, head, empty, esc, cents, p
       <label>De <input type="date" name="de" required value="${esc(params.get('de') || from)}" max="${today}"></label>
       <label>Até <input type="date" name="ate" required value="${esc(params.get('ate') || to)}" max="${today}"></label></div>
       <button class="btn primary" type="submit">Aplicar filtro</button></form>`;
-    let orders = [], finance;
+    let orders = [], finance, capacity = [], comparison;
     if (!error) {
       try {
-        [orders, finance] = await Promise.all([api.listReportOrders(from, to), api.financeOverview(from, to)]);
+        [orders, finance, capacity] = await Promise.all([
+          api.listReportOrders(from, to), api.financeOverview(from, to), api.listCapacity(from, to),
+        ]);
       } catch (err) {
         if (err.code === 'SESSION_EXPIRED') throw err;
         error = err.message;
@@ -111,11 +121,22 @@ export function addReportingViews({ views, api, main, head, empty, esc, cents, p
     }
     if (seq !== currentRoute()) return;
     const sales = salesMetrics(orders);
+    const compareFrom = params.get('comparar') === '1' ? precedingRange(from, to) : null;
+    if (!error && compareFrom) {
+      try {
+        comparison = salesMetrics(await api.listReportOrders(...compareFrom));
+      } catch (err) {
+        if (err.code === 'SESSION_EXPIRED') throw err;
+        comparison = null;
+      }
+    }
+    if (seq !== currentRoute()) return;
     const estimates = finance?.profit.filter((row) => row.operating_estimate_cents != null) ?? [];
     const actual = finance?.profit.filter((row) => row.actual_ingredient_cents != null) ?? [];
     const metrics = finance ? [
       ['Pedidos recebidos', sales.received], ['Pedidos com orçamento', sales.quoted],
       ['Vendas confirmadas', sales.sold], ['Pedidos cancelados', sales.cancelled],
+      ['Clientes com mais de uma venda no período', sales.repeatCustomers],
       ['Valor confirmado (R$)', sales.total / 100, money(sales.total)],
       ['Ticket médio (R$)', sales.average == null ? null : sales.average / 100, money(sales.average)],
       ['Cancelamento (%)', sales.cancellation == null ? null : sales.cancellation * 100, pctFmt(sales.cancellation)],
@@ -135,6 +156,18 @@ export function addReportingViews({ views, api, main, head, empty, esc, cents, p
     const breakdown = (title, rows, label = (key) => key) => card(title, table(
       ['Grupo', 'Pedidos confirmados', 'Valor orçado'], rows.map((r) => [label(r.key), r.count, money(r.total)]),
     ));
+    const compareUrl = '#/relatorios?' + new URLSearchParams({ periodo:preset, de:from, ate:to, comparar:'1' });
+    const comparisonView = compareFrom
+      ? comparison?.received && sales.received
+        ? table(['Indicador', 'Atual', 'Anterior', 'Variação'], [
+          ['Pedidos recebidos', sales.received, comparison.received, pctFmt((sales.received - comparison.received) / comparison.received)],
+          ['Valor confirmado', money(sales.total), money(comparison.total),
+            pctFmt(comparison.total > 0 ? (sales.total - comparison.total) / comparison.total : null)],
+        ])
+        : empty('Sem dados suficientes para comparar os períodos.')
+      : `<a class="btn" href="${esc(compareUrl)}">Comparar com período anterior</a>`;
+    const capacityTotal = sum(capacity, 'capacity_units');
+    const used = sum(capacity, 'used_units');
     main.innerHTML = head('Relatórios', api.mode === 'demo' ? 'Dados fictícios da demonstração.' : '') + filters +
       (error ? `<p class="state error" role="alert">${esc(error)}</p>` : `<div class="grid two">
       ${card('Resumo do período', `<p>${format(from)} a ${format(to)} · Horário de Brasília</p>
@@ -153,6 +186,13 @@ export function addReportingViews({ views, api, main, head, empty, esc, cents, p
       ${breakdown('Vendas por mês', sales.byMonth)}
       ${breakdown('Entrega e retirada', sales.byFulfillment, (key) => ({ entrega: 'Entrega', retirada: 'Retirada' })[key] ?? key)}
       ${breakdown('Origem do registro', sales.bySource, (key) => ({ site: 'Site', painel: 'Painel' })[key] ?? key)}
+      ${card('Comparação de períodos', (compareFrom ? `<p>Base anterior de ${format(compareFrom[0])} a ${format(compareFrom[1])}</p>` : '') + comparisonView)}
+      ${card('Capacidade no período', capacity.length ? `<p aria-label="Unidades usadas na agenda">${used} de ${capacityTotal} unidades ocupadas · ${pctFmt(rate(used, capacityTotal))}</p>`
+        + table(['Data da agenda', 'Ocupadas', 'Disponíveis'], capacity.map((day) => [format(day.day), day.used_units, day.capacity_units - day.used_units]))
+        : empty('Nenhuma capacidade cadastrada para as datas.'))}
+      ${card('Despesas por categoria', table(['Categoria', 'Saídas líquidas'], finance.expenses.map((r) => [r.name, money(r.net_cents)])))}
+      ${card('Projeção por vencimento', table(['Data', 'A receber', 'A pagar'],
+        finance.daily.filter((r) => r.projected_in || r.projected_out).map((r) => [format(r.day), money(r.projected_in), money(r.projected_out)])))}
       </div>`);
     const form = main.querySelector('#report-filters');
     const toggleDates = () => {

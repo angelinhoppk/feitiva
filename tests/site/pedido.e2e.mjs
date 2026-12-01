@@ -1,7 +1,7 @@
 // Site público × RPC (Chrome headless, API simulada por interceptação CDP). Uso: servidor na raiz :8766 e node tests/site/pedido.e2e.mjs
 import { spawn } from 'node:child_process';
-const BASE = 'http://127.0.0.1:8766/';
-const chrome = spawn('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9335', 'about:blank'], { stdio: 'ignore' });
+const BASE = process.env.BASE || 'http://127.0.0.1:8766/';
+const chrome = spawn(process.env.CHROME_BIN || 'google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9335', 'about:blank'], { stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 2500));
 const t = (await (await fetch('http://127.0.0.1:9335/json/list')).json()).find((x) => x.type === 'page');
 const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => ws.addEventListener('open', r));
@@ -22,7 +22,7 @@ handlers.push(async (m) => {
   const reply = (body, code = 200, type = 'application/json') => send('Fetch.fulfillRequest', { requestId, responseCode: code, responseHeaders: [{ name: 'Content-Type', value: type }, { name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Access-Control-Allow-Headers', value: '*' }], body: b64(body) });
   if (request.url.endsWith('/site-config.js')) return configured ? reply(`export const SITE = { SUPABASE_URL: 'https://api.exemplo.test', SUPABASE_ANON_KEY: 'anon-publica', WHATSAPP: '' };`, 200, 'text/javascript') : send('Fetch.continueRequest', { requestId });
   if (request.method === 'OPTIONS') return reply('', 204);
-  if (request.url.includes('public_catalog')) return reply(JSON.stringify([{ slug: 'framboesa-real', name: 'Framboesa Real', priceCents: 9290, options: [] }, { slug: 'red-velvet-da-casa', name: 'Red Velvet da Casa', priceCents: 10990, options: [] }]));
+  if (request.url.includes('public_catalog')) return reply(JSON.stringify([{ slug: 'framboesa-real', name: 'Framboesa da estação', description: 'Descrição do catálogo', image: 'img/framboesa-real-34.webp', priceCents: 9290, options: [{ id: '00000000-0000-4000-8000-000000000123', kind:'tamanho', label:'Grande', extraCents:500 }] }]));
   if (request.url.includes('request_order')) {
     const p = JSON.parse(request.postData).payload; orders.push(p);
     if (mode === 'lose') { mode = 'ok'; return send('Fetch.failRequest', { requestId, errorReason: 'ConnectionReset' }); } // pedido gravado, resposta perdida
@@ -43,13 +43,15 @@ ok(!urls.some((u) => u.includes('api.exemplo.test')) && !(await ev(`!!document.g
 // 2) com configuração
 configured = true; urls.length = 0;
 await send('Page.navigate', { url: BASE }); await sleep(1800);
-ok(await ev(`document.querySelector('#form button[type=submit]').textContent`) === 'Enviar pedido', 'com config: botão "Enviar pedido" + link de WhatsApp como alternativa');
-ok(/R\$\s92,90/.test(await ev(`[...document.querySelectorAll('a[data-bolo]')].find(a=>a.dataset.bolo==='Framboesa Real').closest('.row').querySelector('.price').textContent`)), 'preço vem do catálogo publicado (R$ 92,90)');
+ok(await ev(`document.querySelector('#form button[type=submit]').textContent`) === 'Enviar pedido', 'com config: botão "Enviar pedido"');
+ok(/R\$\s92,90/.test(await ev(`document.querySelector('#prods [data-bolo=framboesa-real]').closest('.row').querySelector('.price').textContent`)), 'preço vem do catálogo publicado (R$ 92,90)');
+ok(await ev(`document.querySelector('#prods li').textContent.includes('Framboesa da estação') && document.querySelectorAll('#prods li').length === 1 && document.querySelector('#assinatura').hidden`), 'nome atualizado pelo catálogo e produtos ausentes ocultos');
 const d = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
-const fill = (obs) => ev(`(()=>{const f=document.getElementById('form'); f.bolo.value='Framboesa Real'; f.pessoas.selectedIndex=1; f.data.value='${d}'; f.nome.value='Cliente Fictícia'; f.tel.value='(11) 95555-1234'; f.obs.value='${obs}'; return true})()`);
+const fill = (obs) => ev(`(()=>{const f=document.getElementById('form'); f.bolo.value='framboesa-real'; f.bolo.dispatchEvent(new Event('change')); f.catalogOption.selectedIndex=1; f.pessoas.selectedIndex=1; f.data.value='${d}'; f.nome.value='Cliente Fictícia'; f.tel.value='(11) 95555-1234'; f.obs.value='${obs}'; return true})()`);
 const submit = async () => { await ev(`document.getElementById('form').requestSubmit()`); await sleep(700); };
 await fill('sem glúten');
 await submit();
+ok(orders[0]?.items[0].slug === 'framboesa-real' && orders[0]?.items[0].options[0] === '00000000-0000-4000-8000-000000000123', 'pedido usa identificadores publicados de produto e opção');
 ok(orders.length === 1 && /não será duplicado/.test(await ev(`document.getElementById('err').textContent`)), 'resposta perdida: aviso para reenviar sem duplicar');
 await submit();
 ok(orders.length === 2 && orders[1].idempotencyKey === orders[0].idempotencyKey && orders[1].trackingSecret === orders[0].trackingSecret && JSON.stringify(orders[1]) === JSON.stringify(orders[0]), 'reenvio usa a MESMA chave, o MESMO segredo e o mesmo conteúdo');
@@ -63,7 +65,7 @@ ok(/não será duplicado/.test(await ev(`document.getElementById('err').textCont
 await ev(`document.getElementById('form').obs.value='com flores e escrita'`); await submit();
 ok(orders[4].idempotencyKey !== orders[3].idempotencyKey, 'pedido alterado antes do reenvio usa nova chave (não reaproveita a antiga)');
 await ev(`(()=>{const f=document.getElementById('form'); f.bolo.value='Bolo personalizado'; f.pessoas.selectedIndex=1; f.data.value='${d}'; f.nome.value='X'; f.requestSubmit()})()`); await sleep(500);
-ok(orders.length === 5 && !(await ev(`document.getElementById('ok').hidden`)) && /WhatsApp/.test(await ev(`document.getElementById('ok').textContent`)), 'bolo fora do catálogo (personalizado) segue pelo WhatsApp');
+ok(orders.length === 5 && /o bolo/.test(await ev(`document.getElementById('err').textContent`)), 'formulário conectado exige um produto publicado');
 const secrets = orders.map((o) => o.trackingSecret);
 ok(!urls.some((u) => secrets.some((s) => u.includes(s))) && !logs.some((l) => secrets.some((s) => l.includes(s))), 'segredo nunca aparece em URL nem no console');
 ok(await ev(`!Object.keys(localStorage).length && Object.keys(sessionStorage).every(k=>k==='mr-intro')`), 'pedido não guarda nada em localStorage/sessionStorage (só o flag de abertura que já existia)');

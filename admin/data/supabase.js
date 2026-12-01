@@ -89,6 +89,7 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
     listProducts: () => rest('products?select=*&order=sort,name'),
     async saveProduct(p) {
       const body = { name: p.name, description: p.description || null, serves: p.serves || null, capacity_units: p.capacity_units };
+      if (Object.hasOwn(p, 'image_path')) body.image_path = p.image_path;
       if (p.id) return rest(`products?id=eq.${p.id}`, { method: 'PATCH', body });
       const slug = p.name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
       return rest('products', { method: 'POST', body: { ...body, slug, is_demo: false } });
@@ -135,7 +136,7 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
     },
     async listReportOrders(from, to) {
       const query = new URLSearchParams({
-        select: 'created_at,status,quoted_total_cents,source,fulfillment,items:order_items(product_id,product_name,qty)',
+        select: 'created_at,status,quoted_total_cents,source,fulfillment,customer_id,items:order_items(product_id,product_name,qty)',
         and: `(created_at.gte.${shiftDay(from, -1)}T00:00:00Z,created_at.lt.${shiftDay(to, 2)}T00:00:00Z)`,
         order: 'created_at,id', limit: '100',
       });
@@ -153,6 +154,8 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
     },
     listOrderOptions: () => rest('product_options?select=*&active=eq.true&order=sort,id'),
     createOrder: (payload) => rpc('admin_create_order', { payload }),
+    findCustomersByPhone: (raw_phone) => rpc('admin_find_customers_by_phone', { raw_phone }),
+    rotateManualTracking: (order_id) => rpc('admin_rotate_manual_tracking', { order_id }),
     inventoryOverview: () => rpc('admin_inventory_overview', {}),
     listInventoryMovements: (before, ingredient) => rest('inventory_movements?select=*&order=id.desc&limit=100'
       + (before ? '&id=lt.' + encodeURIComponent(before) : '') + (ingredient ? '&ingredient_id=eq.' + encodeURIComponent(ingredient) : '')),

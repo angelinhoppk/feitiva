@@ -12,6 +12,7 @@ const fail = (msg) => { throw new Error(msg); };
 const iso = (d) => d.toISOString().slice(0, 10);
 const addDays = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
 const wait = (ms = 120) => new Promise((r) => setTimeout(r, ms));
+const normalizePhone = (value) => value?.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
 
 const PRODUCTS = [
   ['rose-de-framboesa', 'Rosé de Framboesa', 'Mousse de framboesa, chantilly e pão de ló de amêndoas. O bolo assinatura da casa.', 'img/hero-960.webp', '10 a 12 fatias', 2, 12990],
@@ -60,8 +61,8 @@ function seed() {
     const cap = p.capacity_units * qty;
     const o = { id: uid(), public_code: 'MR-DEMO' + String(n).padStart(2, '0'), status: 'solicitado', event_date: iso(day), fulfillment: ful, address: ful === 'entrega' ? 'Endereço fictício de demonstração, 100' : null,
       notes: n % 3 === 0 ? 'Escrever “Parabéns” no topo (exemplo)' : null, capacity_units: cap, capacity_reserved: false, quoted_total_cents: null, source: 'site', is_demo: true, created_at: addDays(-3 + (n % 3)).toISOString(),
-      customer: { name: `Cliente Demonstração ${n}`, phone: `1190000${String(1000 + n)}`, email: null },
-      items: [{ product_name: p.name, qty, unit_price_cents: p.published_price_cents, extra_cents: 0, options_snapshot: [], capacity_units: cap }] };
+      customer: { id: uid(), name: `Cliente Demonstração ${n}`, phone: `1190000${String(1000 + n)}`, email: null },
+      items: [{ product_id: p.id, product_name: p.name, qty, unit_price_cents: p.published_price_cents, extra_cents: 0, options_snapshot: [], capacity_units: cap }] };
     db.orders.push(o); db.events.push({ order_id: o.id, from_status: null, to_status: 'solicitado', note: 'pedido feito pelo site', created_at: o.created_at });
     const path = { solicitado: [], orcado: ['orcado'], confirmado: ['orcado', 'confirmado'], em_producao: ['orcado', 'confirmado', 'em_producao'], pronto: ['orcado', 'confirmado', 'em_producao', 'pronto'], entregue: ['orcado', 'confirmado', 'em_producao', 'pronto', 'entregue'], cancelado: ['cancelado'] }[status];
     for (const s of path) {
@@ -141,10 +142,15 @@ export function createDemoAdapter() {
       if (name.length < 2 || name.length > 80) fail('nome entre 2 e 80 caracteres');
       if (p.description && p.description.length > 600) fail('descrição até 600 caracteres');
       const cap = Number(p.capacity_units); if (!Number.isInteger(cap) || cap < 1 || cap > 20) fail('capacidade entre 1 e 20');
-      if (p.id) { Object.assign(product(p.id), { name, description: p.description || null, serves: p.serves || null, capacity_units: cap }); return; }
+      if (p.id) {
+        const found = product(p.id);
+        Object.assign(found, { name, description: p.description || null, serves: p.serves || null, capacity_units: cap });
+        if (Object.hasOwn(p, 'image_path')) found.image_path = p.image_path;
+        return;
+      }
       const slug = name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
       if (db.products.some((x) => x.slug === slug)) fail('já existe um produto com esse nome');
-      db.products.push({ id: uid(), slug, name, description: p.description || null, image_path: null, serves: p.serves || null, capacity_units: cap, published: false, published_price_cents: null, published_at: null, sort: db.products.length, is_demo: true });
+      db.products.push({ id: uid(), slug, name, description: p.description || null, image_path: p.image_path ?? null, serves: p.serves || null, capacity_units: cap, published: false, published_price_cents: null, published_at: null, sort: db.products.length, is_demo: true });
     },
     async setPublished(id, visible) { need(); await wait(); const p = product(id); if (visible && p.published_price_cents == null) fail('publique um preço antes de mostrar o produto'); p.published = visible; },
 
@@ -212,13 +218,29 @@ export function createDemoAdapter() {
     },
 
     async listOrders() { need(); await wait(); return clone([...db.orders].sort((a, b) => a.event_date.localeCompare(b.event_date))); },
+    async findCustomersByPhone(raw) {
+      need();
+      const phone = normalizePhone(raw);
+      if (raw?.length > 40 || !/^[1-9]\d{9,10}$/.test(phone ?? '')) fail('Informe um telefone com DDD.');
+      const matches = db.orders.map((order) => order.customer).filter((customer) => normalizePhone(customer.phone) === phone);
+      return clone([...new Map(matches.map((customer) => [customer.id, customer])).values()].slice(0, 25));
+    },
+    async rotateManualTracking(id) {
+      need();
+      const order = db.orders.find((entry) => entry.id === id && entry.source === 'painel');
+      if (!order) fail('Encomenda manual não encontrada.');
+      const secret = Array.from(crypto.getRandomValues(new Uint8Array(24)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+      db.events.push({ order_id: id, from_status: order.status, to_status: order.status,
+        note: 'Chave de acompanhamento gerada.', created_at: new Date().toISOString() });
+      return { code: order.public_code, secret };
+    },
     async listReportOrders(from, to) {
       need();
       return clone(db.orders.filter((order) => {
         const day = businessDay(new Date(order.created_at));
         return day >= from && day <= to;
-      }).map(({ created_at, status, quoted_total_cents, source, fulfillment, items }) => ({
-        created_at, status, quoted_total_cents, source, fulfillment,
+      }).map(({ created_at, status, quoted_total_cents, source, fulfillment, customer, items }) => ({
+        created_at, status, quoted_total_cents, source, fulfillment, customer_id: customer.id,
         items: items.map(({ product_id, product_name, qty }) => ({ product_id, product_name, qty })),
       })));
     },
@@ -249,10 +271,16 @@ export function createDemoAdapter() {
       };
       const name = field(payload, 'name', 120);
       if (!name || Array.from(name).length < 2) fail('informe o nome do cliente');
-      const phone = field(payload, 'phone', 40)?.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+      const phone = normalizePhone(field(payload, 'phone', 40));
       if (!phone || !/^[1-9]\d{9,10}$/.test(phone)) fail('informe um telefone com DDD');
       const email = field(payload, 'email', 254);
       if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) fail('e-mail inválido');
+      let customer = { id: uid(), name, phone, email };
+      if (payload.customerId != null) {
+        customer = db.orders.find((order) => order.customer.id === payload.customerId)?.customer;
+        if (!customer || normalizePhone(customer.phone) !== phone || customer.name.trim().toLowerCase() !== name.toLowerCase()
+            || (customer.email?.trim().toLowerCase() || null) !== (email?.toLowerCase() || null)) fail('cliente selecionado não corresponde aos contatos informados');
+      }
       const { date, fulfillment, quotedTotalCents, items } = payload;
       const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
       const after = (days) => new Date(Date.parse(today) + days * 86400000).toISOString().slice(0, 10);
@@ -289,7 +317,7 @@ export function createDemoAdapter() {
       const order = {
         id: uid(), public_code: code, source: 'painel', status: 'solicitado', capacity_reserved: false,
         event_date: date, fulfillment, address: fulfillment === 'entrega' ? address : null, notes, created_at: new Date().toISOString(),
-        capacity_units: units, customer: { name, phone, email }, items: lines,
+        capacity_units: units, customer, items: lines,
       };
       db.orders.push(order);
       db.events.push({ order_id: order.id, to_status: 'solicitado', note: 'pedido feito pelo painel', created_at: new Date().toISOString() });

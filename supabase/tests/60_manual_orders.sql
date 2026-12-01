@@ -12,6 +12,11 @@ do $$ begin
   exception when insufficient_privilege then null;
   end;
 end $$;
+do $$ begin
+  if has_function_privilege(current_user, 'public.admin_rotate_manual_tracking(uuid)', 'execute') then
+    raise exception 'anon tem acesso à rotação de chave';
+  end if;
+end $$;
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '', true);
@@ -21,6 +26,11 @@ do $$ begin
     raise exception 'não administrador conseguiu executar a RPC';
   exception when insufficient_privilege then null;
   end;
+  begin
+    perform public.admin_rotate_manual_tracking(gen_random_uuid());
+    raise exception 'não administrador conseguiu executar a rotação';
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000f1', true);
@@ -28,6 +38,7 @@ do $$
 declare
   event_day date := (now() at time zone 'America/Sao_Paulo')::date + 30;
   product uuid; large uuid; other_option uuid; payload jsonb; result jsonb; retry jsonb; created public.orders;
+  first_key text; second_key text; reused jsonb;
 begin
   select id into strict product from public.products where slug = 'framboesa-real';
   select id into strict large from public.product_options where product_id = product and capacity_extra = 1;
@@ -65,6 +76,30 @@ begin
     or (select array_agg(to_status order by id) from public.order_events where order_id = created.id and actor = auth.uid())
       is distinct from array['solicitado', 'orcado'] then
     raise exception 'encomenda, capacidade, orçamento, histórico ou reenvio incorretos';
+  end if;
+  first_key := public.admin_rotate_manual_tracking(created.id)->>'secret';
+  if first_key !~ '^[0-9a-f]{48}$' or public.order_status_public(created.public_code, first_key)->>'status' is distinct from 'orcado' then
+    raise exception 'chave manual inicial não funciona';
+  end if;
+  second_key := public.admin_rotate_manual_tracking(created.id)->>'secret';
+  if second_key = first_key or public.order_status_public(created.public_code, first_key) is not null
+    or public.order_status_public(created.public_code, second_key)->>'status' is distinct from 'orcado'
+    or not exists (select 1 from public.orders where id = created.id and tracking_token_hash = extensions.digest(second_key, 'sha256'))
+    or (select count(*) from public.order_events where order_id = created.id and note = 'Chave de acompanhamento gerada.') <> 2 then
+    raise exception 'rotação, hash ou trilha incorretos';
+  end if;
+  if not exists (select 1 from public.admin_find_customers_by_phone('(11) 95555-0101') c where c.id = created.customer_id) then
+    raise exception 'busca por telefone normalizado não encontrou o cliente';
+  end if;
+  begin
+    perform public.admin_create_order(payload || jsonb_build_object('idempotencyKey', gen_random_uuid(),
+      'customerId', created.customer_id, 'name', 'Outra pessoa'));
+    raise exception 'cliente diferente foi vinculado pelo mesmo telefone';
+  exception when invalid_parameter_value then null;
+  end;
+  reused := public.admin_create_order(payload || jsonb_build_object('idempotencyKey', gen_random_uuid(), 'customerId', created.customer_id));
+  if not exists (select 1 from public.orders where public_code = reused->>'code' and customer_id = created.customer_id) then
+    raise exception 'pedido não reutilizou o cliente escolhido';
   end if;
   begin
     perform public.admin_create_order(payload || '{"quotedTotalCents":1}');

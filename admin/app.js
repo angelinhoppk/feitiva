@@ -7,6 +7,7 @@ import { addInventoryViews } from './inventory.js';
 import { addFinanceViews } from './finance.js';
 import { addReportingViews, businessDay, shiftDay } from './reporting.js';
 import { brazilianWhatsApp, orderMessage, orderMessages, whatsappLink } from './order-messages.js';
+import { catalogImage } from '../js/public-catalog.js';
 import { UNITS } from '../lib/pricing.js';
 
 const api = CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY ? createSupabaseAdapter(CONFIG) : createDemoAdapter();
@@ -187,6 +188,8 @@ views['nova-encomenda'] = async () => {
           <label>Nome do cliente<input name="name" required minlength="2" maxlength="120"></label>
           <label>Telefone com DDD<input name="phone" type="tel" required maxlength="40"></label>
           <label>E-mail (opcional)<input name="email" type="email" maxlength="254"></label>
+          <div><button class="btn small" id="find-customer" type="button">Buscar cliente pelo telefone</button>
+          <p id="customer-choice" class="hint" role="status"></p></div>
           <label>Data da encomenda<input name="date" type="date" required></label>
           <label>Entrega ou retirada<select name="fulfillment"><option value="retirada">Retirada</option><option value="entrega">Entrega</option></select></label>
           <label data-address hidden>Endereço de entrega<input name="address" maxlength="300"></label>
@@ -203,7 +206,40 @@ views['nova-encomenda'] = async () => {
   if (!products.length) return;
   const form = $('#manual-order'), fields = $('fieldset', form), lines = $('#manual-lines'), add = $('#manual-add');
   const error = $('.form-error', form);
-  let attempt;
+  let attempt, selectedCustomer;
+  const customerChoice = $('#customer-choice', form);
+  for (const field of ['name', 'phone', 'email']) form.elements[field].addEventListener('input', () => {
+    if (!selectedCustomer) return;
+    selectedCustomer = null;
+    customerChoice.textContent = 'Os dados foram alterados. Busque novamente para escolher um cadastro.';
+  });
+  $('#find-customer', form).onclick = async () => {
+    const phone = form.elements.phone.value.trim();
+    const button = $('#find-customer', form);
+    button.disabled = true;
+    try {
+      const matches = await api.findCustomersByPhone(phone);
+      if (seq !== routeSeq || form.elements.phone.value.trim() !== phone) return;
+      if (!matches.length) { customerChoice.textContent = 'Nenhum cadastro encontrado para esse telefone.'; return; }
+      const choice = await dialog({
+        title: 'Vincular cliente existente', confirm: 'Usar cadastro selecionado',
+        body: `<p>Confira a identidade do cliente. Pessoas diferentes podem compartilhar o mesmo telefone.</p>
+          <label>Cadastro <select name="customerId" required><option value="">Selecione</option>
+          ${matches.map((customer) => `<option value="${esc(customer.id)}">${esc(customer.name)}${customer.email ? ' · ' + esc(customer.email) : ''}</option>`).join('')}</select></label>`,
+      });
+      if (!choice || seq !== routeSeq) return;
+      selectedCustomer = matches.find((customer) => customer.id === choice.customerId);
+      if (!selectedCustomer) return;
+      for (const field of ['name', 'phone', 'email']) form.elements[field].value = selectedCustomer[field] ?? '';
+      customerChoice.textContent = 'Cadastro vinculado: ' + selectedCustomer.name;
+    } catch (err) {
+      if (seq !== routeSeq) return;
+      if (err.code === 'SESSION_EXPIRED') return showLogin(err.message);
+      customerChoice.textContent = err.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
   const updateButtons = () => {
     add.disabled = lines.children.length >= 10;
     lines.querySelectorAll('[data-remove]').forEach((button) => { button.disabled = lines.children.length === 1; });
@@ -251,6 +287,7 @@ views['nova-encomenda'] = async () => {
     }
     const payload = {
       name: read('name'), phone: read('phone'), email: read('email'), date: read('date'),
+      ...(selectedCustomer ? { customerId: selectedCustomer.id } : {}),
       fulfillment: read('fulfillment'), address: address.hidden ? '' : read('address'), notes: read('notes'),
       quotedTotalCents: Math.round(total * 100),
       items: [...lines.children].map((row) => ({
@@ -286,6 +323,7 @@ function orderCard(o) {
   if (['solicitado','orcado'].includes(o.status)) acts.push(`<a class="btn small" href="#/revisar-estoque?pedido=${esc(o.id)}">Revisar ficha para produção</a>`);
   if (!['entregue', 'cancelado'].includes(o.status)) acts.push(`<button class="btn danger small" data-act="cancelado" data-id="${o.id}">Cancelar</button>`);
   if (!DEMO && brazilianWhatsApp(o.customer?.phone)) acts.push(`<button class="btn small" data-act="whatsapp" data-id="${esc(o.id)}">Preparar mensagem</button>`);
+  if (o.source === 'painel') acts.push(`<button class="btn small" data-act="rastreio" data-id="${esc(o.id)}">Gerar chave de acompanhamento</button>`);
   return `<details class="order"><summary>
     <div class="when"><small>${esc(wd(o.event_date))}</small>${esc(dShort(o.event_date))}</div>
     <div class="who"><b>${esc(o.customer?.name)}</b><span class="muted small">${esc(o.public_code)} · ${esc(o.items.map((i) => `${i.qty}× ${i.product_name}`).join(', '))}</span></div>
@@ -303,6 +341,23 @@ function orderCard(o) {
     </div></details>`;
 }
 async function orderAction(id, act, o) {
+  if (act === 'rastreio') {
+    let credentials;
+    const saved = await dialog({
+      title: 'Gerar chave de acompanhamento?', confirm: 'Gerar chave',
+      body: '<p>Uma nova chave invalida a anterior. Compartilhe o código e a nova chave em um canal privado.</p>',
+      save: async () => { credentials = await api.rotateManualTracking(id); },
+    });
+    if (!saved || !credentials) return;
+    await dialog({
+      title: 'Chave de acompanhamento', confirm: 'Fechar',
+      body: `<p>${DEMO ? 'Chave fictícia para demonstração.' : 'Copie a chave antes de fechar esta janela.'}</p>
+        <label>Código<input readonly value="${esc(credentials.code)}"></label>
+        <label>Chave<input readonly value="${esc(credentials.secret)}" autocomplete="off"></label>`,
+    });
+    $('#dlg-form').replaceChildren();
+    return;
+  }
   if (act === 'whatsapp') {
     const options = Object.entries(orderMessages).filter(([key]) =>
       (key !== 'orcamento' || o.quoted_total_cents != null) &&
@@ -634,7 +689,7 @@ views.catalogo = async () => {
   const products = await api.listProducts();
   main.innerHTML = head('Catálogo', 'O site mostra só produtos visíveis, com o preço publicado. Editar textos aqui não muda preço.', '<button class="btn primary" id="new-p">+ Novo produto</button>') +
     `<div class="products">${products.map((p) => `<article class="product">
-      ${p.image_path ? `<img src="../${esc(p.image_path)}" alt="" loading="lazy">` : '<div class="ph">sem foto</div>'}
+      ${catalogImage(p.image_path) ? `<img src="../${esc(p.image_path)}" alt="" loading="lazy">` : '<div class="ph">sem foto</div>'}
       <div class="pb"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3>${esc(p.name)}</h3><span class="badge ${p.published ? 'on' : 'off'}">${p.published ? 'visível' : 'rascunho'}</span></div>
       <span class="price">${cents(p.published_price_cents)}</span>
       <p class="small muted" style="margin:0">${esc(p.serves || '')}${p.serves ? ' · ' : ''}ocupa ${p.capacity_units} na agenda</p>
@@ -644,12 +699,19 @@ views.catalogo = async () => {
     const r = await dialog({ title: p.id ? `Editar ${p.name}` : 'Novo produto', confirm: 'Salvar',
       body: `<label>Nome<input name="name" required maxlength="80" value="${esc(p.name || '')}"></label>
         <label>Descrição<textarea name="description" maxlength="600">${esc(p.description || '')}</textarea></label>
+        <label>Imagem do site<input name="image" maxlength="240" value="${esc(p.image_path || '')}" placeholder="img/produto.webp"></label>
         <div class="form-grid"><label>Serve<input name="serves" maxlength="60" value="${esc(p.serves || '')}"></label>
         <label>Ocupa na agenda<input name="cap" inputmode="numeric" value="${p.capacity_units ?? 1}"></label></div>
         ${p.id ? '' : '<p class="hint">Novo produto nasce como rascunho e sem preço. Crie a ficha técnica e publique um preço pela calculadora.</p>'}`,
-      validate: (d) => (d.name.trim().length < 2 ? 'Informe o nome.' : !(Number.isInteger(Number(d.cap)) && +d.cap >= 1 && +d.cap <= 20) ? 'Agenda: inteiro de 1 a 20.' : null) });
+      validate: (d) => {
+        if (d.name.trim().length < 2) return 'Informe o nome.';
+        if (!(Number.isInteger(Number(d.cap)) && +d.cap >= 1 && +d.cap <= 20)) return 'Agenda: inteiro de 1 a 20.';
+        if (d.image.trim() && !catalogImage(d.image.trim())) return 'Informe o caminho de uma imagem WebP, AVIF, PNG ou JPEG em img/.';
+        return null;
+      } });
     if (!r) return;
-    if (await act(() => api.saveProduct({ id: p.id, name: r.name.trim(), description: r.description.trim(), serves: r.serves.trim(), capacity_units: Number(r.cap) }), 'Produto salvo.')) route();
+    if (await act(() => api.saveProduct({ id: p.id, name: r.name.trim(), description: r.description.trim(), serves: r.serves.trim(),
+      image_path: r.image.trim() || null, capacity_units: Number(r.cap) }), 'Produto salvo.')) route();
   };
   $('#new-p').onclick = () => form();
   main.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => form(products.find((p) => p.id === b.dataset.edit))));

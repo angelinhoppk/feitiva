@@ -2,6 +2,7 @@
 // Resposta perdida: idempotencyKey + trackingSecret são gerados no navegador ANTES do 1º envio e reaproveitados
 // no reenvio do MESMO pedido. Ficam só em memória (nada em URL, localStorage ou console).
 import { SITE } from '../site-config.js';
+import { mountCatalog } from './public-catalog.js';
 
 if (SITE.SUPABASE_URL && SITE.SUPABASE_ANON_KEY) init();
 
@@ -15,8 +16,21 @@ function init() {
   };
   const form = document.getElementById('form'), err = document.getElementById('err'), ok = document.getElementById('ok');
   const btn = form.querySelector('button[type=submit]');
-  const waHref = 'https://wa.me/' + (SITE.WHATSAPP || '');
+  const waHref = /^\d{12,15}$/.test(SITE.WHATSAPP) ? 'https://wa.me/' + SITE.WHATSAPP : null;
   let catalog = null, attempt = null;
+  const list = document.getElementById('prods');
+  const status = document.getElementById('catalog-status');
+  const productSelect = form.elements.bolo;
+  document.getElementById('assinatura').hidden = true;
+  list.replaceChildren();
+  productSelect.replaceChildren(new Option('Carregando cardápio…', ''));
+  status.textContent = 'Carregando cardápio…';
+  btn.disabled = true;
+  const optionsBox = document.createElement('div');
+  optionsBox.id = 'catalog-options';
+  optionsBox.className = 'f full';
+  optionsBox.hidden = true;
+  productSelect.closest('.f').after(optionsBox);
 
   // campos que o pedido pelo sistema precisa (o WhatsApp já tinha o telefone)
   form.elements.nome.closest('.f').insertAdjacentHTML('afterend',
@@ -26,38 +40,45 @@ function init() {
   form.addEventListener('change', (e) => { if (e.target.name === 'entrega') fEnd.hidden = e.target.value !== 'Entrega'; });
 
   rpc('public_catalog', {}).then((items) => {
-    catalog = new Map(items.map((p) => [p.name, p]));
-    const brl = (c) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    document.querySelectorAll('a[data-bolo]').forEach((a) => {
-      const p = catalog.get(a.dataset.bolo), price = a.closest('.row')?.querySelector('.price');
-      if (p && price && p.priceCents != null) price.lastChild.textContent = brl(p.priceCents);
-    });
+    catalog = mountCatalog(list, productSelect, optionsBox, items);
+    status.textContent = catalog.size ? 'O valor final será confirmado no orçamento.' : 'Nenhum produto disponível para encomenda.';
     btn.textContent = 'Enviar pedido';
-    btn.insertAdjacentHTML('afterend', `<p class="small" style="margin:8px 0 0">Prefere conversar? <a href="${waHref}" target="_blank" rel="noopener">Fale pelo WhatsApp</a>.</p>`);
-  }).catch(() => { catalog = null; }); // sem catálogo: o formulário continua no fluxo WhatsApp
+    btn.disabled = !catalog.size;
+    if (waHref) btn.insertAdjacentHTML('afterend', `<p class="small">Prefere conversar? <a href="${waHref}" target="_blank" rel="noopener noreferrer">Fale pelo WhatsApp</a>.</p>`);
+  }).catch(() => {
+    catalog = null;
+    list.replaceChildren();
+    productSelect.replaceChildren(new Option('Cardápio indisponível', ''));
+    status.textContent = 'Não foi possível carregar o cardápio. Recarregue a página para tentar novamente.';
+  });
 
   const secret = () => { const b = crypto.getRandomValues(new Uint8Array(24)); return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   const show = (el, html) => { el.innerHTML = html; el.hidden = false; };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  // captura antes do handler do WhatsApp; bolo fora do catálogo (ex.: personalizado) segue pelo WhatsApp
+  // O formulário conectado usa somente produtos do catálogo autorizado.
   document.addEventListener('submit', async (e) => {
-    if (e.target !== form || !catalog) return;
-    const f = new FormData(form), prod = catalog.get(f.get('bolo'));
-    if (!prod) return;
+    if (e.target !== form) return;
     e.preventDefault(); e.stopImmediatePropagation();
+    if (btn.disabled) return;
+    const f = new FormData(form), prod = catalog?.get(f.get('bolo'));
     ok.hidden = true;
     const entrega = f.get('entrega') === 'Entrega';
-    const missing = [['pessoas', 'quantas pessoas'], ['data', 'a data'], ['nome', 'seu nome'], ['tel', 'seu WhatsApp']].concat(entrega ? [['endereco', 'o endereço']] : []).filter(([k]) => !String(f.get(k) || '').trim());
+    const missing = [['bolo', 'o bolo'], ['pessoas', 'quantas pessoas'], ['data', 'a data'], ['nome', 'seu nome'], ['tel', 'seu WhatsApp']].concat(entrega ? [['endereco', 'o endereço']] : []).filter(([k]) => k === 'bolo' ? !prod : !String(f.get(k) || '').trim());
     form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
     if (missing.length) {
       missing.forEach(([k]) => form.elements[k].setAttribute('aria-invalid', 'true'));
       show(err, 'Falta preencher: ' + missing.map((m) => m[1]).join(', ') + '.'); form.elements[missing[0][0]].focus(); return;
     }
     err.hidden = true;
+    const options = f.getAll('catalogOption').filter(Boolean);
+    if (options.length > 6) {
+      show(err, 'Escolha até seis opções para o bolo.');
+      return;
+    }
     const payload = { name: f.get('nome').trim(), phone: f.get('tel').trim(), date: f.get('data'), fulfillment: entrega ? 'entrega' : 'retirada',
       address: entrega ? f.get('endereco').trim() : null, notes: [f.get('pessoas'), f.get('obs').trim()].filter(Boolean).join(' · '),
-      items: [{ slug: prod.slug, qty: 1 }] };
+      items: [{ slug: prod.slug, qty: 1, options }] };
     const sig = JSON.stringify(payload);
     if (!attempt || attempt.sig !== sig) attempt = { sig, key: crypto.randomUUID(), secret: secret() }; // pedido mudou = nova chave
     btn.disabled = true;
@@ -66,11 +87,11 @@ function init() {
       show(ok, `<b>Pedido ${esc(r.code)} recebido.</b> A confeitaria vai responder pelo WhatsApp com o orçamento — nada foi cobrado.<br>
         Guarde sua chave de acompanhamento: <code>${esc(attempt.secret)}</code><br>
         <a href="acompanhar.html">Acompanhar pedido</a>`);
-      attempt = null; form.reset(); fEnd.hidden = true;
+      attempt = null; form.reset(); productSelect.dispatchEvent(new Event('change')); fEnd.hidden = true;
     } catch (ex) {
       if (!ex.status || ex.status >= 500) {
         show(err, 'Não recebemos a confirmação (conexão instável). Toque em <b>Enviar pedido</b> de novo: o mesmo pedido não será duplicado. ' +
-          `Se preferir, <a href="${waHref}" target="_blank" rel="noopener">fale pelo WhatsApp</a>.`);
+          (waHref ? `Se preferir, <a href="${waHref}" target="_blank" rel="noopener noreferrer">fale pelo WhatsApp</a>.` : ''));
       } else {
         if (/já foi usada/.test(ex.message)) attempt = null;
         show(err, esc(ex.message.charAt(0).toUpperCase() + ex.message.slice(1)) + '.');

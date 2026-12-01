@@ -163,6 +163,11 @@ fieldset.f{border:0;margin:0;padding:0}
 form .btn{grid-column:1/-1;justify-self:start}
 .ok{grid-column:1/-1;margin:0;font-size:15px;color:var(--burgundy)}
 .ok[hidden]{display:none}
+#assinatura[hidden],#catalog-options[hidden]{display:none}
+#catalog-options{display:grid;gap:12px}
+#catalog-options fieldset{border:1px solid var(--line);margin:0;padding:8px 12px;min-width:0}
+#catalog-options fieldset label{display:flex;align-items:center;gap:8px;min-height:44px}
+#catalog-options input[type=checkbox]{width:auto}
 .err{color:#9b1c31;font-size:14px}
 
 /* dúvidas */
@@ -395,7 +400,7 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
             <div class="row"><span class="price"><span class="sr">Preço de referência: </span>R$ 119,90</span><a href="https://wa.me/?text=Ol%C3%A1%2C%20Maison%20Ros%C3%A9%21%20Quero%20encomendar%20o%20bolo%20Mirtilo%20Nevado." data-wa data-bolo="Mirtilo Nevado" aria-label="Encomendar Mirtilo Nevado">Encomendar <span aria-hidden="true">→</span></a></div>
         </li>
       </ul>
-      <p class="note">Site demonstrativo: nomes e valores são ilustrativos. O valor final depende do tamanho e é confirmado no atendimento.</p>
+      <p class="note" id="catalog-status" role="status">Site demonstrativo: nomes e valores são ilustrativos. O valor final depende do tamanho e é confirmado no atendimento.</p>
     </div>
   </section>
 
@@ -520,6 +525,7 @@ footer .bottom button{background:none;border:0;color:inherit;text-decoration:und
     if (!a) return;
     e.preventDefault();
     sel.value = a.dataset.bolo;
+    sel.dispatchEvent(new Event('change'));
     document.getElementById('encomendas').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
     setTimeout(() => document.getElementById('pessoas').focus({ preventScroll: true }), reduce ? 0 : 600);
   });
