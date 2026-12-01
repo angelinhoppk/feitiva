@@ -20,9 +20,6 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const brl = (reais) => Number(reais).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const cents = (c) => (c == null ? '—' : brl(c / 100));
 const pctFmt = (v, d = 1) => (v == null ? '—' : `${(v * 100).toLocaleString('pt-BR', { maximumFractionDigits: d, minimumFractionDigits: d })}%`);
-const today = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
-const isoOf = (d) => d.toISOString().slice(0, 10);
-const plus = (n) => { const d = today(); d.setDate(d.getDate() + n); return isoOf(d); };
 const dateObj = (iso) => new Date(iso + 'T12:00:00');
 const dShort = (iso) => dateObj(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '');
 const wd = (iso) => dateObj(iso).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
@@ -351,9 +348,11 @@ async function orderAction(id, act, o) {
 const act2 = act;
 
 views.agenda = async () => {
-  const [cap, orders] = await Promise.all([api.listCapacity(plus(0), plus(27)), api.listOrders()]);
+  const seq = routeSeq, day = businessDay();
+  const [cap, orders] = await Promise.all([api.listCapacity(day, shiftDay(day, 27)), api.listOrders()]);
+  if (seq !== routeSeq) return;
   const byDay = Object.fromEntries(cap.map((c) => [c.day, c]));
-  const days = Array.from({ length: 28 }, (_, i) => plus(i));
+  const days = Array.from({ length: 28 }, (_, i) => shiftDay(day, i));
   main.innerHTML = head('Agenda e capacidade', 'Capacidade = quantas unidades de produção cabem no dia (um bolo assinatura ocupa 2). Só encomendas confirmadas ocupam.') +
     `<div class="days">${days.map((d) => {
       const c = byDay[d] || { capacity_units: 0, used_units: 0 };
@@ -683,10 +682,28 @@ async function route() {
 }
 window.addEventListener('hashchange', () => { if (!$('#app').hidden) { route(); main.focus({ preventScroll: true }); } });
 
-const navEl = $('#nav'), menuBtn = $('.menu-btn');
-function closeNav() { navEl.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
-menuBtn.onclick = () => { const open = !navEl.classList.contains('open'); navEl.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open)); if (open) navEl.querySelector('a').focus(); };
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && navEl.classList.contains('open')) { closeNav(); menuBtn.focus(); } });
+const navEl = $('#nav'), menuBtn = $('.menu-btn'), navClose = $('.nav-close'), topbar = $('.topbar');
+function closeNav(restoreFocus = false) {
+  navEl.classList.remove('open');
+  menuBtn.setAttribute('aria-expanded', 'false');
+  main.inert = topbar.inert = false;
+  if (restoreFocus) menuBtn.focus();
+}
+menuBtn.onclick = () => {
+  navEl.classList.add('open');
+  menuBtn.setAttribute('aria-expanded', 'true');
+  main.inert = topbar.inert = true;
+  navClose.focus();
+};
+navClose.onclick = () => closeNav(true);
+navEl.addEventListener('click', (event) => {
+  if (event.target.closest('a') && navEl.classList.contains('open')) {
+    closeNav();
+    main.focus({ preventScroll: true });
+  }
+});
+matchMedia('(max-width:860px)').addEventListener('change', () => closeNav());
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && navEl.classList.contains('open')) closeNav(true); });
 
 function showLogin(msg) {
   $('#app').hidden = true; $('#login').hidden = false;
