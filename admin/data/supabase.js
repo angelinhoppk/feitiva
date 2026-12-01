@@ -183,10 +183,11 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
     requoteOrder: (id, cents, reason) => rpc('admin_requote_order', { oid:id, total_cents:cents, reason }),
     mergeCustomers: (keep, merge, reason) => rpc('admin_merge_customers', { keep_id:keep, merge_id:merge, reason }),
     quoteOrder: (id, cents) => rpc('admin_quote_order', { oid: id, total_cents: cents }),
-    async setOrderStatus(id,status) {
-      const result = await rpc('admin_transition_order', { oid:id,next_status:status });
-      if (result?.error) throw new Error(result.error);
+    async setOrderStatus(id,status,shortageReason) {
+      const result = await rpc('admin_transition_order', { oid:id,next_status:status,shortage_reason:shortageReason ?? null });
+      if (result?.error) { const e = new Error(result.error); e.code = 'STOCK_BLOCKED'; throw e; }
     },
+    inventoryReadiness: () => rpc('admin_inventory_readiness', {}),
 
     listCapacity: (from, to) => rest(`capacity_days?select=*&day=gte.${from}&day=lte.${to}&order=day`),
     async setCapacity(day, units) {

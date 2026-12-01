@@ -352,7 +352,7 @@ export function createDemoAdapter() {
         if (!c || c.used_units + o.capacity_units > c.capacity_units) fail(`sem capacidade em ${o.event_date} para confirmar`);
         transition();
         c.used_units += o.capacity_units; o.capacity_reserved = true;
-      } else if (status === 'cancelado' && o.capacity_reserved) {
+      } else if (status === 'cancelado' && o.capacity_reserved && o.status === 'confirmado') {
         transition();
         const c = db.capacity.find((x) => x.day === o.event_date); if (c) c.used_units -= o.capacity_units; o.capacity_reserved = false;
       } else transition();

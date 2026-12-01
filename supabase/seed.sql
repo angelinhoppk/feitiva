@@ -64,3 +64,6 @@ insert into public.capacity_days (day, capacity_units)
 select d::date, case when extract(isodow from d) = 1 then 0 else 6 end
 from generate_series(current_date, current_date + 60, interval '1 day') d
 on conflict (day) do nothing;
+
+-- fator de produção por opção (R3 · A-03): tamanho grande usa 1,5× a ficha; escrita no topo não muda a receita
+update public.product_options set production_factor = 1.5 where label like 'Tamanho grande%';

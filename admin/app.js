@@ -415,7 +415,18 @@ async function orderAction(id, act, o) {
   const msgs = { confirmado: ['Confirmar encomenda?', `Reserva ${o.capacity_units} unidade(s) da agenda de ${dShort(o.event_date)}. Só confirme depois que o cliente aceitar o orçamento.`, 'Confirmar'],
     cancelado: ['Cancelar encomenda?', o.capacity_reserved ? 'A capacidade reservada volta para a agenda. Esta ação não pode ser desfeita.' : 'Esta ação não pode ser desfeita.', 'Cancelar encomenda'] };
   if (msgs[act]) { const [t, b, c] = msgs[act]; if (!(await dialog({ title: t, body: `<p>${esc(b)}</p>`, confirm: c, danger: act === 'cancelado' }))) return; }
-  if (await act2(() => api.setOrderStatus(id, act), `Encomenda: ${STATUS[act].toLowerCase()}.`)) route();
+  try {
+    await api.setOrderStatus(id, act); toast(`Encomenda: ${STATUS[act].toLowerCase()}.`); route();
+  } catch (e) {
+    if (e.code === 'SESSION_EXPIRED') { showLogin(e.message); return; }
+    if (e.code !== 'STOCK_BLOCKED' || !['confirmado', 'em_producao'].includes(act) || /personaliza/.test(e.message)) { toast(e.message, true); return; }
+    // exceção de falta: explícita, com motivo; o banco registra a falta e nunca deixa saldo negativo
+    const r = await dialog({ title: 'Estoque insuficiente', confirm: 'Prosseguir com exceção', danger: true,
+      body: `<p>${esc(e.message)}</p><p class="muted">Prosseguir reserva/baixa só o saldo existente e registra a falta para conferência.</p><label>Motivo<input name="why" maxlength="300" required></label>`,
+      validate: (d) => (String(d.why || '').trim().length >= 3 ? null : 'Informe o motivo.') });
+    if (!r) return;
+    if (await act2(() => api.setOrderStatus(id, act, r.why.trim()), 'Encomenda atualizada com exceção registrada.')) route();
+  }
 }
 const act2 = act;
 
