@@ -128,8 +128,10 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
     publishPrice: (simId, expectedCents) => rpc('publish_price', { simulation_id: simId, expected_price_cents: expectedCents }),
 
     async listOrders() {
-      const rows = await rest('orders?select=*,customer:customers(name,phone,email),items:order_items(*)&order=event_date');
-      return rows;
+      const select = 'id,public_code,event_date,status,fulfillment,address,notes,capacity_units,capacity_reserved,'
+        + 'quoted_total_cents,source,created_at,customer:customers(name,phone,email),'
+        + 'items:order_items(id,product_id,product_name,qty,unit_price_cents,extra_cents,options_snapshot,customization)';
+      return rest(`orders?select=${select}&order=event_date,id`);
     },
     async listReportOrders(from, to) {
       const query = new URLSearchParams({

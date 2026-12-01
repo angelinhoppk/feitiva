@@ -706,6 +706,10 @@ matchMedia('(max-width:860px)').addEventListener('change', () => closeNav());
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && navEl.classList.contains('open')) closeNav(true); });
 
 function showLogin(msg) {
+  ++routeSeq;
+  closeNav();
+  main.replaceChildren();
+  $('#user-email').textContent = '';
   $('#app').hidden = true; $('#login').hidden = false;
   const p = $('#login .form-error'); p.hidden = !msg; p.textContent = msg || '';
 }
@@ -721,6 +725,18 @@ $('#login-form').onsubmit = async (e) => {
     $('#login').hidden = true; $('#app').hidden = false; route();
   } catch (err) { p.textContent = err.message; p.hidden = false; } finally { btn.disabled = false; }
 };
-$('#logout').onclick = async () => { await api.signOut(); showLogin(); };
+$('#logout').onclick = async () => {
+  const logout = api.signOut();
+  showLogin();
+  const submit = $('#login-form button');
+  submit.disabled = true;
+  try {
+    await logout;
+  } catch {
+    showLogin('Você saiu deste painel. A confirmação de encerramento pelo servidor está indisponível.');
+  } finally {
+    submit.disabled = false;
+  }
+};
 
 (async () => { const s = await api.session(); if (s) { $('#app').hidden = false; route(); } else showLogin(); })();

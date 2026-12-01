@@ -48,3 +48,15 @@ test('modelos de WhatsApp codificam o texto e o acompanhamento usa apenas o cód
   assert.equal(whatsappLink('https://exemplo.invalid', 'mensagem'), null);
   assert.equal(orderMessage('orcamento', { ...order, quote:null }), '');
 });
+
+test('consulta de encomendas pede somente campos necessários ao painel', async () => {
+  let projection;
+  const api = createSupabaseAdapter(config, async (url) => {
+    projection = new URL(url).searchParams.get('select');
+    return response([]);
+  });
+  assert.deepEqual(await api.listOrders(), []);
+  assert.match(projection, /customer:customers\(name,phone,email\)/);
+  assert.match(projection, /items:order_items\(id,product_id,product_name/);
+  assert.doesNotMatch(projection, /\*|tracking|idempotency|request_hash/);
+});
