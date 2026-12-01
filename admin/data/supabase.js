@@ -2,6 +2,8 @@
 // Toda regra sensível roda no banco (RLS + RPCs). Sessão fica só em memória.
 // ATENÇÃO: ainda não testado contra um Supabase real (ver docs/fei-002/FEI-002-B.md).
 
+import { validateCostSettings } from './cost-settings.js';
+
 export class SessionExpiredError extends Error {
   constructor() { super('Sua sessão expirou. Entre novamente — a última alteração não foi salva.'); this.code = 'SESSION_EXPIRED'; }
 }
@@ -85,7 +87,17 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
     },
     createRecipeVersion: (pid, payload) => rpc('create_recipe_version', { pid, payload }),
 
-    async getSettings() { return (await rest('cost_settings?select=*'))[0]; },
+    async getSettings() {
+      const [settings] = await rest('cost_settings?id=eq.true&select=*');
+      if (!settings) throw new Error('Configurações de custos indisponíveis.');
+      return settings;
+    },
+    async saveSettings(settings) {
+      const rows = await rest('cost_settings?id=eq.true', {
+        method: 'PATCH', body: validateCostSettings(settings), prefer: 'return=representation',
+      });
+      if (rows?.length !== 1) throw new Error('Não foi possível salvar as configurações de custos.');
+    },
     simulate: (pid, o = {}) => rpc('simulate_price', { pid, margin: o.margin ?? null, pct_fees: o.pctFees ?? null, discount: o.discount ?? 0, recipe_version: o.version ?? null }),
     saveSimulation: (pid, o = {}) => rpc('save_price_simulation', { pid, margin: o.margin ?? null, pct_fees: o.pctFees ?? null, discount: o.discount ?? 0, recipe_version: o.version ?? null }),
     listSimulations: (pid) => rest(`price_simulations?select=*&product_id=eq.${pid}&order=created_at.desc&limit=12`),

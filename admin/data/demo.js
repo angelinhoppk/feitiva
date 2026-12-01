@@ -1,6 +1,7 @@
 // Adaptador de DEMONSTRAÇÃO: dados fictícios em memória (somem ao recarregar). Não usa localStorage.
 // Reproduz as regras do banco (supabase/migrations) para a interface poder ser avaliada sem Supabase.
 import { calcPrice, simulateDiscount, breakEven, unitCost, recipeCost, UNITS } from '../../lib/pricing.js';
+import { validateCostSettings } from './cost-settings.js';
 
 const uid = () => crypto.randomUUID();
 const clone = (v) => structuredClone(v);
@@ -164,6 +165,7 @@ export function createDemoAdapter() {
     },
 
     async getSettings() { need(); return clone(db.settings); },
+    async saveSettings(settings) { need(); db.settings = validateCostSettings(settings); },
     async simulate(pid, opts) { need(); await wait(); return clone(simulate(pid, opts)); },
     async saveSimulation(pid, opts) {
       need(); await wait();

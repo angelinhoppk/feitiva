@@ -2,6 +2,7 @@
 import { CONFIG } from './config.js';
 import { createDemoAdapter } from './data/demo.js';
 import { createSupabaseAdapter } from './data/supabase.js';
+import { validateCostSettings } from './data/cost-settings.js';
 import { UNITS } from '../lib/pricing.js';
 
 const api = CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY ? createSupabaseAdapter(CONFIG) : createDemoAdapter();
@@ -184,16 +185,79 @@ views.agenda = async () => {
 
 // ---- calculadora ----
 const calcState = { pid: null, version: '', margin: '', fees: '', discount: '0' };
+const percentInput = (rate) => (rate * 100).toLocaleString('pt-BR', { useGrouping: false, maximumFractionDigits: 15 });
+let savingCosts;
+views.custos = async () => {
+  const seq = routeSeq;
+  const settings = await api.getSettings();
+  if (seq !== routeSeq || $('#app').hidden) return;
+  const money = (key) => (settings[key] / 100).toFixed(2).replace('.', ',');
+  main.innerHTML = head('Configurações de custos', 'Os valores entram nas próximas simulações. O histórico e os preços publicados são preservados.',
+    '<a class="btn" href="#/calculadora">Voltar à calculadora</a>') + `
+    <form class="card" id="cost-settings">
+      <div class="form-grid">
+        <label>Despesas fixas mensais (R$)<input name="overhead" inputmode="decimal" value="${money('overhead_monthly_cents')}" required></label>
+        <label>Mão de obra por hora (R$)<input name="labor" inputmode="decimal" value="${money('labor_hour_cents')}" required></label>
+        <label>Produção mensal estimada (unidades)<input name="units" inputmode="numeric" value="${esc(settings.units_monthly)}" required></label>
+        <label>Taxa fixa por unidade (R$)<input name="fixed" inputmode="decimal" value="${money('fixed_fee_cents')}" required></label>
+        <label>Taxas sobre a venda (%)<input name="fees" inputmode="decimal" value="${esc(percentInput(settings.pct_fees))}" required></label>
+        <label>Margem de lucro padrão (%)<input name="margin" inputmode="decimal" value="${esc(percentInput(settings.default_margin))}" required></label>
+      </div>
+      <p class="hint">Use vírgula ou ponto para os decimais, sem separador de milhares. Taxas percentuais e margem devem somar menos de 100%.</p>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="actions" style="margin-top:14px"><button class="btn primary" type="submit">Salvar configurações</button></div>
+    </form>`;
+  const form = $('#cost-settings'), button = $('button', form), error = $('.form-error', form);
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (button.disabled || savingCosts) return;
+    error.hidden = true;
+    const fields = new FormData(form);
+    const read = (key, pattern) => {
+      const value = fields.get(key).trim();
+      return pattern.test(value) ? numInDot(value) : NaN;
+    };
+    const decimal = /^\d+(?:[.,]\d+)?$/;
+    const amount = (key) => Math.round(100 * read(key, /^\d+(?:[.,]\d{1,2})?$/));
+    button.disabled = true;
+    try {
+      const next = validateCostSettings({
+        overhead_monthly_cents: amount('overhead'), labor_hour_cents: amount('labor'),
+        units_monthly: read('units', /^\d+$/), fixed_fee_cents: amount('fixed'),
+        pct_fees: read('fees', decimal) / 100, default_margin: read('margin', decimal) / 100,
+      });
+      form.querySelectorAll('input').forEach((input) => { input.readOnly = true; });
+      savingCosts = api.saveSettings(next);
+      await savingCosts;
+      calcState.margin = calcState.fees = '';
+      if (seq === routeSeq) toast('Configurações de custos salvas.');
+    } catch (err) {
+      if (seq !== routeSeq) return;
+      if (err.code === 'SESSION_EXPIRED') return showLogin(err.message);
+      error.textContent = err.message;
+      error.hidden = false;
+    } finally {
+      savingCosts = null;
+      form.querySelectorAll('input').forEach((input) => { input.readOnly = false; });
+      button.disabled = false;
+    }
+  };
+};
 views.calculadora = async (params) => {
+  const seq = routeSeq;
+  await savingCosts?.catch(() => {});
   const [products, settings] = await Promise.all([api.listProducts(), api.getSettings()]);
+  if (seq !== routeSeq || $('#app').hidden) return;
   const withRecipe = products;
   if (params.get('p')) calcState.pid = params.get('p');
   if (!calcState.pid || !products.some((p) => p.id === calcState.pid)) calcState.pid = products[0]?.id;
-  if (calcState.margin === '') calcState.margin = String(settings.default_margin * 100);
-  if (calcState.fees === '') calcState.fees = String(settings.pct_fees * 100);
+  if (calcState.margin === '') calcState.margin = percentInput(settings.default_margin);
+  if (calcState.fees === '') calcState.fees = percentInput(settings.pct_fees);
   const recipes = calcState.pid ? await api.listRecipes(calcState.pid) : [];
+  if (seq !== routeSeq || $('#app').hidden) return;
   const prod = products.find((p) => p.id === calcState.pid);
-  main.innerHTML = head('Calculadora de preço', 'Simular não muda nada no site. O preço só muda quando você publica uma simulação guardada.') + `
+  main.innerHTML = head('Calculadora de preço', 'Simular não muda nada no site. O preço só muda quando você publica uma simulação guardada.',
+    '<a class="btn" href="#/custos">Configurações de custos</a>') + `
   <div class="grid calc">
     <form class="card" id="calc-form" novalidate>
       <div style="display:grid;gap:12px">
@@ -408,7 +472,7 @@ views.catalogo = async () => {
 };
 
 // ---------- roteador e sessão ----------
-const TITLES = { painel: 'Visão geral', encomendas: 'Encomendas', agenda: 'Agenda e capacidade', calculadora: 'Calculadora de preço', fichas: 'Fichas técnicas', ingredientes: 'Ingredientes', catalogo: 'Catálogo' };
+const TITLES = { painel: 'Visão geral', encomendas: 'Encomendas', agenda: 'Agenda e capacidade', calculadora: 'Calculadora de preço', custos: 'Configurações de custos', fichas: 'Fichas técnicas', ingredientes: 'Ingredientes', catalogo: 'Catálogo' };
 let routeSeq = 0;
 async function route() {
   const [path, qs] = (location.hash.slice(2) || 'painel').split('?');
