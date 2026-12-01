@@ -188,6 +188,8 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
       if (result?.error) { const e = new Error(result.error); e.code = 'STOCK_BLOCKED'; throw e; }
     },
     inventoryReadiness: () => rpc('admin_inventory_readiness', {}),
+    ingredientCostSuggestions: () => rpc('admin_ingredient_cost_suggestions', {}),
+    applyIngredientCost: (ingredient, source, reason) => rpc('admin_apply_ingredient_cost', { ingredient, source, reason }),
 
     listCapacity: (from, to) => rest(`capacity_days?select=*&day=gte.${from}&day=lte.${to}&order=day`),
     async setCapacity(day, units) {

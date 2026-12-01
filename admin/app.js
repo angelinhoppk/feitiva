@@ -685,12 +685,13 @@ views.fichas = async (params) => {
 // ---- ingredientes ----
 views.ingredientes = async () => {
   const list = await api.listIngredients();
+  const suggestions = !DEMO && api.ingredientCostSuggestions ? Object.fromEntries((await api.ingredientCostSuggestions()).map((x) => [x.ingredientId, x])) : {};
   const per = (i) => { const u = UNITS[i.purchase_unit]; const big = u.dim === 'massa' ? ['kg', 1000] : u.dim === 'volume' ? ['L', 1000] : ['un', 1]; return `${brl((i.purchase_cost_cents / 100) / (i.purchase_qty * u.toBase) * big[1])}/${big[0]}`; };
   main.innerHTML = head('Ingredientes', 'Custo de aquisição: quanto você paga e em que embalagem compra. O painel calcula o custo por kg, litro ou unidade.',
     '<div class="actions"><a class="btn" href="#/estoque">Gerenciar estoque</a><button class="btn primary" id="new-ing">+ Novo ingrediente</button></div>') +
     `<section class="card">${list.length ? `<div class="table-wrap"><table><thead><tr><th>Ingrediente</th><th class="num">Compra</th><th class="num">Pago</th><th class="num">Custo</th><th></th></tr></thead><tbody>
       ${list.map((i) => `<tr><td>${esc(i.name)}${i.is_demo ? ' <span class="badge off">demo</span>' : ''}</td><td class="num">${esc(String(i.purchase_qty).replace('.', ','))} ${UNIT_LABEL[i.purchase_unit]}</td><td class="num">${cents(i.purchase_cost_cents)}</td><td class="num">${per(i)}</td>
-        <td class="num"><div class="actions" style="justify-content:flex-end"><button class="btn small" data-edit="${i.id}">Editar</button>${i.used ? '' : `<button class="btn small danger" data-del="${i.id}">Apagar</button>`}</div></td></tr>`).join('')}
+        <td class="num"><div class="actions" style="justify-content:flex-end"><button class="btn small" data-edit="${i.id}">Editar</button>${suggestions[i.id]?.averagePerBase ? `<button class="btn small" data-cost="${i.id}" title="Média do estoque ${esc(suggestions[i.id].averagePerBase)} centavos por unidade-base">Usar custo do estoque</button>` : ''}${i.used ? '' : `<button class="btn small danger" data-del="${i.id}">Apagar</button>`}</div></td></tr>`).join('')}
     </tbody></table></div>` : empty('Nenhum ingrediente cadastrado.')}</section>`;
   const form = async (i = {}) => {
     const r = await dialog({ title: i.id ? `Editar ${i.name}` : 'Novo ingrediente', confirm: 'Salvar',
@@ -705,6 +706,16 @@ views.ingredientes = async () => {
   };
   $('#new-ing').onclick = () => form();
   main.querySelectorAll('[data-edit]').forEach((b) => (b.onclick = () => form(list.find((i) => i.id === b.dataset.edit))));
+  main.querySelectorAll('[data-cost]').forEach((b) => (b.onclick = async () => {
+    const sug = suggestions[b.dataset.cost];
+    const r = await dialog({ title: `Atualizar custo de ${sug.name}?`, confirm: 'Aplicar à precificação',
+      body: `<p>Por unidade-base: cadastro ${esc(sug.manualPerBase)} · média do estoque ${esc(sug.averagePerBase)} · última compra ${esc(sug.lastPerBase ?? '—')} (centavos).</p>
+        <label>Usar<select name="src"><option value="average">Média ponderada do estoque</option>${sug.lastPerBase ? '<option value="last">Última compra</option>' : ''}</select></label>
+        <label>Motivo<input name="why" maxlength="300" required></label><p class="hint">Simulações já guardadas mantêm o custo antigo. Publique um novo preço pela calculadora se quiser.</p>`,
+      validate: (d) => (String(d.why || '').trim().length >= 3 ? null : 'Informe o motivo.') });
+    if (!r) return;
+    if (await act(() => api.applyIngredientCost(sug.ingredientId, r.src, r.why.trim()), 'Custo atualizado.')) route();
+  }));
   main.querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => {
     const i = list.find((x) => x.id === b.dataset.del);
     if (!(await dialog({ title: `Apagar ${i.name}?`, body: '<p>Esta ação não pode ser desfeita.</p>', confirm: 'Apagar', danger: true }))) return;
