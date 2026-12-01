@@ -130,13 +130,26 @@ export function addFinanceViews({ views,api,main,head,dialog,toast,empty,esc,cen
       ${select('active','Situação',[['true','Ativa'],['false','Inativa']],String(r.active!==false))}</div>` });
     const generate = (id) => save('generate',(d) => ({ id,month:monthStart(d.month) }),{
       title:'Gerar conta da recorrência',body:input('month','Competência',today.slice(0,7),'type="month" required') });
-    const close = (command) => save(command,(d) => ({ month:monthStart(d.month),note:d.note,
-      reconciledCents:d.amount == null ? undefined : moneyValue(d.amount),direction:d.direction }),
+    const methodKeys = ['pix','dinheiro','credito','debito','transferencia','outro'];
+    const close = (command) => save(command,(d) => {
+      const methods = Object.fromEntries(methodKeys.filter((k) => String(d['m_'+k] ?? '').trim()).map((k) => {
+        const raw = String(d['m_'+k]).trim(); const negative = raw.startsWith('-');
+        return [k,(negative ? -1 : 1) * moneyValue(negative ? raw.slice(1) : raw)];
+      }));
+      return { month:monthStart(d.month),note:d.note,
+        reconciledCents:d.amount == null ? undefined : moneyValue(d.amount),direction:d.direction,
+        ...(Object.keys(methods).length ? { methods } : {}), ...(d.ack ? { acknowledgeRefunds:true } : {}) };
+    },
     { title:command==='close'?'Fechar período':'Reabrir último período',danger:true,
       confirm:command==='close'?'Confirmar fechamento':'Confirmar reabertura',
       body:`<p>${command==='close'?'Compare o saldo final com suas evidências de caixa e banco. O período e as datas anteriores ficarão bloqueados.':'A reabertura mantém o fechamento anterior no histórico.'}</p>
       <div class="form-grid">${input('month','Competência',command==='reopen'?data.lastClosed?.slice(0,7):to.slice(0,7),'type="month" required')}
-      ${command==='close' ? amount('','Saldo conciliado (R$)')+sign() : ''}</div>${note('note','Notas da operação',1000)}` });
+      ${command==='close' ? amount('','Saldo conciliado (R$)')+sign() : ''}</div>
+      ${command==='close' ? `<fieldset><legend>Movimento líquido do mês por forma (R$, negativo para saídas)</legend><div class="form-grid">
+        ${methodKeys.map((k) => input('m_'+k,k,'','inputmode="decimal"')).join('')}</div>
+        <p class="hint">Obrigatório quando o mês teve mais de uma forma de pagamento.</p></fieldset>
+        <label><input type="checkbox" name="ack" value="1"> Estou ciente dos reembolsos devidos a clientes (${cents(data.totals.refunds_due ?? 0)})</label>` : ''}
+      ${note('note','Notas da operação',1000)}` });
 
     const transactionRows = (rows, withActions=true) => rows.map((t) => [
       dateFmt(t.book_date),esc(kinds[t.kind]),identifier(categoryNames.get(t.category_id)),identifier(methods[t.method]),cents(t.signed_cents),
@@ -154,6 +167,7 @@ export function addFinanceViews({ views,api,main,head,dialog,toast,empty,esc,cen
         ['Saldo de caixa',data.cash.has_opening?cents(data.cash.ending_balance):'Sem saldo inicial'],
         ['A receber em aberto',cents(data.totals.receivable)],['A pagar em aberto',cents(data.totals.payable)],
         ['Saldo vencido',cents(data.totals.overdue)],
+        ['Reembolsos devidos a clientes',cents(data.totals.refunds_due ?? 0)],
         ['Lucro operacional estimado',profit.length ? cents(sum(profit,'operating_estimate_cents')) : 'Sem estimativa'],
       ];
       return `<div class="grid two">${kpis.map(([label,value]) => `<div class="card kpi"><span>${label}</span><b>${value}</b></div>`).join('')}</div>

@@ -14,7 +14,7 @@ for f in supabase/migrations/*.sql; do $P -f "$f"; done
 $P -f supabase/seed.sql
 # suítes antigas exercitam regras de pedido, não limites por IP: limites folgados (a 90_* testa os reais)
 $P -c "update abuse_private.settings set order_per_hour=10000, order_per_day=100000, status_per_10min=100000, dates_per_10min=100000, catalog_per_10min=100000"
-for t in 10_rules 40_p0_regression 50_tracking_secret 60_manual_orders 70_inventory 80_finance 90_r3_public_intake; do
+for t in 10_rules 40_p0_regression 50_tracking_secret 60_manual_orders 70_inventory 80_finance 90_r3_public_intake 91_r3_finance; do
   $P -o /dev/null -f supabase/tests/$t.sql 2>&1 | sed "s/^psql:[^ ]* NOTICE:  //"
 done
 PGOPTIONS="-c mr.cases=$(node tests/parity-cases.mjs)" $P -o /dev/null -f supabase/tests/30_parity.sql 2>&1 | sed "s/^psql:[^ ]* NOTICE:  //"

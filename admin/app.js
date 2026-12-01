@@ -323,6 +323,8 @@ function orderCard(o) {
   if (['solicitado','orcado'].includes(o.status)) acts.push(`<a class="btn small" href="#/revisar-estoque?pedido=${esc(o.id)}">Revisar ficha para produção</a>`);
   if (!['entregue', 'cancelado'].includes(o.status)) acts.push(`<button class="btn danger small" data-act="cancelado" data-id="${o.id}">Cancelar</button>`);
   if (!DEMO && brazilianWhatsApp(o.customer?.phone)) acts.push(`<button class="btn small" data-act="whatsapp" data-id="${esc(o.id)}">Preparar mensagem</button>`);
+  if (!DEMO && ['solicitado','orcado','confirmado','em_producao','pronto'].includes(o.status) && o.quoted_total_cents) acts.push(`<button class="btn small" data-act="sinal" data-id="${esc(o.id)}">Registrar sinal/pagamento</button>`);
+  if (!DEMO && ['confirmado','em_producao','pronto'].includes(o.status)) acts.push(`<button class="btn small" data-act="reorcar" data-id="${esc(o.id)}">Novo orçamento</button>`);
   if (o.source === 'painel') acts.push(`<button class="btn small" data-act="rastreio" data-id="${esc(o.id)}">Gerar chave de acompanhamento</button>`);
   return `<details class="order"><summary>
     <div class="when"><small>${esc(wd(o.event_date))}</small>${esc(dShort(o.event_date))}</div>
@@ -342,6 +344,20 @@ function orderCard(o) {
     </div></details>`;
 }
 async function orderAction(id, act, o) {
+  if (act === 'sinal' || act === 'reorcar') {
+    const sinal = act === 'sinal';
+    const r = await dialog({ title: sinal ? `Sinal ou pagamento · ${o.public_code}` : `Novo orçamento · ${o.public_code}`, confirm: 'Registrar',
+      body: sinal
+        ? `<label>Valor (R$)<input name="v" inputmode="decimal" required></label><label>Forma<select name="m">${['pix','dinheiro','credito','debito','transferencia','outro'].map((m) => `<option>${m}</option>`).join('')}</select></label><label>Observação<input name="n" maxlength="300" required value="Sinal"></label>`
+        : `<p class="muted">A diferença vira ajuste na conta a receber; valor abaixo do já pago vira reembolso devido.</p><label>Novo total (R$)<input name="v" inputmode="decimal" required></label><label>Motivo<input name="n" maxlength="300" required></label>`,
+      validate: (d) => { const v = numIn(d.v); return Number.isFinite(v) && v >= (sinal ? 0.01 : 0) && v <= 100000 ? (String(d.n || '').trim().length >= 3 ? null : 'Informe o motivo.') : 'Valor inválido.'; } });
+    if (!r) return;
+    const cents = Math.round(numIn(r.v) * 100);
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+    if (await act2(() => sinal ? api.financeCommand('deposit', { orderId: id, date: today, amountCents: cents, method: r.m, note: r.n.trim() }, crypto.randomUUID())
+      : api.requoteOrder(id, cents, r.n.trim()), sinal ? 'Pagamento registrado.' : 'Novo orçamento registrado.')) route();
+    return;
+  }
   if (act === 'rastreio') {
     let credentials;
     const saved = await dialog({

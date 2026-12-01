@@ -180,6 +180,8 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
       return { transactions, adjustments };
     },
     financeCommand: (command,payload,request_id) => rpc('admin_finance', { command,payload,request_id }),
+    requoteOrder: (id, cents, reason) => rpc('admin_requote_order', { oid:id, total_cents:cents, reason }),
+    mergeCustomers: (keep, merge, reason) => rpc('admin_merge_customers', { keep_id:keep, merge_id:merge, reason }),
     quoteOrder: (id, cents) => rpc('admin_quote_order', { oid: id, total_cents: cents }),
     async setOrderStatus(id,status) {
       const result = await rpc('admin_transition_order', { oid:id,next_status:status });

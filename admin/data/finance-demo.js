@@ -110,7 +110,8 @@ export function createFinanceDemo(db, inventoryData, approvals) {
       transactions:cash.filter((t) => t.book_date>=from).sort((a,b) => b.book_date.localeCompare(a.book_date)||b.id-a.id),
       totals:{ receivable:sum(pending.filter((o) => o.direction==='receivable'),'outstanding_cents'),
         payable:sum(pending.filter((o) => o.direction==='payable'),'outstanding_cents'),
-        overdue:sum(pending.filter((o) => o.status==='overdue'),'outstanding_cents') },
+        overdue:sum(pending.filter((o) => o.status==='overdue'),'outstanding_cents'),
+        refunds_due:sum(obligations.filter((o) => o.direction==='receivable'),'credit_cents') },
       expenses:s.categories.filter((c) => c.direction==='payable' && inRange.some((t) => t.category_id===c.id))
         .map((c) => ({ name:c.name,net_cents:-sum(inRange.filter((t) => t.category_id===c.id),'signed_cents') })),
     };
