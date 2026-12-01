@@ -12,7 +12,7 @@
 - [x] Resumo de vendas agregado em banco e acesso por administrador verificados em SQL.
 - [ ] Catálogo, publicação, opções e capacidade na jornada com PostgREST real.
 - [x] Rotação manual de chave, hash e invalidação confirmados em SQL.
-- [ ] Acompanhamento conectado e limites de frequência em todos os caminhos públicos.
+- [x] Limites por cliente dentro das RPCs públicas (R3, SQL). [ ] Rate-limit de borda e validação conectada.
 - [ ] CRM, relatórios avançados e demais requisitos I–L pendentes.
 - [ ] Revisão assistiva, desempenho e testes completos dos dez cenários solicitados.
 - [ ] Aprovação comercial e jurídica do aviso de privacidade e da retenção.
