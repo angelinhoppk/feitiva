@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createSupabaseAdapter } from '../admin/data/supabase.js';
+import { orderMessage, orderMessages, whatsappLink } from '../admin/order-messages.js';
+
+const config = { SUPABASE_URL:'https://local.invalid', SUPABASE_ANON_KEY:'ficticia' };
+const response = (value, status = 200) => new Response(JSON.stringify(value), { status });
+
+test('falha na verificação administrativa encerra a sessão provisória', async () => {
+  const api = createSupabaseAdapter(config, async (url) => {
+    if (url.includes('grant_type=password')) return response({ access_token:'ficticio', expires_in:3600 });
+    return response({ message:'serviço indisponível' }, 503);
+  });
+  await assert.rejects(api.signIn('admin@example.invalid', 'ficticia'), /indisponível/);
+  assert.equal(await api.session(), null);
+});
+
+test('renovação em andamento não restaura a sessão depois de sair', async () => {
+  let beginRefresh, finishRefresh;
+  const started = new Promise((resolve) => { beginRefresh = resolve; });
+  const pending = new Promise((resolve) => { finishRefresh = resolve; });
+  const api = createSupabaseAdapter(config, async (url) => {
+    if (url.includes('grant_type=password')) return response({ access_token:'ficticio', expires_in:3600 });
+    if (url.includes('is_admin') || url.endsWith('/logout')) return response(true);
+    if (url.includes('grant_type=refresh_token')) { beginRefresh(); return pending; }
+    return response({ message:'expirado' }, 401);
+  });
+  await api.signIn('admin@example.invalid', 'ficticia');
+  const result = assert.rejects(api.listProducts(), { code:'SESSION_EXPIRED' });
+  await started;
+  await api.signOut();
+  finishRefresh(response({ access_token:'outro-ficticio', expires_in:3600 }));
+  await result;
+  assert.equal(await api.session(), null);
+});
+
+test('modelos de WhatsApp codificam o texto e o acompanhamento usa apenas o código', () => {
+  const order = { code:'MR-EXEMPLO', date:'01/12/2026', quote:'R$ 90,00', secret:'ausente-do-link' };
+  for (const key of Object.keys(orderMessages)) {
+    const message = orderMessage(key, order);
+    const url = new URL(whatsappLink('(11) 00000-0000', message));
+    assert.equal(url.origin, 'https://wa.me');
+    assert.equal(url.pathname, '/5511000000000');
+    assert.equal(url.searchParams.get('text'), message);
+    assert.match(message, /MR-EXEMPLO/);
+    assert.ok(!url.href.includes(order.secret));
+  }
+  assert.equal(whatsappLink('https://exemplo.invalid', 'mensagem'), null);
+  assert.equal(orderMessage('orcamento', { ...order, quote:null }), '');
+});

@@ -20,31 +20,40 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
   const base = SUPABASE_URL.replace(/\/$/, '');
   let session = null;
   let refreshing = null;
+  let authVersion = 0;
 
   // Renova com o refresh_token (uma vez por vez). Falhou → sessão encerrada, sem tentar de novo.
   function refresh() {
     if (!refreshing) {
-      refreshing = (async () => {
-        const res = await fetchImpl(base + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: session?.refresh_token }) });
+      const version = authVersion;
+      const refreshToken = session?.refresh_token;
+      const pending = (async () => {
+        const res = await fetchImpl(base + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: refreshToken }) });
         const data = await readBody(res);
+        if (version !== authVersion) throw new SessionExpiredError();
         if (!res.ok || !data?.access_token) { session = null; throw new SessionExpiredError(); }
         session = withExpiry(data);
-      })().finally(() => { refreshing = null; });
+      })().finally(() => { if (refreshing === pending) refreshing = null; });
+      refreshing = pending;
     }
     return refreshing;
   }
   const withExpiry = (s) => ({ ...s, expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (s.expires_in || 3600) });
 
   async function call(path, { method = 'GET', body, prefer } = {}, retried = false) {
+    const version = authVersion;
     if (session && !path.startsWith('/auth/') && session.expires_at - Date.now() / 1000 < 60) await refresh();
+    if (version !== authVersion) throw new SessionExpiredError();
     const headers = { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' };
     if (session) headers.Authorization = `Bearer ${session.access_token}`;
     if (prefer) headers.Prefer = prefer;
     const res = await fetchImpl(base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     const data = await readBody(res);
+    if (!path.startsWith('/auth/') && version !== authVersion) throw new SessionExpiredError();
     if (res.status === 401 && session && !path.startsWith('/auth/')) {
       if (retried) { session = null; throw new SessionExpiredError(); }
       await refresh();
+      if (version !== authVersion) throw new SessionExpiredError();
       return call(path, { method, body, prefer }, true);
     }
     if (!res.ok) throw new Error(data?.message || data?.error_description || data?.msg || `erro ${res.status}`);
@@ -56,11 +65,25 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
   return {
     mode: 'supabase',
     async signIn(email, password) {
-      session = withExpiry(await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } }));
-      if (!(await rpc('is_admin', {}))) { session = null; throw new Error('esta conta não tem acesso ao painel'); }
-      return { email: session.user?.email };
+      const version = ++authVersion;
+      session = refreshing = null;
+      try {
+        const data = await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
+        if (version !== authVersion) throw new SessionExpiredError();
+        session = withExpiry(data);
+        if (!(await rpc('is_admin', {}))) throw new Error('esta conta não tem acesso ao painel');
+        return { email: session.user?.email };
+      } catch (err) {
+        if (version === authVersion) session = refreshing = null;
+        throw err;
+      }
     },
-    async signOut() { try { await call('/auth/v1/logout', { method: 'POST' }); } finally { session = null; } },
+    async signOut() {
+      ++authVersion;
+      const request = session ? call('/auth/v1/logout', { method: 'POST' }) : null;
+      session = refreshing = null;
+      await request;
+    },
     async session() { return session ? { email: session.user?.email } : null; },
 
     listProducts: () => rest('products?select=*&order=sort,name'),

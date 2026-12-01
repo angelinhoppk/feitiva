@@ -6,6 +6,7 @@ import { validateCostSettings } from './data/cost-settings.js';
 import { addInventoryViews } from './inventory.js';
 import { addFinanceViews } from './finance.js';
 import { addReportingViews, businessDay, shiftDay } from './reporting.js';
+import { brazilianWhatsApp, orderMessage, orderMessages, whatsappLink } from './order-messages.js';
 import { UNITS } from '../lib/pricing.js';
 
 const api = CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY ? createSupabaseAdapter(CONFIG) : createDemoAdapter();
@@ -287,6 +288,7 @@ function orderCard(o) {
   for (const [s, label] of NEXT[o.status] || []) acts.push(`<button class="btn primary small" data-act="${s}" data-id="${o.id}">${label}</button>`);
   if (['solicitado','orcado'].includes(o.status)) acts.push(`<a class="btn small" href="#/revisar-estoque?pedido=${esc(o.id)}">Revisar ficha para produção</a>`);
   if (!['entregue', 'cancelado'].includes(o.status)) acts.push(`<button class="btn danger small" data-act="cancelado" data-id="${o.id}">Cancelar</button>`);
+  if (!DEMO && brazilianWhatsApp(o.customer?.phone)) acts.push(`<button class="btn small" data-act="whatsapp" data-id="${esc(o.id)}">Preparar mensagem</button>`);
   return `<details class="order"><summary>
     <div class="when"><small>${esc(wd(o.event_date))}</small>${esc(dShort(o.event_date))}</div>
     <div class="who"><b>${esc(o.customer?.name)}</b><span class="muted small">${esc(o.public_code)} · ${esc(o.items.map((i) => `${i.qty}× ${i.product_name}`).join(', '))}</span></div>
@@ -304,6 +306,33 @@ function orderCard(o) {
     </div></details>`;
 }
 async function orderAction(id, act, o) {
+  if (act === 'whatsapp') {
+    const options = Object.entries(orderMessages).filter(([key]) =>
+      (key !== 'orcamento' || o.quoted_total_cents != null) &&
+      (key !== 'rastreio' || o.source === 'site') &&
+      (key !== 'retirada' || o.fulfillment === 'retirada') &&
+      (key !== 'entrega' || o.fulfillment === 'entrega'));
+    await dialog({
+      title: 'Mensagem para o cliente', confirm: 'Fechar',
+      body: `<label>Modelo <select name="template">${options.map(([key, label]) => `<option value="${key}">${label}</option>`).join('')}</select></label>
+        <p id="message-preview" aria-live="polite"></p>
+        <p class="hint">Confira o destinatário ${esc(phoneFmt(o.customer.phone))} e a mensagem antes de enviar.</p>
+        <a class="btn primary" id="message-open" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>`,
+      setup(form) {
+        const update = () => {
+          const message = orderMessage(form.elements.template.value, {
+            code: o.public_code, date: o.event_date.split('-').reverse().join('/'),
+            quote: o.quoted_total_cents == null ? null : cents(o.quoted_total_cents),
+          });
+          $('#message-preview', form).textContent = message;
+          $('#message-open', form).href = whatsappLink(o.customer.phone, message);
+        };
+        form.elements.template.onchange = update;
+        update();
+      },
+    });
+    return;
+  }
   if (act === 'quote') {
     const ref = o.items.reduce((a, i) => a + ((i.unit_price_cents || 0) + (i.extra_cents || 0)) * i.qty, 0);
     const r = await dialog({ title: `Orçamento ${o.public_code}`, confirm: 'Registrar orçamento',
