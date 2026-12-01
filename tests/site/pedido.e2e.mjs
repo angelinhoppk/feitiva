@@ -1,7 +1,11 @@
 // Site público × RPC (Chrome headless, API simulada por interceptação CDP). Uso: servidor na raiz :8766 e node tests/site/pedido.e2e.mjs
 import { spawn } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 const BASE = process.env.BASE || 'http://127.0.0.1:8766/';
-const chrome = spawn(process.env.CHROME_BIN || 'google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9335', 'about:blank'], { stdio: 'ignore' });
+const profile = mkdtempSync(join(tmpdir(), 'maison-public-'));
+const chrome = spawn(process.env.CHROME_BIN || 'google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9335', '--user-data-dir=' + profile, 'about:blank'], { stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 2500));
 const t = (await (await fetch('http://127.0.0.1:9335/json/list')).json()).find((x) => x.type === 'page');
 const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => ws.addEventListener('open', r));
@@ -32,8 +36,10 @@ handlers.push(async (m) => {
   send('Fetch.continueRequest', { requestId });
 });
 await send('Runtime.enable'); await send('Network.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true });
+await send('Network.setBlockedURLs', { urls:['*fonts.googleapis.com*', '*fonts.gstatic.com*'] });
 await send('Fetch.enable', { patterns: [{ urlPattern: '*site-config.js' }, { urlPattern: 'https://api.exemplo.test/*' }] });
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+await send('Emulation.setEmulatedMedia', { features:[{ name:'prefers-reduced-motion', value:'reduce' }] });
 
 // 1) sem configuração: nada muda
 await send('Page.navigate', { url: BASE }); await sleep(1500);
@@ -46,6 +52,12 @@ await send('Page.navigate', { url: BASE }); await sleep(1800);
 ok(await ev(`document.querySelector('#form button[type=submit]').textContent`) === 'Enviar pedido', 'com config: botão "Enviar pedido"');
 ok(/R\$\s92,90/.test(await ev(`document.querySelector('#prods [data-bolo=framboesa-real]').closest('.row').querySelector('.price').textContent`)), 'preço vem do catálogo publicado (R$ 92,90)');
 ok(await ev(`document.querySelector('#prods li').textContent.includes('Framboesa da estação') && document.querySelectorAll('#prods li').length === 1 && document.querySelector('#assinatura').hidden`), 'nome atualizado pelo catálogo e produtos ausentes ocultos');
+if (process.env.FEITIVA_SHOTS) {
+  mkdirSync(process.env.FEITIVA_SHOTS, { recursive:true });
+  await ev("(async()=>{document.querySelector('#cardapio').scrollIntoView({behavior:'instant'}); const img=document.querySelector('#prods img'); img.loading='eager'; await img.decode(); return true})()");
+  const image = await send('Page.captureScreenshot', { format:'png' });
+  writeFileSync(join(process.env.FEITIVA_SHOTS, 'catalogo-390.png'), Buffer.from(image.result.data, 'base64'));
+}
 const d = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
 const fill = (obs) => ev(`(()=>{const f=document.getElementById('form'); f.bolo.value='framboesa-real'; f.bolo.dispatchEvent(new Event('change')); f.catalogOption.selectedIndex=1; f.pessoas.selectedIndex=1; f.data.value='${d}'; f.nome.value='Cliente Fictícia'; f.tel.value='(11) 95555-1234'; f.obs.value='${obs}'; return true})()`);
 const submit = async () => { await ev(`document.getElementById('form').requestSubmit()`); await sleep(700); };

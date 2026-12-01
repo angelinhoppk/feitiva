@@ -1,12 +1,15 @@
 // Teste de ponta a ponta do painel em MODO DEMONSTRAÇÃO (Chrome headless via CDP).
 // Uso: python3 -m http.server 8766 (na raiz) & node tests/admin/e2e.mjs
 import { spawn } from 'node:child_process';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8766/admin/';
 const OUT = process.env.SHOTS || 'docs/fei-002/fei-002-b';
 mkdirSync(OUT, { recursive: true });
-const chrome = spawn('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9334', '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+const profile = mkdtempSync(join(tmpdir(), 'maison-admin-'));
+const chrome = spawn(process.env.CHROME_BIN || 'google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9334', '--user-data-dir=' + profile, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 2500));
 const targets = await (await fetch('http://127.0.0.1:9334/json/list')).json();
 const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
@@ -45,8 +48,13 @@ const dlgOk = async (fill = {}) => {
 };
 
 await send('Runtime.enable'); await send('Network.enable'); await send('Page.enable');
+await send('Network.setBlockedURLs', { urls:['*fonts.googleapis.com*', '*fonts.gstatic.com*'] });
 await setW(1440);
-await send('Page.navigate', { url: BASE }); await sleep(1500);
+await send('Page.navigate', { url: BASE });
+for (let attempt = 0; attempt < 60; attempt++) {
+  if (await ev(`typeof document.querySelector('#login-form')?.onsubmit === 'function'`)) break;
+  await sleep(100);
+}
 
 // login
 ok(await ev(`!document.getElementById('demo-band').hidden`), 'faixa "Modo demonstração" visível');
@@ -58,7 +66,7 @@ ok(await ev(`!document.getElementById('app').hidden`), 'entra no painel de demon
 // visão geral
 const dash = await text();
 ok(/Pedidos aguardando orçamento\s*2/.test(dash), 'indicador: 2 pedidos aguardando orçamento (derivado dos dados)');
-ok(/não é faturamento/.test(dash), 'valor do mês rotulado como orçado, não faturamento');
+ok(/Entradas realizadas/.test(dash) && /Resultado operacional estimado/.test(dash), 'caixa realizado e resultado estimado têm rótulos distintos');
 await shot('02-visao-geral-1440');
 
 // encomendas: orçar e confirmar, capacidade

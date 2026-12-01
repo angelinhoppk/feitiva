@@ -8,6 +8,8 @@
 - [ ] J · Entrega parcial de sessão, modelos manuais de WhatsApp e documentação. 35 testes JavaScript passaram. Ver FEI-002-J.md.
 - [ ] K · Entrega parcial de navegação móvel e organização do painel. Testes de teclado, impressão e cinco larguras executados em Chromium. Ver FEI-002-K.md.
 - [ ] L · Auditoria e documentação parciais. Ver FEI-002-L.md, FINAL-AUDIT.md e RELEASE-CHECKLIST.md.
-- [ ] Push e conferência remota. Última consulta concluída nesta revisão encontrou `1bb2373` no remoto. Verifique com `git ls-remote --heads origin feat/fei-002-maison-erp`.
+- [x] Push das fases I–L verificado em `e0832e8`.
 
 Os checkpoints locais I, J e K foram gravados em `97557ed`, `616c47f` e `57b572c`. A regressão final aprovou 36 testes JavaScript. Próxima tarefa técnica é validar os papéis e as RPCs em um Supabase local isolado e executar a concorrência em PostgreSQL nativo descartável.
+
+A R1 concluiu verificações nativas de upgrade e recuperação e avançou no catálogo, rastreio manual, reuso de clientes e relatórios. A liberação continua bloqueada pelos itens listados em [FEI-002-R1](FEI-002-R1.md).

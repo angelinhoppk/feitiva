@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { businessDay, reportRange, salesMetrics } from '../admin/reporting.js';
+import { businessDay, precedingRange, reportRange, salesMetrics } from '../admin/reporting.js';
+import { catalogImage } from '../js/public-catalog.js';
 import { createDemoAdapter } from '../admin/data/demo.js';
 
 test('relatórios respeitam meia-noite em Brasília, ano bissexto e semana iniciada na segunda', () => {
@@ -39,4 +40,23 @@ test('relatório de pedidos da demonstração exige sessão e omite dados de con
   const [from, to] = reportRange('personalizado', today, today.slice(0, 4) + '-01-01', today);
   const rows = await api.listReportOrders(from, to);
   assert.ok(rows.every((r) => !Object.hasOwn(r, 'customer') && !Object.hasOwn(r, 'address')));
+});
+
+test('comparação usa intervalo adjacente de mesma duração e clientes por identificador', () => {
+  assert.deepEqual(precedingRange('2024-03-01', '2024-03-03'), ['2024-02-27', '2024-02-29']);
+  const order = { created_at:'2024-03-01T03:00:00Z', fulfillment:'retirada', source:'site',
+    status:'confirmado', quoted_total_cents:1000, items:[] };
+  const sales = salesMetrics([
+    { ...order, customer_id:'a' }, { ...order, customer_id:'a' },
+    { ...order, customer_id:'b' }, { ...order, customer_id:'b', status:'cancelado' },
+    order, order,
+  ]);
+  assert.equal(sales.repeatCustomers, 1);
+});
+
+test('imagens do catálogo aceitam caminhos locais de imagens suportadas', () => {
+  assert.equal(catalogImage('img/catalogo/rose.webp'), 'img/catalogo/rose.webp');
+  for (const input of ['https://example.invalid/rose.png', 'img/../rose.png', 'img/logo.svg', 'img/test.webp?q=1']) {
+    assert.equal(catalogImage(input), null);
+  }
 });
