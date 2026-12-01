@@ -330,7 +330,7 @@ details[open] .pm::before{background:var(--amber)}
 .pj-clinic{background:var(--ink);color:var(--paper);padding-block:clamp(72px,9vw,120px);margin-bottom:clamp(96px,12vw,168px)}
 .pj-clinic .pj-cap{grid-column:1/span 4;grid-row:1}
 .pj-clinic .pj-d{color:#b9bdc2}.pj-clinic .pj-m,.pj-clinic figcaption,.pj-clinic .c-note{color:#9ca1a7}
-.pj-clinic .tag.dev{color:var(--amber)}
+.pj-clinic .tag.dev,.pj-clinic .pj-n{color:var(--amber)}
 .pj-clinic .c-adm{grid-column:5/-1;grid-row:1/span 2}
 .pj-clinic .c-mob{grid-column:2/span 3;grid-row:2;align-self:end}
 .pj-clinic .c-note{grid-column:5/-1;display:flex;gap:10px;align-items:center}

@@ -1,0 +1,22 @@
+{
+  "overflow": [],
+  "console": [],
+  "network": [],
+  "images": [],
+  "links": [],
+  "functional": [
+    "links internos verificados: 15 (externos não verificados: 12)",
+    "1440px filtros: {\"sites\":{\"vis\":5,\"pressed\":\"true\",\"live\":\"5 projetos\",\"hash\":\"#sites\"},\"sistemas\":{\"vis\":2,\"pressed\":\"true\",\"live\":\"2 projetos\",\"hash\":\"#sistemas\"},\"integradas\":{\"vis\":2,\"pressed\":\"true\",\"live\":\"2 projetos\",\"hash\":\"#integradas\"},\"todos\":{\"vis\":6,\"pressed\":\"true\",\"live\":\"6 projetos\",\"hash\":\"\"}}",
+    "1440px foco na linha 4 do índice: {\"focused\":true,\"cap\":\"Na Chapa Burger · ○ Projeto conceito\"}",
+    "390px filtros: {\"sites\":{\"vis\":5,\"pressed\":\"true\",\"live\":\"5 projetos\",\"hash\":\"#sites\"},\"sistemas\":{\"vis\":2,\"pressed\":\"true\",\"live\":\"2 projetos\",\"hash\":\"#sistemas\"},\"integradas\":{\"vis\":2,\"pressed\":\"true\",\"live\":\"2 projetos\",\"hash\":\"#integradas\"},\"todos\":{\"vis\":6,\"pressed\":\"true\",\"live\":\"6 projetos\",\"hash\":\"\"}}",
+    "390px foco na linha 4 do índice: {\"focused\":true,\"cap\":\"Na Chapa Burger · ○ Projeto conceito\"}",
+    "navegação \"Próximo projeto\": consultorio-neuropsicologia → feitiva-clinic → maison-rose → na-chapa-burger → rose-nail-studio → kori → consultorio-neuropsicologia",
+    "menu mobile: {\"open\":{\"exp\":\"true\",\"hidden\":false,\"focus\":\"01Projetos\",\"mainInert\":true,\"overflow\":\"hidden\"},\"tabWrap\":\"logo\",\"esc\":{\"exp\":\"false\",\"focus\":\"menu-btn\",\"overflow\":\"\",\"mainInert\":false},\"blankLink\":{\"exp\":\"false\",\"focus\":\"menu-btn\"},\"hashLink\":{\"exp\":\"false\",\"focus\":\"contato\"}}",
+    "menu aberto + tela alargada: {\"exp\":\"false\",\"focus\":\"01Projetos\",\"overflow\":\"\"}",
+    "formulário: {\"label\":\"Preparar e-mail\",\"empty\":{\"status\":\"Revise os campos destacados.\",\"errors\":5,\"invalid\":5,\"focus\":\"cf-name\"},\"honeypot\":{\"status\":\"Mensagem recebida.\",\"stayed\":true,\"cleared\":true}}",
+    "formulário válido (modo e-mail, navegação para mailto interceptada): {\"status\":\"Preparamos a mensagem para o seu aplicativo de e-mail. Se ele não abrir, escreva para contact.feitiva@gmail.com ou chame no WhatsApp.\"}",
+    "sem JavaScript (390px): {\"ready\":false,\"formShown\":false,\"noteShown\":true,\"rvOpacity\":\"1\",\"navShown\":\"flex\",\"menuBtn\":\"none\"}",
+    "prefers-reduced-motion: {\"heroAnim\":\"none\",\"maskAnim\":\"none\"}",
+    "metadados: {\"/novo/\":{\"url\":\"https://feitiva.com.br/novo/\",\"image\":\"https://feitiva.com.br/assets/img/clinic-site.webp\",\"robots\":\"noindex\"},\"/novo/projetos/\":{\"url\":\"https://feitiva.com.br/novo/projetos/\",\"image\":\"https://feitiva.com.br/assets/img/clinic-site.webp\",\"robots\":\"noindex\"},\"/novo/projetos/consultorio-neuropsicologia/\":{\"url\":\"https://feitiva.com.br/novo/projetos/consultorio-neuropsicologia/\",\"image\":null,\"robots\":\"noindex\"},\"/novo/projetos/feitiva-clinic/\":{\"url\":\"https://feitiva.com.br/novo/projetos/feitiva-clinic/\",\"image\":\"https://feitiva.com.br/assets/img/clinic-site.webp\",\"robots\":\"noindex\"},\"/novo/projetos/maison-rose/\":{\"url\":\"https://feitiva.com.br/novo/projetos/maison-rose/\",\"image\":\"https://maison-rose.feitiva.com.br/img/og.jpg\",\"robots\":\"noindex\"},\"/novo/projetos/na-chapa-burger/\":{\"url\":\"https://feitiva.com.br/novo/projetos/na-chapa-burger/\",\"image\":\"https://feitiva.com.br/assets/img/hamburgueria-site.webp\",\"robots\":\"noindex\"},\"/novo/projetos/rose-nail-studio/\":{\"url\":\"https://feitiva.com.br/novo/projetos/rose-nail-studio/\",\"image\":\"https://feitiva.com.br/assets/img/unhas-site.webp\",\"robots\":\"noindex\"},\"/novo/projetos/kori/\":{\"url\":\"https://feitiva.com.br/novo/projetos/kori/\",\"image\":\"https://feitiva.com.br/novo/assets/img/kori-desktop.webp\",\"robots\":\"noindex\"}}"
+  ]
+}
