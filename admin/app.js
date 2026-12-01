@@ -327,8 +327,9 @@ function orderCard(o) {
   return `<details class="order"><summary>
     <div class="when"><small>${esc(wd(o.event_date))}</small>${esc(dShort(o.event_date))}</div>
     <div class="who"><b>${esc(o.customer?.name)}</b><span class="muted small">${esc(o.public_code)} · ${esc(o.items.map((i) => `${i.qty}× ${i.product_name}`).join(', '))}</span></div>
-    <span class="badge ${o.status}">${STATUS[o.status]}</span></summary>
+    <span class="badge ${o.status}">${STATUS[o.status]}</span>${o.review_reason ? `<span class="badge solicitado" title="${esc(o.review_reason)}">revisar</span>` : ''}</summary>
     <div class="body">
+      ${o.review_reason ? `<p class="form-error">Pedido marcado para revisão: ${esc(o.review_reason)}. Confirme o contato antes de orçar.</p>` : ''}
       <dl class="kv"><div><dt>Contato</dt><dd>${esc(phoneFmt(o.customer?.phone))}${o.customer?.email ? `<br>${esc(o.customer.email)}` : ''}</dd></div>
       <div><dt>Entrega</dt><dd>${o.fulfillment === 'entrega' ? `Entrega · ${esc(o.address)}` : 'Retirada na loja'}</dd></div>
       <div><dt>Ocupa na agenda</dt><dd>${o.capacity_units} unidade(s) ${o.capacity_reserved ? '· <b>reservada</b>' : '· não reservada'}</dd></div>

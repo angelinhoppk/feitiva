@@ -32,7 +32,8 @@ OK=$(grep -c '^ok' /tmp/mr-c3.txt || true); USED=$($P -c "select used_units from
 D2=$($P -c "select min(day) from capacity_days where day >= current_date + 6 and capacity_units > 0")
 for i in $(seq 1 8); do ( req "Mesmo Telefone" "(11) 96666-5555" "$D2" "$(cat /proc/sys/kernel/random/uuid)" >/dev/null 2>&1 && echo ok || echo recusado ) & done > /tmp/mr-c4.txt; wait
 OK=$(grep -c '^ok' /tmp/mr-c4.txt || true)
-[ "$OK" = 3 ] && echo "ok - mesmo telefone em paralelo: 3 de 8 aceitos (limite atômico)" || { echo "FALHOU c4 ok=$OK"; exit 1; }
+FLAG=$($P -c "select count(*) from orders o join customers c on c.id=o.customer_id where c.phone='11966665555' and o.review_reason is not null")
+[ "$OK" = 8 ] && [ "$FLAG" = 5 ] && echo "ok - mesmo telefone em paralelo: 8 aceitos, 5 marcados para revisão (contagem atômica)" || { echo "FALHOU c4 ok=$OK flag=$FLAG"; exit 1; }
 
 # 5) mesma idempotencyKey em paralelo: 1 encomenda
 K=$(cat /proc/sys/kernel/random/uuid)

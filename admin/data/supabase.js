@@ -135,7 +135,7 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
 
     async listOrders() {
       const select = 'id,public_code,event_date,status,fulfillment,address,notes,capacity_units,capacity_reserved,'
-        + 'quoted_total_cents,source,created_at,customer:customers(name,phone,email),'
+        + 'quoted_total_cents,source,created_at,review_reason,customer:customers(name,phone,email),'
         + 'items:order_items(id,product_id,product_name,qty,unit_price_cents,extra_cents,options_snapshot,customization)';
       return rest(`orders?select=${select}&order=event_date,id`);
     },
