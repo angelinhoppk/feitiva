@@ -24,13 +24,15 @@ export function csvCell(value) {
   return '"' + protectedValue.replaceAll('"','""') + '"';
 }
 
-function download(name, rows) {
+export function downloadCsv(name, rows) {
   const csv = '\uFEFF'+rows.map((r) => r.map(csvCell).join(';')).join('\r\n')+'\r\n';
   const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   const link = document.createElement('a');
   link.href=url; link.download=name+'.csv'; link.click();
   setTimeout(() => URL.revokeObjectURL(url),1000);
 }
+
+const download = downloadCsv;
 
 export function addFinanceViews({ views,api,main,head,dialog,toast,empty,esc,cents,route,currentRoute }) {
   const $ = (selector, root = main) => root.querySelector(selector);

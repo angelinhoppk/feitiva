@@ -5,6 +5,7 @@ import { createSupabaseAdapter } from './data/supabase.js';
 import { validateCostSettings } from './data/cost-settings.js';
 import { addInventoryViews } from './inventory.js';
 import { addFinanceViews } from './finance.js';
+import { addReportingViews, businessDay, shiftDay } from './reporting.js';
 import { UNITS } from '../lib/pricing.js';
 
 const api = CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY ? createSupabaseAdapter(CONFIG) : createDemoAdapter();
@@ -111,20 +112,44 @@ async function act(fn, okMsg) {
 const views = {};
 
 views.painel = async () => {
-  const [orders, products, cap] = await Promise.all([api.listOrders(), api.listProducts(), api.listCapacity(plus(0), plus(6))]);
+  const seq = routeSeq;
+  const day = businessDay(), weekEnd = shiftDay(day, 6);
+  const [orders, products, cap, inventory, finance, createdToday] = await Promise.all([
+    api.listOrders(), api.listProducts(), api.listCapacity(day, weekEnd), api.inventoryOverview(),
+    api.financeOverview(day.slice(0, 7) + '-01', day), api.listReportOrders(day, day),
+  ]);
+  if (seq !== routeSeq) return;
   const open = orders.filter((o) => o.status === 'solicitado');
   const quoted = orders.filter((o) => o.status === 'orcado');
-  const week = orders.filter((o) => ['confirmado', 'em_producao', 'pronto'].includes(o.status) && o.event_date >= plus(0) && o.event_date <= plus(6));
+  const active = orders.filter((o) => ['confirmado', 'em_producao', 'pronto'].includes(o.status));
+  const week = active.filter((o) => o.event_date >= day && o.event_date <= weekEnd);
   const capTotal = cap.reduce((a, c) => a + c.capacity_units, 0), capUsed = cap.reduce((a, c) => a + c.used_units, 0);
-  const month = isoOf(today()).slice(0, 7);
-  const monthValue = orders.filter((o) => ['confirmado', 'em_producao', 'pronto', 'entregue'].includes(o.status) && o.event_date.startsWith(month)).reduce((a, o) => a + (o.quoted_total_cents || 0), 0);
-  const upcoming = orders.filter((o) => o.status !== 'cancelado' && o.status !== 'entregue' && o.event_date >= plus(0)).slice(0, 6);
-  main.innerHTML = head('Visão geral', `Hoje é ${today().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}. Indicadores calculados a partir das encomendas e da agenda${DEMO ? ' de demonstração' : ''}.`) + `
+  const upcoming = week.slice(0, 6);
+  const low = inventory.stock.filter((i) => i.active && i.minimum != null && i.available < i.minimum);
+  const expiring = new Set(inventory.batches.filter((b) => b.expires >= day && b.expires <= shiftDay(day, 7)).map((b) => b.ingredient_id));
+  const estimates = finance.profit.filter((p) => p.operating_estimate_cents != null);
+  const profit = estimates.reduce((total, p) => total + Number(p.operating_estimate_cents), 0);
+  main.innerHTML = head('Visão geral', `Indicadores de ${esc(dShort(day))} no horário de Brasília${DEMO ? ' · Dados fictícios da demonstração' : ''}.`,
+    '<a class="btn primary" href="#/nova-encomenda">Nova encomenda</a>') + `
   <div class="grid kpis">
+    <div class="kpi"><span>Pedidos recebidos hoje</span><b>${createdToday.length}</b></div>
     <a class="kpi" href="#/encomendas?s=solicitado" style="text-decoration:none;color:inherit"><span>Pedidos aguardando orçamento</span><b>${open.length}</b><span>${quoted.length} orçado(s) aguardando confirmação</span></a>
     <div class="kpi"><span>Encomendas nos próximos 7 dias</span><b>${week.length}</b><span>confirmadas, em produção ou prontas</span></div>
     <div class="kpi"><span>Ocupação da agenda (7 dias)</span><b>${capTotal ? Math.round((capUsed / capTotal) * 100) : 0}%</b><span>${capUsed} de ${capTotal} unidades de produção</span></div>
-    <div class="kpi"><span>Valor orçado confirmado no mês</span><b style="font-size:28px">${cents(monthValue)}</b><span>soma dos orçamentos confirmados (não é faturamento)</span></div>
+  </div>
+  <div class="grid two">
+    <section class="card"><div class="section-title"><h2>Operação</h2><a href="#/agenda">Ver agenda</a></div>
+      <p>${active.filter((o) => o.status === 'confirmado').length} confirmados · ${active.filter((o) => o.status === 'em_producao').length} em produção ·
+        ${active.filter((o) => o.status === 'pronto' && o.fulfillment === 'retirada').length} prontos para retirada</p>
+      <p>${week.filter((o) => o.fulfillment === 'entrega').length} entregas previstas em 7 dias ·
+        ${active.filter((o) => o.event_date < day).length} pedidos ativos atrasados</p>
+      <p><a href="#/estoque">${low.length} ingredientes abaixo do mínimo</a> · ${expiring.size} ingredientes com lotes a vencer em 7 dias</p>
+    </section>
+    <section class="card"><div class="section-title"><h2>Financeiro no mês</h2><a href="#/relatorios">Ver relatórios</a></div>
+      <p>Entradas realizadas <b>${cents(finance.cash.inflows)}</b> · Saldo registrado <b>${cents(finance.cash.ending_balance)}</b></p>
+      <p>A receber <b>${cents(finance.totals.receivable)}</b> · A pagar <b>${cents(finance.totals.payable)}</b></p>
+      <p>Resultado operacional estimado <b>${cents(estimates.length ? profit : null)}</b> · ${estimates.length} de ${finance.profit.length} registros de custo</p>
+    </section>
   </div>
   <div class="grid two" style="margin-top:16px">
     <section class="card"><div class="section-title"><h2>Próximas encomendas</h2><a href="#/encomendas">ver todas</a></div>
@@ -608,9 +633,10 @@ views.catalogo = async () => {
 };
 
 // ---------- roteador e sessão ----------
-const TITLES = { painel: 'Visão geral', encomendas: 'Encomendas', 'nova-encomenda': 'Nova encomenda', agenda: 'Agenda e capacidade', calculadora: 'Calculadora de preço', custos: 'Configurações de custos', fichas: 'Fichas técnicas', ingredientes: 'Ingredientes', catalogo: 'Catálogo', estoque: 'Estoque', fornecedores: 'Fornecedores', compras: 'Compras', 'revisar-estoque': 'Ficha para produção', financeiro: 'Financeiro' };
+const TITLES = { painel: 'Visão geral', encomendas: 'Encomendas', 'nova-encomenda': 'Nova encomenda', agenda: 'Agenda e capacidade', calculadora: 'Calculadora de preço', custos: 'Configurações de custos', fichas: 'Fichas técnicas', ingredientes: 'Ingredientes', catalogo: 'Catálogo', estoque: 'Estoque', fornecedores: 'Fornecedores', compras: 'Compras', 'revisar-estoque': 'Ficha para produção', financeiro: 'Financeiro', relatorios: 'Relatórios' };
 addInventoryViews({ views, api, main, head, dialog, toast, empty, esc, cents, route, currentRoute: () => routeSeq });
 addFinanceViews({ views, api, main, head, dialog, toast, empty, esc, cents, route, currentRoute: () => routeSeq });
+addReportingViews({ views, api, main, head, empty, esc, cents, pctFmt, currentRoute: () => routeSeq });
 let routeSeq = 0;
 async function route() {
   const [path, qs] = (location.hash.slice(2) || 'painel').split('?');

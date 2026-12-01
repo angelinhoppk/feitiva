@@ -4,6 +4,7 @@ import { calcPrice, simulateDiscount, breakEven, unitCost, recipeCost, UNITS } f
 import { validateCostSettings } from './cost-settings.js';
 import { createInventoryDemo } from './inventory-demo.js';
 import { createFinanceDemo } from './finance-demo.js';
+import { businessDay } from '../reporting.js';
 
 const uid = () => crypto.randomUUID();
 const clone = (v) => structuredClone(v);
@@ -211,6 +212,16 @@ export function createDemoAdapter() {
     },
 
     async listOrders() { need(); await wait(); return clone([...db.orders].sort((a, b) => a.event_date.localeCompare(b.event_date))); },
+    async listReportOrders(from, to) {
+      need();
+      return clone(db.orders.filter((order) => {
+        const day = businessDay(new Date(order.created_at));
+        return day >= from && day <= to;
+      }).map(({ created_at, status, quoted_total_cents, source, fulfillment, items }) => ({
+        created_at, status, quoted_total_cents, source, fulfillment,
+        items: items.map(({ product_id, product_name, qty }) => ({ product_id, product_name, qty })),
+      })));
+    },
     async listOrderOptions() {
       need();
       return clone(db.options.filter((option) => option.active).sort((a, b) => a.sort - b.sort || a.id.localeCompare(b.id)));

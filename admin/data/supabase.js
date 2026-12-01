@@ -3,6 +3,7 @@
 // ATENÇÃO: ainda não testado contra um Supabase real (ver docs/fei-002/FEI-002-B.md).
 
 import { validateCostSettings } from './cost-settings.js';
+import { businessDay, shiftDay } from '../reporting.js';
 
 export class SessionExpiredError extends Error {
   constructor() { super('Sua sessão expirou. Entre novamente — a última alteração não foi salva.'); this.code = 'SESSION_EXPIRED'; }
@@ -106,6 +107,24 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
     async listOrders() {
       const rows = await rest('orders?select=*,customer:customers(name,phone,email),items:order_items(*)&order=event_date');
       return rows;
+    },
+    async listReportOrders(from, to) {
+      const query = new URLSearchParams({
+        select: 'created_at,status,quoted_total_cents,source,fulfillment,items:order_items(product_id,product_name,qty)',
+        and: `(created_at.gte.${shiftDay(from, -1)}T00:00:00Z,created_at.lt.${shiftDay(to, 2)}T00:00:00Z)`,
+        order: 'created_at,id', limit: '100',
+      });
+      const result = [];
+      for (let offset = 0; offset <= 1000; offset += 100) {
+        query.set('offset', offset);
+        const rows = await rest('orders?' + query);
+        if (offset === 1000 && rows.length) throw new Error('O período tem muitos pedidos. Selecione um intervalo menor.');
+        result.push(...rows.filter((order) => {
+          const day = businessDay(new Date(order.created_at));
+          return day >= from && day <= to;
+        }));
+        if (rows.length < 100) return result;
+      }
     },
     listOrderOptions: () => rest('product_options?select=*&active=eq.true&order=sort,id'),
     createOrder: (payload) => rpc('admin_create_order', { payload }),
