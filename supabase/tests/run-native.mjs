@@ -145,6 +145,11 @@ try {
   const codes = await Promise.all([createOrder(first, concurrentPayload), createOrder(second, concurrentPayload)]);
   assert.equal(codes[0], codes[1]);
   assert.equal(await scalar(upgrade, 'select count(*)::integer value from orders where idempotency_key=$1', [concurrentPayload.idempotencyKey]), 1);
+  const customerId = before.pedido.customer_id;
+  await Promise.all([first, second].map((client) =>
+    createOrder(client, { ...fixture, customerId, idempotencyKey:randomUUID() })));
+  assert.equal(await scalar(upgrade, 'select count(*)::integer value from orders where customer_id=$1', [customerId]), 3);
+  assert.equal(await scalar(upgrade, 'select count(*)::integer value from customers where phone=$1', [fixture.phone]), 1);
   const paid = await Promise.allSettled([finance(first, 'payment', payment), finance(second, 'payment', payment)]);
   assert.equal(paid.filter((result) => result.status === 'fulfilled').length, 1);
   assert.match(paid.find((result) => result.status === 'rejected').reason.message, /excede/i);
@@ -179,6 +184,17 @@ try {
   assert.equal(transitions.filter((result) => result.status === 'fulfilled').length, 1);
   assert.equal(await scalar(upgrade, 'select used_units value from capacity_days where day=$1', [lastSlot]), 1);
   console.log('Concorrência nativa aprovada · idempotência de pedido e recebimento, última vaga, limite de pagamento e reembolso.');
+  const previousMonth = await scalar(upgrade, "select (date_trunc('month',$1::date) - interval '1 month')::date::text value", [today]);
+  await finance(first, 'opening', { date:previousMonth, amountCents:10000, direction:'receivable', note:'Abertura fictícia' });
+  const close = { month:previousMonth, reconciledCents:10000, direction:'receivable', note:'Fechamento fictício' };
+  const closing = await Promise.allSettled([finance(first, 'close', close), finance(second, 'close', close)]);
+  assert.equal(closing.filter((result) => result.status === 'fulfilled').length, 1);
+  assert.match(closing.find((result) => result.status === 'rejected').reason.message, /ordem cronológica/i);
+  const categoryId = await scalar(upgrade, "select id value from finance_categories where direction='payable' order by id limit 1");
+  await assert.rejects(finance(second, 'manual', {
+    date:previousMonth, amountCents:100, direction:'payable', categoryId, note:'Movimento fictício', method:'pix',
+  }), /período fechado/i);
+  console.log('Concorrência nativa aprovada · reuso do cliente, fechamento único e rejeição de lançamento retroativo.');
 
   const after = await historicalState(upgrade, orderId, accountId);
   await stop();
