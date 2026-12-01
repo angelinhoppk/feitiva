@@ -3,6 +3,7 @@ import { CONFIG } from './config.js';
 import { createDemoAdapter } from './data/demo.js';
 import { createSupabaseAdapter } from './data/supabase.js';
 import { validateCostSettings } from './data/cost-settings.js';
+import { addInventoryViews } from './inventory.js';
 import { UNITS } from '../lib/pricing.js';
 
 const api = CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY ? createSupabaseAdapter(CONFIG) : createDemoAdapter();
@@ -38,25 +39,53 @@ function toast(msg, bad = false) {
 }
 
 // Diálogo: devolve os valores do formulário ou null se cancelado.
-function dialog({ title, body = '', confirm = 'Confirmar', danger = false, validate }) {
+function dialog({ title, body = '', confirm = 'Confirmar', danger = false, validate, save, setup }) {
   const dlg = $('#dlg'), form = $('#dlg-form');
   form.innerHTML = `<h2 id="dlg-title">${esc(title)}</h2>${body}<p class="form-error" role="alert" hidden></p>
     <div class="actions"><button class="btn" value="cancel" type="submit" formnovalidate>Cancelar</button>
     <button class="btn ${danger ? 'danger' : 'primary'}" value="ok" type="submit">${esc(confirm)}</button></div>`;
   return new Promise((resolve) => {
-    const onSubmit = (e) => {
+    let saving = false, attempt;
+    const preventCancel = (e) => { if (saving) e.preventDefault(); };
+    const onSubmit = async (e) => {
       if (e.submitter?.value !== 'ok') return;
       const data = Object.fromEntries(new FormData(form));
       const err = validate?.(data);
       if (err) { e.preventDefault(); const p = $('.form-error', form); p.textContent = err; p.hidden = false; return; }
+      if (save) {
+        e.preventDefault();
+        if (saving) return;
+        const signature = JSON.stringify(data);
+        if (attempt?.signature !== signature) attempt = { signature, id: crypto.randomUUID() };
+        const error = $('.form-error', form), controls = [...form.elements].filter((el) => !el.disabled);
+        saving = true;
+        error.hidden = true;
+        controls.forEach((el) => { el.disabled = true; });
+        try {
+          await save(data, attempt.id);
+          form.dataset.result = signature;
+          dlg.close('ok');
+        } catch (err) {
+          if (err.code === 'SESSION_EXPIRED') { dlg.close('cancel'); showLogin(err.message); return; }
+          error.textContent = err.message;
+          error.hidden = false;
+        } finally {
+          saving = false;
+          controls.forEach((el) => { el.disabled = false; });
+        }
+        return;
+      }
       form.dataset.result = JSON.stringify(data);
     };
     form.addEventListener('submit', onSubmit);
+    dlg.addEventListener('cancel', preventCancel);
     dlg.addEventListener('close', () => {
       form.removeEventListener('submit', onSubmit);
+      dlg.removeEventListener('cancel', preventCancel);
       const r = dlg.returnValue === 'ok' && form.dataset.result ? JSON.parse(form.dataset.result) : null;
       delete form.dataset.result; resolve(r);
     }, { once: true });
+    setup?.(form);
     dlg.returnValue = ''; dlg.showModal();
     $('input,select,textarea', form)?.focus();
   });
@@ -230,6 +259,7 @@ function orderCard(o) {
   const acts = [];
   if (['solicitado', 'orcado'].includes(o.status)) acts.push(`<button class="btn ${o.status === 'solicitado' ? 'primary' : ''} small" data-act="quote" data-id="${o.id}">${o.status === 'orcado' ? 'Refazer orçamento' : 'Enviar orçamento'}</button>`);
   for (const [s, label] of NEXT[o.status] || []) acts.push(`<button class="btn primary small" data-act="${s}" data-id="${o.id}">${label}</button>`);
+  if (['solicitado','orcado'].includes(o.status)) acts.push(`<a class="btn small" href="#/revisar-estoque?pedido=${esc(o.id)}">Revisar ficha para produção</a>`);
   if (!['entregue', 'cancelado'].includes(o.status)) acts.push(`<button class="btn danger small" data-act="cancelado" data-id="${o.id}">Cancelar</button>`);
   return `<details class="order"><summary>
     <div class="when"><small>${esc(wd(o.event_date))}</small>${esc(dShort(o.event_date))}</div>
@@ -519,7 +549,8 @@ views.fichas = async (params) => {
 views.ingredientes = async () => {
   const list = await api.listIngredients();
   const per = (i) => { const u = UNITS[i.purchase_unit]; const big = u.dim === 'massa' ? ['kg', 1000] : u.dim === 'volume' ? ['L', 1000] : ['un', 1]; return `${brl((i.purchase_cost_cents / 100) / (i.purchase_qty * u.toBase) * big[1])}/${big[0]}`; };
-  main.innerHTML = head('Ingredientes', 'Custo de aquisição: quanto você paga e em que embalagem compra. O painel calcula o custo por kg, litro ou unidade.', '<button class="btn primary" id="new-ing">+ Novo ingrediente</button>') +
+  main.innerHTML = head('Ingredientes', 'Custo de aquisição: quanto você paga e em que embalagem compra. O painel calcula o custo por kg, litro ou unidade.',
+    '<div class="actions"><a class="btn" href="#/estoque">Gerenciar estoque</a><button class="btn primary" id="new-ing">+ Novo ingrediente</button></div>') +
     `<section class="card">${list.length ? `<div class="table-wrap"><table><thead><tr><th>Ingrediente</th><th class="num">Compra</th><th class="num">Pago</th><th class="num">Custo</th><th></th></tr></thead><tbody>
       ${list.map((i) => `<tr><td>${esc(i.name)}${i.is_demo ? ' <span class="badge off">demo</span>' : ''}</td><td class="num">${esc(String(i.purchase_qty).replace('.', ','))} ${UNIT_LABEL[i.purchase_unit]}</td><td class="num">${cents(i.purchase_cost_cents)}</td><td class="num">${per(i)}</td>
         <td class="num"><div class="actions" style="justify-content:flex-end"><button class="btn small" data-edit="${i.id}">Editar</button>${i.used ? '' : `<button class="btn small danger" data-del="${i.id}">Apagar</button>`}</div></td></tr>`).join('')}
@@ -576,7 +607,8 @@ views.catalogo = async () => {
 };
 
 // ---------- roteador e sessão ----------
-const TITLES = { painel: 'Visão geral', encomendas: 'Encomendas', 'nova-encomenda': 'Nova encomenda', agenda: 'Agenda e capacidade', calculadora: 'Calculadora de preço', custos: 'Configurações de custos', fichas: 'Fichas técnicas', ingredientes: 'Ingredientes', catalogo: 'Catálogo' };
+const TITLES = { painel: 'Visão geral', encomendas: 'Encomendas', 'nova-encomenda': 'Nova encomenda', agenda: 'Agenda e capacidade', calculadora: 'Calculadora de preço', custos: 'Configurações de custos', fichas: 'Fichas técnicas', ingredientes: 'Ingredientes', catalogo: 'Catálogo', estoque: 'Estoque', fornecedores: 'Fornecedores', compras: 'Compras', 'revisar-estoque': 'Ficha para produção' };
+addInventoryViews({ views, api, main, head, dialog, toast, empty, esc, cents, route, currentRoute: () => routeSeq });
 let routeSeq = 0;
 async function route() {
   const [path, qs] = (location.hash.slice(2) || 'painel').split('?');

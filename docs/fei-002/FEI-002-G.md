@@ -1,0 +1,8 @@
+# FEI-002-G — Estoque, fornecedores e compras
+
+- Os ingredientes existentes mantêm o cadastro de aquisição e ganham parâmetros de estoque, posição física/reservada/disponível, lotes, custo médio ponderado, alertas, sugestões de compra e histórico paginado. O cadastro de fornecedores tem filtros, vínculo com ingredientes e histórico de compras.
+- Compras têm rascunho editável, pedido, recebimento parcial ou total e cancelamento do saldo. Frete, despesas e desconto integram o custo de cada linha proporcionalmente ao subtotal. O arredondamento sobre valores acumulados distribui os centavos residuais tanto entre linhas quanto entre recebimentos.
+- O banco converte quantidades com decimais exatos, bloqueia unidades incompatíveis e mantém movimentos imutáveis. Recebimentos repetidos reutilizam o resultado pela chave. A mesma linha, lote e data não pode ser recebida duas vezes. Estornos e baixas registram movimentos próprios.
+- Ative a integração depois de cadastrar lotes e revisar fichas. Somente pedidos novos entram no fluxo de estoque. A confirmação congela as fichas e quantidades, a produção consome em FEFO na data real de início e o cancelamento libera apenas reservas pendentes. Personalizações exigem ficha aprovada e multiplicador explícito. Falhas de estoque ou ficha aparecem na transição e revertem também a reserva de agenda.
+- Verificação local com 25/25 testes JavaScript, seis suítes SQL em PGlite e fluxo de fornecedores, compra e recebimento no Chrome a 320, 390 e 768 px. O ambiente PGlite usa uma conexão e não executa a suíte de concorrência entre conexões. Supabase hospedado não foi acessado.
+- Saldos a pagar e exportações de compras e movimentações pertencem à fase H. Nenhuma alteração em produção.

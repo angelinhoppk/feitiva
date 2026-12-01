@@ -33,6 +33,8 @@ body.demo .supabase-only,body:not(.demo) .demo-only{display:none}
 .topbar{display:none}
 .nav{position:fixed;inset:0 auto 0 0;width:var(--nav);background:var(--wine);color:var(--cream);padding:26px 14px;display:flex;flex-direction:column;gap:2px;z-index:20}
 body.demo .nav{top:31px}
+.nav{overflow-y:auto}
+.nav>*{flex-shrink:0}
 .nav-brand{color:var(--ivory);padding:0 12px 22px}
 .nav-brand span{display:block;font:300 11px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--blush);margin-top:6px}
 .nav a{color:var(--cream);text-decoration:none;padding:10px 12px;border-radius:10px;font-size:15px}
@@ -75,6 +77,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--mauve);outline:none;b
 #manual-order [data-options]{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0}
 #manual-order [data-options] label{display:flex;align-items:center;min-height:32px}
 #manual-order [data-options] input{width:16px;min-height:16px;accent-color:var(--burgundy)}
+.inventory-checks,.inventory-buy-line{min-width:0;border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:10px}
+.inventory-checks label{display:flex;align-items:center;min-height:32px}
+.inventory-checks input{width:16px;min-height:16px;accent-color:var(--burgundy)}
+.inventory-purchase{border-top:1px solid var(--line);padding:12px 0}
+.inventory-purchase summary{cursor:pointer}
 .form-error{color:var(--bad);background:var(--bad-bg);border-radius:10px;padding:8px 12px;margin:0;font-size:14px}
 .hint{font-size:12px;color:var(--muted);font-weight:400}
 

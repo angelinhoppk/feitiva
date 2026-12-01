@@ -109,6 +109,16 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
     },
     listOrderOptions: () => rest('product_options?select=*&active=eq.true&order=sort,id'),
     createOrder: (payload) => rpc('admin_create_order', { payload }),
+    inventoryOverview: () => rpc('admin_inventory_overview', {}),
+    listInventoryMovements: (before, ingredient) => rest('inventory_movements?select=*&order=id.desc&limit=100'
+      + (before ? '&id=lt.' + encodeURIComponent(before) : '') + (ingredient ? '&ingredient_id=eq.' + encodeURIComponent(ingredient) : '')),
+    listInventoryRecipes: (ids) => ids.length ? rest('order_inventory_recipes?select=*&order_item_id=in.(' + ids.map(encodeURIComponent).join(',') + ')') : [],
+    async listSuppliers() {
+      const rows = await rest('suppliers?select=*,links:supplier_ingredients(ingredient_id)&order=name,id');
+      return rows.map(({ links, ...row }) => ({ ...row, ingredients: links.map((link) => link.ingredient_id) }));
+    },
+    listPurchases: () => rest('purchases?select=*,items:purchase_items(*)&order=purchase_date.desc,id'),
+    inventoryCommand: (command, payload, request_id) => rpc('admin_inventory', { command, payload, request_id }),
     quoteOrder: (id, cents) => rpc('admin_quote_order', { oid: id, total_cents: cents }),
     setOrderStatus: (id, status) => rpc('admin_set_order_status', { oid: id, new_status: status }),
 

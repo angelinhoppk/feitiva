@@ -2,6 +2,7 @@
 // Reproduz as regras do banco (supabase/migrations) para a interface poder ser avaliada sem Supabase.
 import { calcPrice, simulateDiscount, breakEven, unitCost, recipeCost, UNITS } from '../../lib/pricing.js';
 import { validateCostSettings } from './cost-settings.js';
+import { createInventoryDemo } from './inventory-demo.js';
 
 const uid = () => crypto.randomUUID();
 const clone = (v) => structuredClone(v);
@@ -75,6 +76,7 @@ function seed() {
 
 export function createDemoAdapter() {
   let db = seed();
+  let inventory = createInventoryDemo(db);
   let session = null;
   const need = () => { if (!session) fail('sessão expirada: entre novamente'); };
   const product = (id) => db.products.find((p) => p.id === id) || fail('produto não encontrado');
@@ -116,7 +118,13 @@ export function createDemoAdapter() {
     async signIn() { await wait(); session = { email: 'demonstracao@exemplo.test' }; return clone(session); },
     async signOut() { session = null; },
     async session() { return clone(session); },
-    async reset() { db = seed(); },
+    async reset() { db = seed(); inventory = createInventoryDemo(db); },
+    async inventoryOverview() { need(); return inventory.overview(); },
+    async listInventoryMovements(before, ingredient) { need(); return inventory.movements(before, ingredient); },
+    async listInventoryRecipes(ids) { need(); return inventory.approvals(ids); },
+    async listSuppliers() { need(); return inventory.suppliers(); },
+    async listPurchases() { need(); return inventory.purchases(); },
+    async inventoryCommand(command, payload, id) { need(); return inventory.mutate(command, payload, id); },
 
     async listProducts() { need(); await wait(); return clone([...db.products].sort((a, b) => a.sort - b.sort)); },
     async saveProduct(p) {
@@ -143,11 +151,16 @@ export function createDemoAdapter() {
       if (db.ingredients.some((x) => x.name.toLowerCase() === name.toLowerCase() && x.id !== i.id)) fail('já existe um ingrediente com esse nome');
       if (i.id) {
         const cur = db.ingredients.find((x) => x.id === i.id) || fail('ingrediente não encontrado');
-        if (UNITS[cur.purchase_unit].dim !== UNITS[i.purchase_unit].dim && db.items.some((it) => it.ingredient_id === i.id)) fail(`ingrediente usado em fichas em ${UNITS[cur.purchase_unit].dim}: a unidade de compra precisa continuar na mesma dimensão`);
+        if (UNITS[cur.purchase_unit].dim !== UNITS[i.purchase_unit].dim
+          && (inventory.hasRecords(i.id) || db.items.some((it) => it.ingredient_id === i.id))) fail('A unidade precisa continuar na mesma dimensão porque o ingrediente tem registros.');
         Object.assign(cur, { name, purchase_qty: i.purchase_qty, purchase_unit: i.purchase_unit, purchase_cost_cents: i.purchase_cost_cents });
       } else db.ingredients.push({ id: uid(), name, purchase_qty: i.purchase_qty, purchase_unit: i.purchase_unit, purchase_cost_cents: i.purchase_cost_cents, is_demo: true });
     },
-    async deleteIngredient(id) { need(); await wait(); if (db.items.some((it) => it.ingredient_id === id)) fail('ingrediente usado em fichas técnicas não pode ser apagado'); db.ingredients = db.ingredients.filter((x) => x.id !== id); },
+    async deleteIngredient(id) {
+      need(); await wait();
+      if (inventory.hasRecords(id) || inventory.linked(id) || db.items.some((it) => it.ingredient_id === id)) fail('Ingrediente com registros não pode ser apagado.');
+      db.ingredients = db.ingredients.filter((x) => x.id !== id);
+    },
 
     async listRecipes(pid) { need(); await wait(); return clone(db.recipes.filter((r) => r.product_id === pid).sort((a, b) => b.version - a.version).map(recipeWithItems)); },
     async createRecipeVersion(pid, payload) {
@@ -243,7 +256,7 @@ export function createDemoAdapter() {
         const uniqueKinds = options.filter((option) => ['tamanho', 'recheio', 'cobertura'].includes(option.kind)).map((option) => option.kind);
         if (options.length !== ids.length || new Set(uniqueKinds).size !== uniqueKinds.length) fail('opção inválida para este produto');
         return {
-          product_id: p.id, product_name: p.name, qty: item.qty, unit_price_cents: p.published_price_cents,
+          id: uid(), product_id: p.id, product_name: p.name, qty: item.qty, unit_price_cents: p.published_price_cents,
           options_snapshot: options.map(({ id, label, kind, extra_cents }) => ({ id, label, kind, extraCents: extra_cents })),
           option_ids: ids.slice(), extra_cents: options.reduce((sum, option) => sum + option.extra_cents, 0),
           capacity_units: (p.capacity_units + options.reduce((sum, option) => sum + option.capacity_extra, 0)) * item.qty,
@@ -257,7 +270,7 @@ export function createDemoAdapter() {
       do { code = 'MR-' + uid().slice(0, 6).toUpperCase(); } while (db.orders.some((order) => order.public_code === code));
       const order = {
         id: uid(), public_code: code, source: 'painel', status: 'solicitado', capacity_reserved: false,
-        event_date: date, fulfillment, address: fulfillment === 'entrega' ? address : null, notes,
+        event_date: date, fulfillment, address: fulfillment === 'entrega' ? address : null, notes, created_at: new Date().toISOString(),
         capacity_units: units, customer: { name, phone, email }, items: lines,
       };
       db.orders.push(order);
@@ -281,10 +294,12 @@ export function createDemoAdapter() {
         if (o.quoted_total_cents == null) fail('envie o orçamento antes de confirmar');
         const c = db.capacity.find((x) => x.day === o.event_date);
         if (!c || c.used_units + o.capacity_units > c.capacity_units) fail(`sem capacidade em ${o.event_date} para confirmar`);
+        inventory.transition(o, status);
         c.used_units += o.capacity_units; o.capacity_reserved = true;
       } else if (status === 'cancelado' && o.capacity_reserved) {
+        inventory.transition(o, status);
         const c = db.capacity.find((x) => x.day === o.event_date); if (c) c.used_units -= o.capacity_units; o.capacity_reserved = false;
-      }
+      } else inventory.transition(o, status);
       db.events.push({ order_id: id, from_status: o.status, to_status: status, note: null, created_at: new Date().toISOString() });
       o.status = status;
     },
