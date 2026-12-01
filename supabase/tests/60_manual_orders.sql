@@ -38,7 +38,7 @@ do $$
 declare
   event_day date := (now() at time zone 'America/Sao_Paulo')::date + 30;
   product uuid; large uuid; other_option uuid; payload jsonb; result jsonb; retry jsonb; created public.orders;
-  first_key text; second_key text; reused jsonb;
+  first_key text; second_key text; reused jsonb; day_of_sale date; summary jsonb;
 begin
   select id into strict product from public.products where slug = 'framboesa-real';
   select id into strict large from public.product_options where product_id = product and capacity_extra = 1;
@@ -107,6 +107,14 @@ begin
   exception when invalid_parameter_value then null;
   end;
   perform public.admin_set_order_status(created.id, 'confirmado');
+  day_of_sale := (created.created_at at time zone 'America/Sao_Paulo')::date;
+  summary := public.admin_sales_summary(day_of_sale, day_of_sale);
+  if (summary->>'total')::bigint < 25000
+    or not exists (select 1 from jsonb_array_elements(summary->'bySource') row
+                   where row->>'key' = 'painel' and (row->>'total')::bigint >= 25000)
+    or summary ? 'customer_id' then
+    raise exception 'resumo de vendas incorreto';
+  end if;
   if (select used_units from public.capacity_days c where c.day = event_day) <> 4 then raise exception 'confirmação não reservou'; end if;
   perform public.admin_set_order_status(created.id, 'cancelado');
   if (select used_units from public.capacity_days c where c.day = event_day) <> 0 then raise exception 'cancelamento não liberou'; end if;
@@ -127,6 +135,11 @@ do $$ begin
   begin
     perform public.admin_find_customers_by_phone('11955550101');
     raise exception 'usuário revogado conseguiu buscar clientes';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.admin_sales_summary(current_date, current_date);
+    raise exception 'usuário revogado conseguiu ler vendas';
   exception when insufficient_privilege then null;
   end;
   raise notice 'ok - revogação com a mesma identidade encerra acesso a pedidos e clientes';

@@ -4,7 +4,7 @@ import { calcPrice, simulateDiscount, breakEven, unitCost, recipeCost, UNITS } f
 import { validateCostSettings } from './cost-settings.js';
 import { createInventoryDemo } from './inventory-demo.js';
 import { createFinanceDemo } from './finance-demo.js';
-import { businessDay } from '../reporting.js';
+import { businessDay, salesMetrics } from '../reporting.js';
 
 const uid = () => crypto.randomUUID();
 const clone = (v) => structuredClone(v);
@@ -244,6 +244,7 @@ export function createDemoAdapter() {
         items: items.map(({ product_id, product_name, qty }) => ({ product_id, product_name, qty })),
       })));
     },
+    async salesSummary(from, to) { return salesMetrics(await this.listReportOrders(from, to)); },
     async listOrderOptions() {
       need();
       return clone(db.options.filter((option) => option.active).sort((a, b) => a.sort - b.sort || a.id.localeCompare(b.id)));

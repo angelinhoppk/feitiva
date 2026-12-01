@@ -108,11 +108,11 @@ export function addReportingViews({ views, api, main, head, empty, esc, cents, p
       <label>De <input type="date" name="de" required value="${esc(params.get('de') || from)}" max="${today}"></label>
       <label>Até <input type="date" name="ate" required value="${esc(params.get('ate') || to)}" max="${today}"></label></div>
       <button class="btn primary" type="submit">Aplicar filtro</button></form>`;
-    let orders = [], finance, capacity = [], comparison;
+    let sales, finance, capacity = [], comparison;
     if (!error) {
       try {
-        [orders, finance, capacity] = await Promise.all([
-          api.listReportOrders(from, to), api.financeOverview(from, to), api.listCapacity(from, to),
+        [sales, finance, capacity] = await Promise.all([
+          api.salesSummary(from, to), api.financeOverview(from, to), api.listCapacity(from, to),
         ]);
       } catch (err) {
         if (err.code === 'SESSION_EXPIRED') throw err;
@@ -120,11 +120,10 @@ export function addReportingViews({ views, api, main, head, empty, esc, cents, p
       }
     }
     if (seq !== currentRoute()) return;
-    const sales = salesMetrics(orders);
     const compareFrom = params.get('comparar') === '1' ? precedingRange(from, to) : null;
     if (!error && compareFrom) {
       try {
-        comparison = salesMetrics(await api.listReportOrders(...compareFrom));
+        comparison = await api.salesSummary(...compareFrom);
       } catch (err) {
         if (err.code === 'SESSION_EXPIRED') throw err;
         comparison = null;

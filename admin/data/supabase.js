@@ -157,6 +157,7 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
         if (rows.length < 100) return result;
       }
     },
+    salesSummary: (from_day, to_day) => rpc('admin_sales_summary', { from_day, to_day }),
     listOrderOptions: () => rest('product_options?select=*&active=eq.true&order=sort,id'),
     createOrder: (payload) => rpc('admin_create_order', { payload }),
     findCustomersByPhone: (raw_phone) => rpc('admin_find_customers_by_phone', { raw_phone }),
