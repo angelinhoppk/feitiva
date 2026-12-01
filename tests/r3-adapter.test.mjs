@@ -1,0 +1,56 @@
+// FEI-002-R3: contratos do adaptador Supabase com as novas RPCs (fetch simulado; o comportamento real está nas suítes SQL 90–94).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createSupabaseAdapter } from '../admin/data/supabase.js';
+
+const config = { SUPABASE_URL:'https://local.invalid', SUPABASE_ANON_KEY:'ficticia' };
+const response = (value, status = 200) => new Response(JSON.stringify(value), { status });
+async function adapter(handler) {
+  const calls = [];
+  const api = createSupabaseAdapter(config, async (url, opt) => {
+    calls.push({ url, body: opt.body ? JSON.parse(opt.body) : null });
+    if (url.includes('grant_type=password')) return response({ access_token:'t', refresh_token:'r', expires_in:3600 });
+    if (url.includes('rpc/is_admin')) return response(true);
+    return handler(url, opt);
+  });
+  await api.signIn('admin@example.invalid', 'x');
+  return { api, calls };
+}
+
+test('A-12: lista de encomendas limitada a abertas ou recentes, com teto', async () => {
+  const { api, calls } = await adapter(() => response([]));
+  await api.listOrders();
+  const url = decodeURIComponent(calls.at(-1).url);
+  assert.match(url, /or=\(status\.in\.\(solicitado,orcado,confirmado,em_producao,pronto\),event_date\.gte\.\d{4}-\d{2}-\d{2}\)/);
+  assert.match(url, /limit=1000/);
+  assert.match(url, /review_reason/);
+});
+
+test('A-03: bloqueio de estoque vira erro tipado e a exceção envia o motivo', async () => {
+  const { api, calls } = await adapter((url, opt) => {
+    const body = JSON.parse(opt.body);
+    return response(body.shortage_reason ? { shortages: 2 } : { error:'Estoque elegível insuficiente para Ovos' });
+  });
+  await assert.rejects(api.setOrderStatus('o1', 'confirmado'), { code:'STOCK_BLOCKED' });
+  assert.equal(calls.at(-1).body.shortage_reason, null);
+  await api.setOrderStatus('o1', 'confirmado', 'fornecedor amanhã');
+  assert.deepEqual(calls.at(-1).body, { oid:'o1', next_status:'confirmado', shortage_reason:'fornecedor amanhã' });
+});
+
+test('A-06 / A-04 / A-05: nomes de parâmetros das RPCs novas', async () => {
+  const { api, calls } = await adapter(() => response({}));
+  await api.requoteOrder('o1', 9000, 'motivo');
+  assert.ok(calls.at(-1).url.endsWith('rpc/admin_requote_order'));
+  assert.deepEqual(calls.at(-1).body, { oid:'o1', total_cents:9000, reason:'motivo' });
+  await api.applyIngredientCost('i1', 'average', 'reajuste');
+  assert.deepEqual(calls.at(-1).body, { ingredient:'i1', source:'average', reason:'reajuste' });
+  await api.mergeCustomers('a', 'b', 'mesma pessoa');
+  assert.deepEqual(calls.at(-1).body, { keep_id:'a', merge_id:'b', reason:'mesma pessoa' });
+  await api.financeCommand('deposit', { orderId:'o1' }, 'k1');
+  assert.deepEqual(calls.at(-1).body, { command:'deposit', payload:{ orderId:'o1' }, request_id:'k1' });
+});
+
+test('A-01: limite por cliente chega à interface como mensagem legível', async () => {
+  const { api } = await adapter(() => response({ message:'muitas solicitações deste dispositivo; aguarde alguns minutos ou fale com a loja', hint:'rate_limited' }, 400));
+  await assert.rejects(api.listProducts(), /muitas solicitações/);
+});

@@ -61,4 +61,14 @@ assert.ok(availability.data.length > 0);
 const refreshed = await request('/auth/v1/token?grant_type=refresh_token', { body:{ refresh_token:admin.refresh_token } });
 assert.equal(refreshed.status, 200);
 assert.equal((await request('/auth/v1/logout', { token:refreshed.data.access_token, body:{} })).status, 204);
-console.log('Auth local, renovação, logout, papéis administrativos, catálogo e disponibilidade via PostgREST.');
+// A-11: cadastro público desativado
+const signup = await request('/auth/v1/signup', { body:{ email:'aberto-' + randomUUID() + '@example.test', password:randomUUID() } });
+assert.ok(signup.status >= 400, 'O cadastro público deveria estar desativado.');
+// A-01: limite por cliente aplicado na RPC chamada diretamente pelo PostgREST (cabeçalho do gateway)
+let limited = null;
+for (let i = 0; i < 60 && !limited; i++) {
+  const r = await rpc('order_status_public', { code:'MR-XXXXXX', token:'segredo_inexistente_00000000' });
+  if (r.status >= 400) limited = r;
+}
+assert.ok(limited && /muitas solicitações/.test(limited.data?.message ?? ''), 'O limite por cliente não atuou via PostgREST.');
+console.log('Auth local, renovação, logout, papéis administrativos, catálogo, disponibilidade, cadastro fechado e limite por cliente via PostgREST.');

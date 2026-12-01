@@ -137,7 +137,11 @@ export function createSupabaseAdapter({ SUPABASE_URL, SUPABASE_ANON_KEY }, fetch
       const select = 'id,public_code,event_date,status,fulfillment,address,notes,capacity_units,capacity_reserved,'
         + 'quoted_total_cents,source,created_at,review_reason,customer:customers(name,phone,email),'
         + 'items:order_items(id,product_id,product_name,qty,unit_price_cents,extra_cents,options_snapshot,customization)';
-      return rest(`orders?select=${select}&order=event_date,id`);
+      // A-12: só encomendas em andamento ou com data nos últimos 120 dias (histórico completo nos relatórios)
+      const since = shiftDay(businessDay(new Date()), -120);
+      const rows = await rest(`orders?select=${select}&or=(status.in.(solicitado,orcado,confirmado,em_producao,pronto),event_date.gte.${since})&order=event_date,id&limit=1000`);
+      if (rows.length === 1000) rows.truncated = true;
+      return rows;
     },
     async listReportOrders(from, to) {
       const query = new URLSearchParams({

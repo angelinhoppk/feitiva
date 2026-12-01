@@ -155,6 +155,14 @@ export function createInventoryDemo(db, onPurchaseTransition) {
       move(s, b, 'reversal', -Math.round(m.physical_delta * 1e6), 0, -m.cost_delta_cents, p.reason, 'movement', ref, m.id);
       return b.id;
     }
+    if (command === 'disable_orders') {
+      assert(s.enabledAt, 'A integração com encomendas já está desativada.');
+      assert(String(p.reason ?? '').trim(), 'Informe o motivo da desativação.');
+      for (const b of s.batches) b.reserved_qty = 0;
+      for (const k of Object.keys(s.allocations || {})) delete s.allocations[k];
+      s.enabledAt = null;
+      return null;
+    }
     if (command === 'enable_orders') {
       assert(!s.enabledAt, 'A integração com encomendas já está ativa.');
       s.enabledAt = new Date().toISOString();

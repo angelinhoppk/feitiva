@@ -29,6 +29,9 @@ Invoke-Checked docker @('network', 'create', '-o', 'com.docker.network.bridge.ho
 try {
     Invoke-Checked supabase @('init', '--workdir', $directory) | Out-Null
     $localSupabase = Join-Path $directory 'supabase'
+    # A-11: cadastro público desligado (igual ao exigido em produção); usuários só via API administrativa
+    $config = Join-Path $localSupabase 'config.toml'
+    (Get-Content -LiteralPath $config -Raw) -replace '(?m)^enable_signup = true', 'enable_signup = false' | Set-Content -LiteralPath $config -NoNewline
     Copy-Item -LiteralPath (Join-Path $source 'migrations') -Destination $localSupabase -Recurse
     Copy-Item -LiteralPath (Join-Path $source 'seed.sql') -Destination $localSupabase -Force
     Invoke-Checked supabase @('start', '--workdir', $directory, '--network-id', $network) | Out-Null

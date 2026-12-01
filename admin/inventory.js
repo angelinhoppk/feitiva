@@ -55,7 +55,7 @@ export function addInventoryViews({ views, api, main, head, dialog, toast, empty
         <section class="card"><h2>Valor do estoque físico</h2><p><b>${cents(stock.reduce((sum, i) => sum + Number(i.valuation_cents), 0))}</b></p>
         <p class="hint">${stock.some((i) => i.missing_cost) ? 'Estimativa parcial. Há lotes sem custo informado.' : 'Estimado pelo custo remanescente dos lotes.'}</p></section>
         <section class="card"><h2>Alertas</h2><p>${low.length} abaixo do mínimo · ${expired.length} vencidos · ${soon.length} vencem em até 7 dias</p>
-        ${data.enabledAt ? `<p class="hint">Reserva automática ativa para novos pedidos desde ${dateFmt(data.enabledAt)}.</p>`
+        ${data.enabledAt ? `<p class="hint">Reserva automática ativa para novos pedidos desde ${dateFmt(data.enabledAt)}.</p><button class="btn small danger" id="stock-disable">Desativar reservas</button>`
           : '<button class="btn small" id="stock-enable">Ativar reservas para novos pedidos</button>'}</section>
       </div>
       <section class="card" style="margin-top:16px"><div class="section-title"><h2>Ingredientes</h2></div>
@@ -156,6 +156,10 @@ export function addInventoryViews({ views, api, main, head, dialog, toast, empty
     $('#stock-category').onchange = $('#stock-filter').onchange = drawStock;
     $('#lot-filter').onchange = drawLots;
     $('#movement-filter').onchange = () => loadMoves();
+    if ($('#stock-disable')) $('#stock-disable').onclick = () => save('disable_orders',(d) => ({ reason:d.reason }), {
+      title: 'Desativar reserva de ingredientes', confirm: 'Desativar', danger: true,
+      body: `<p>As reservas das encomendas ainda não produzidas são devolvidas ao saldo. O estoque físico não muda e a operação fica registrada.</p>${textArea('reason','Motivo','',300)}`,
+    });
     if ($('#stock-enable')) $('#stock-enable').onclick = () => save('enable_orders',() => ({}), {
       title: 'Ativar reserva de ingredientes', confirm: 'Ativar para novos pedidos',
       body: '<p>Cadastre lotes com custo e revise as fichas antes de ativar. A partir da ativação, novos pedidos exigem fichas válidas e estoque disponível para confirmar. Pedidos anteriores seguem o fluxo atual.</p>',
