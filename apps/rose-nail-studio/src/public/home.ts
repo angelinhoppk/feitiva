@@ -2,6 +2,10 @@ import { withCatalog, bookUrl } from './site';
 import { homeGallery, photos, imgTag } from '../lib/photos';
 import { fallbackArt } from '../lib/menu';
 import { formatBRL, escapeHtml } from '../lib/format';
+import { initHero } from './hero';
+
+const hero = document.querySelector<HTMLElement>('[data-hero]');
+if (hero) initHero(hero);
 
 const base = import.meta.env.BASE_URL;
 const strip = document.querySelector('[data-strip]')!;
@@ -20,5 +24,5 @@ withCatalog(rows, (c) => {
       : '<div class="card-cat__blank" aria-hidden="true"></div>';
     return `<a class="card-cat" href="${base}servicos/#${art.slug}">${img}<span class="card-cat__row"><span class="card-cat__name">${escapeHtml(cat.name)}</span><span class="card-cat__from">a partir de ${formatBRL(min.price_cents)}</span></span></a>`;
   }).join('')}</div>`;
-  document.querySelector('.hero__actions a.btn')?.setAttribute('href', bookUrl());
+  document.querySelectorAll('[data-book]').forEach((a) => a.setAttribute('href', bookUrl()));
 });

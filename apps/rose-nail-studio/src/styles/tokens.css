@@ -9,6 +9,7 @@
   /* base */
   --leite: #FBF7F2; --blush: #F3E4DF; --branco: #FFFFFF; --areia: #EADFD0; --cafe: #2B1D1A; --cafe-2: #5C4A44;
   --rose: #8E3450; --rose-escuro: #74283F; --rose-claro: #F2CDD3;
+  --vinho: #431A24; --nude: #FAEEE4;   /* editorial identity (public site): wine + nude */
   /* dashboard-only colour blocks (the public site does not use them) */
   --mostarda: #E6B54A; --petroleo: #1E5653; --cacau: #6B3A2A;
   /* aliases used by components */

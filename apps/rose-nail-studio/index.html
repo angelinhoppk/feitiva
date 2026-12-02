@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="%ROBOTS%">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#FBF7F2">
+<meta name="theme-color" content="#994F54">
 <title>Rosé Nail Studio · Unhas impecáveis, sem pressa (conceito)</title>
 <meta name="description" content="Manicure, pedicure, gel e alongamentos num estúdio pequeno, com hora marcada. Projeto conceito da Feitiva: conteúdo de exemplo.">
 <link rel="canonical" href="%SITE%">
@@ -16,21 +16,34 @@
 <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml">
 <link rel="preload" href="%BASE_URL%fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="%BASE_URL%fonts/fraunces-latin-soft-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="%BASE_URL%img/p05-800.webp" imagesrcset="%BASE_URL%img/p05-480.webp 480w, %BASE_URL%img/p05-800.webp 800w, %BASE_URL%img/p05-1200.webp 1200w" imagesizes="(min-width: 900px) 55vw, 100vw" fetchpriority="high">
+<link rel="preload" as="image" href="/src/assets/rose-hero.webp" fetchpriority="high">
 <script type="module" src="/src/public/home.ts"></script>
 </head>
-<body class="has-sticky">
+<body class="has-sticky has-hero">
 <!--include:header-->
 <main id="main" tabindex="-1">
-  <section class="wrap hero" aria-labelledby="h1">
+  <section class="hero-full" data-hero aria-labelledby="h1">
+    <div class="hero-full__stage" data-hero-stage data-detail="false">
+      <img class="hero-full__photo" data-hero-photo src="/src/assets/rose-hero.webp" width="1536" height="1024" alt="Modelo de frente com as duas mãos em primeiro plano, unhas vinho com detalhes dourados, pérolas e pétalas" fetchpriority="high" decoding="async">
+      <h1 class="hero-full__sign" id="h1" data-hero-sign><span>Rosé</span><small>Nail Studio</small></h1>
+      <div class="wrap hero-full__bar">
+        <a class="btn btn-lg btn-paper" href="%BASE_URL%agendar/" data-book>Agendar horário</a>
+        <div class="hero-full__ctrls">
+          <label><input type="checkbox" data-hero-auto checked> Abertura automática</label>
+          <button class="quiet" type="button" data-hero-play>Repetir abertura</button>
+          <button class="pill" type="button" data-hero-detail>Ver as unhas</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap hero hero--intro" aria-labelledby="h-intro">
     <div class="hero__text">
       <p class="kicker">Esmalteria com hora marcada</p>
-      <h1 id="h1">Unhas impecáveis,<br><em>sem pressa.</em></h1>
+      <h2 id="h-intro" class="hero__title">Unhas impecáveis,<br><em>sem pressa.</em></h2>
       <p class="lead">Manicure, pedicure, gel e alongamentos num estúdio pequeno e tranquilo. Escolha o serviço, a profissional e o horário em menos de um minuto.</p>
-      <div class="hero__actions"><a class="btn btn-lg" href="%BASE_URL%agendar/">Agendar horário</a><a class="btn btn-lg btn-secondary" href="%BASE_URL%servicos/">Ver serviços e preços</a></div>
+      <div class="hero__actions"><a class="btn btn-lg" href="%BASE_URL%agendar/" data-book>Agendar horário</a><a class="btn btn-lg btn-secondary" href="%BASE_URL%servicos/">Ver serviços e preços</a></div>
       <p class="hero__facts"><span>Material esterilizado a cada cliente</span><span>Sem cadastro</span><span>Ter a sáb · 9h às 19h</span></p>
     </div>
-    <div class="hero__media" data-hero><img src="%BASE_URL%img/p05-800.webp" srcset="%BASE_URL%img/p05-480.webp 480w, %BASE_URL%img/p05-800.webp 800w, %BASE_URL%img/p05-1200.webp 1200w" sizes="(min-width: 900px) 55vw, 100vw" width="1200" height="1800" alt="Mão com unhas longas em tom nude e um anel" style="object-position:50% 45%" fetchpriority="high" decoding="async"></div>
   </section>
   <section class="wrap home-sec" aria-labelledby="h-faz">
     <div class="home-sec__head"><h2 class="h-section" id="h-faz">O que a gente faz</h2><a class="link-line" href="%BASE_URL%servicos/">Todos os serviços e preços</a></div>

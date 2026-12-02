@@ -1,0 +1,46 @@
+/* Full-screen hero (approved: rose-nail-studio-hero-hd.html). Opening: starts on the face, pulls back
+   in 2.35 s to the wide shot of face + nails, then signs "Rosé". Nav and booking CTA sit on the photo. */
+.hero-full { position: relative; color: #FFF3E6; }
+.hero-full__stage { position: relative; height: 100svh; min-height: 520px; overflow: hidden; isolation: isolate; background: #994F54; }
+.hero-full__photo {
+  position: absolute; top: 0; left: min(0px, calc(50% - 75svh));
+  width: max(100%, 150svh); height: auto; aspect-ratio: 3 / 2; max-width: none;
+  transition: transform 850ms cubic-bezier(.22, .7, .25, 1);
+}
+.hero-full__stage[data-detail="left"] .hero-full__photo { transform-origin: 27% 32%; transform: translateX(23%) scale(var(--detail-zoom, 1.6)); }
+.hero-full__stage[data-detail="right"] .hero-full__photo { transform-origin: 73% 32%; transform: translateX(-23%) scale(var(--detail-zoom, 1.6)); }
+.hero-full__stage::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 140px; background: linear-gradient(#30131C82, transparent); pointer-events: none; }
+.hero-full__stage::after { content: ""; position: absolute; z-index: 1; inset: 55% 0 0; background: linear-gradient(transparent, #311018B0); pointer-events: none; }
+.hero-full__sign { pointer-events: none; position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(112px, 15vh, 170px); margin: 0; text-align: center; font-weight: 400; transition: opacity 450ms, transform 450ms; }
+.hero-full__sign span { display: block; font: italic 400 clamp(64px, 11vh, 118px)/.84 var(--font-display); letter-spacing: -.06em; }
+.hero-full__sign small { display: block; margin-top: 14px; font: 600 11px/1 var(--font-sans); letter-spacing: .3em; text-transform: uppercase; }
+.hero-full__stage:not([data-detail="false"]) .hero-full__sign { opacity: 0; transform: translateY(12px); }
+.hero-full__bar { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding-block: 18px 22px; }
+.hero-full__ctrls { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; font-size: 14px; }
+.hero-full__ctrls label { display: inline-flex; gap: 8px; align-items: center; min-height: var(--tap); white-space: nowrap; cursor: pointer; }
+.hero-full__ctrls input { accent-color: #431A24; width: 18px; height: 18px; margin: 0; }
+.hero-full .quiet { min-height: var(--tap); border: 0; padding: 0 2px; background: transparent; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.hero-full .pill { min-height: var(--tap); border: 1px solid #FFEAD991; background: #36131DB8; color: #FAEEE4; border-radius: 999px; padding: 0 18px; font: inherit; cursor: pointer; }
+.hero-full :focus-visible { outline: 3px solid #FFF3E6; outline-offset: 3px; box-shadow: none; }
+.btn-paper { background: #FAEEE4; border-color: #FAEEE4; color: #431A24; font-weight: 600; }
+.btn-paper:hover { background: #FFFFFF; border-color: #FFFFFF; color: #431A24; }
+
+/* header over the photo (home only) */
+body.has-hero .site-header { position: absolute; z-index: 10; top: 0; left: 0; right: 0; background: transparent; color: #FFF3E6; }
+body.has-hero .site-header .wordmark, body.has-hero .site-header .wm-sub,
+body.has-hero .nav-desktop a:not(.btn), body.has-hero .nav-menu-btn { color: #FFF3E6; }
+body.has-hero .nav-desktop a:not(.btn):hover { color: #FFFFFF; text-decoration: underline; text-underline-offset: 6px; }
+body.has-hero .site-header :focus-visible { outline: 3px solid #FFF3E6; outline-offset: 3px; box-shadow: none; }
+body.has-hero .site-header .btn-cafe { background: #FAEEE4; border-color: #FAEEE4; color: #431A24; }
+
+@media (max-aspect-ratio: 1/1) {
+  .hero-full__stage { background: linear-gradient(#814045, #A65B60 52%, #A45D61); }
+  .hero-full__photo { top: max(76px, calc(43svh - 33.333vw)); left: 0; width: 100%; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 81%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 81%, transparent); }
+  .hero-full__sign { bottom: clamp(150px, 22%, 210px); }
+}
+@media (max-width: 580px) {
+  .hero-full__bar { justify-content: center; }
+  .hero-full__bar .btn { width: 100%; }
+  .hero-full__ctrls { justify-content: center; font-size: 13px; gap: 0 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-full__photo, .hero-full__sign { transition: none; } }
