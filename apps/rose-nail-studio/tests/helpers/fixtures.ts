@@ -69,3 +69,17 @@ export async function insertAppt(c: pg.Client, o: { pro: string; svc: string; cu
   return r.rows[0].id as string;
 }
 export const newKey = () => randomUUID();
+
+export type BookArgs = { key?: string; svc: string; pro?: string | null; start: Date; name?: string; phone?: string; email?: string | null; note?: string | null; honeypot?: string | null };
+let phoneSeq = 0;
+export const uniquePhone = () => `+55119${String(88000000 + ++phoneSeq + Math.floor(Math.random() * 9000)).padStart(8, '0')}`;
+export async function book(c: pg.Client, o: BookArgs): Promise<any> {
+  const r = await c.query('select rn_create_booking($1,$2,$3,$4,$5,$6,$7,$8,$9) r',
+    [o.key ?? randomUUID(), o.svc, o.pro ?? null, o.start, o.name ?? 'Cliente Teste', o.phone ?? uniquePhone(), o.email ?? null, o.note ?? null, o.honeypot ?? null]);
+  return r.rows[0].r;
+}
+export async function avail(c: pg.Client, svc: string, pro: string | null, from: string, to = from) {
+  const r = await c.query(`select slot_start, professional_ids, to_char(slot_start at time zone '${TZ}', 'HH24:MI') hhmm from rn_get_availability($1,$2,$3,$4) order by 1`, [svc, pro, from, to]);
+  return r.rows as { slot_start: Date; professional_ids: string[]; hhmm: string }[];
+}
+export const times = (rows: { hhmm: string }[]) => rows.map((r) => r.hhmm);
