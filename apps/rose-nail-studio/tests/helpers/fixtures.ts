@@ -59,13 +59,13 @@ export async function mkCustomer(c: pg.Client, phone = '+5511988880000', name = 
   return (await c.query('insert into rn_customers (name, phone_e164) values ($1,$2) on conflict (phone_e164) do update set name=excluded.name returning id', [name, phone])).rows[0].id;
 }
 /** Direct insert (bypasses RPC rules, still hits guard + exclusion constraint). */
-export async function insertAppt(c: pg.Client, o: { pro: string; svc: string; customer: string; start: Date; status?: string; duration?: number; bb?: number; ba?: number; price?: number; sample?: boolean }) {
+export async function insertAppt(c: pg.Client, o: { pro: string; svc: string; customer: string; start: Date; status?: string; duration?: number; bb?: number; ba?: number; price?: number; sample?: boolean; name?: string }) {
   const dur = o.duration ?? 60;
   const r = await c.query(
     `insert into rn_appointments (customer_id, professional_id, service_id, service_name, duration_min, buffer_before_min, buffer_after_min,
        quoted_price_cents, price_is_from, start_at, end_at, status, source, is_sample)
-     values ($1,$2,$3,'Serviço',$4,$5,$6,$7,false,$8,$8::timestamptz + make_interval(mins=>$4),$9,'dashboard',$10) returning id`,
-    [o.customer, o.pro, o.svc, dur, o.bb ?? 0, o.ba ?? 0, o.price ?? 8000, o.start, o.status ?? 'confirmed', o.sample ?? false]);
+     values ($1,$2,$3,$11,$4,$5,$6,$7,false,$8,$8::timestamptz + make_interval(mins=>$4),$9,'dashboard',$10) returning id`,
+    [o.customer, o.pro, o.svc, dur, o.bb ?? 0, o.ba ?? 0, o.price ?? 8000, o.start, o.status ?? 'confirmed', o.sample ?? false, o.name ?? 'Serviço']);
   return r.rows[0].id as string;
 }
 export const newKey = () => randomUUID();
