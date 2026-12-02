@@ -1,0 +1,6 @@
+{
+  "buildCommand": "npm run build && rm -rf out && mkdir -p out/apps && cp -r dist out/apps/rose-nail-studio",
+  "outputDirectory": "out",
+  "redirects": [{ "source": "/", "destination": "/apps/rose-nail-studio/", "permanent": false }],
+  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }]
+}
