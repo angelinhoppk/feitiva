@@ -1,3 +1,6 @@
+# Concept project: every page is also noindex (meta) until VITE_INDEXABLE=true.
 User-agent: *
 Disallow: /apps/rose-nail-studio/painel/
 Disallow: /apps/rose-nail-studio/agendamento/
+
+Sitemap: https://feitiva.com.br/apps/rose-nail-studio/sitemap.xml
