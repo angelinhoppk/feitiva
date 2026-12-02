@@ -1,0 +1,44 @@
+/* Rosé Nail Studio - design tokens (identidade v2). Conceito: dados de exemplo.
+   Stable names: the dashboard imports this file. Contrast pairs are checked in tests/unit/contrast.test.ts. */
+@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("/fonts/fraunces-latin-soft-normal.woff2") format("woff2-variations"), url("/fonts/fraunces-latin-soft-normal.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url("/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2-variations"), url("/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2"); }
+
+:root {
+  /* base */
+  --leite: #F7F1E8; --areia: #EADFD0; --cafe: #2B1D1A; --cafe-2: #5C4A44;
+  --rose: #9C3B57; --rose-claro: #F2CDD3;
+  /* colour blocks (backgrounds only; text only on approved pairs) */
+  --terracota: #C9603F; --mostarda: #E6B54A; --salvia: #B7C4A5; --ceu: #A9C3DB; --petroleo: #1E5653; --cacau: #6B3A2A;
+  /* aliases used by components */
+  --bg: var(--leite); --bg-2: var(--areia); --text: var(--cafe); --text-2: var(--cafe-2);
+  --accent: var(--rose); --on-accent: var(--leite); --line: rgba(43, 29, 26, .22);
+  /* status: text/border colour + chip background (text + icon always, never colour alone) */
+  --st-pending: #7A4B00;   --st-pending-bg: #F6E7C8;
+  --st-confirmed: #1E6B47; --st-confirmed-bg: #DCEBE1;
+  --st-arrived: #1E5653;   --st-arrived-bg: #D6E6E4;
+  --st-completed: #2F4B7C; --st-completed-bg: #DDE5F1;
+  --st-canceled: #9B2D2D;  --st-canceled-bg: #F4DADA;
+  --st-no_show: #5C4A44;   --st-no_show-bg: #EADFD0;
+  --danger: #9B2D2D;
+  /* type */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-display: clamp(2.75rem, 1.6rem + 5.6vw, 6rem);   /* 44 -> 96 */
+  --fs-h2: clamp(1.875rem, 1.2rem + 2.8vw, 3.25rem);    /* 30 -> 52 */
+  --fs-h3: 1.25rem; --fs-body: 1rem; --fs-label: .8125rem; --fs-small: .875rem;
+  --lh-display: 1; --lh-h2: 1.1; --lh-body: 1.55;
+  /* space (4,8,12,16,24,40,64,104) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 40px; --s-7: 64px; --s-8: 104px;
+  --gutter: 20px; --maxw: 1200px;
+  /* shape */
+  --r-block: 0; --r-ctl: 12px; --r-chip: 999px;
+  /* motion */
+  --t-fast: 160ms; --t-base: 260ms; --ease: cubic-bezier(.2, .7, .2, 1);
+  /* focus */
+  --focus-ring: 0 0 0 2px var(--leite), 0 0 0 5px var(--rose);
+  --tap: 44px;
+}
+@media (min-width: 900px) { :root { --gutter: 48px; } }
+@media (prefers-reduced-motion: reduce) { :root { --t-fast: 0ms; --t-base: 0ms; } }
