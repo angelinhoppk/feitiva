@@ -1,0 +1,11 @@
+# Minimal Supabase CLI config (used only if Docker + `supabase start` are available).
+project_id = "rose-nail-studio"
+
+[db]
+major_version = 17
+
+[db.migrations]
+schema_paths = []
+
+[storage]
+enabled = true
