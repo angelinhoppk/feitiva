@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brasa &amp; Massa — Artesanal. Quente. Irresistível.</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Hamburgueria e pizzaria artesanal em São Paulo. Smash na chapa, pizza de forno e combos que chegam fumegando.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --color-cream: #F5F0D8;
+  --color-cream-soft: #FFF8E8;
+  --color-red: #B92E24;
+  --color-red-dark: #651914;
+  --color-burgundy: #3A0908;
+  --color-orange: #F28C16;
+  --color-orange-dark: #D7650F;
+  --color-yellow: #FFC21A;
+  --color-green: #3C7A21;
+  --color-black: #11100E;
+  --color-white: #FFFFFF;
+  --font-display: "Anton", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 4px 12px rgba(58,9,8,.08);
+  --shadow-md: 0 10px 30px rgba(58,9,8,.12);
+  --shadow-lg: 0 20px 50px rgba(58,9,8,.18);
+  --container-width: 1240px;
+  --transition-fast: 150ms ease;
+  --transition-normal: 220ms ease-out;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body { margin: 0; font-family: var(--font-body); font-size: 16px; line-height: 1.6; color: var(--color-black); background: var(--color-cream); overflow-x: hidden; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1; text-transform: uppercase; margin: 0; }
+p { margin: 0; }
+.container { max-width: var(--container-width); margin: 0 auto; padding: 0 20px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Botões */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 24px; border-radius: var(--radius-pill); font-family: var(--font-body); font-weight: 700; font-size: 15px; text-decoration: none; border: 2px solid transparent; cursor: pointer; transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), color var(--transition-fast); }
+.btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.btn:focus-visible, .filter:focus-visible, .nav a:focus-visible { outline: 3px solid var(--color-yellow); outline-offset: 3px; }
+.btn-primary { background: var(--color-yellow); color: var(--color-burgundy); }
+.btn-outline-cream { border-color: var(--color-cream); color: var(--color-cream); background: transparent; }
+.btn-outline-cream:hover { background: var(--color-cream); color: var(--color-burgundy); }
+.btn-outline-red { border-color: var(--color-red); color: var(--color-red); background: transparent; }
+.btn-outline-red:hover { background: var(--color-red); color: var(--color-cream-soft); }
+.btn-lg { min-height: 56px; padding: 0 34px; font-size: 17px; }
+.btn-xl { min-height: 64px; padding: 0 46px; font-size: 19px; }
+
+.eyebrow { display: inline-block; font-weight: 700; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; }
+.pill-tag { display: inline-block; padding: 6px 14px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+.section-title { font-size: clamp(44px, 7vw, 84px); color: var(--color-burgundy); }
+.price { font-family: var(--font-display); color: var(--color-red); }
+
+/* Header */
+.top { background: linear-gradient(160deg, var(--color-red-dark) 0%, var(--color-burgundy) 55%, var(--color-black) 100%); color: var(--color-cream); position: relative; overflow: hidden; }
+.header { position: sticky; top: 0; z-index: 50; transition: background var(--transition-normal), box-shadow var(--transition-normal); }
+.header.scrolled { background: var(--color-burgundy); box-shadow: 0 6px 24px rgba(17,16,14,.35); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 76px; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--color-cream); }
+.logo-mark { width: 44px; height: 44px; border-radius: var(--radius-pill); background: var(--color-yellow); color: var(--color-burgundy); display: grid; place-items: center; font-family: var(--font-display); font-size: 16px; transition: transform var(--transition-normal); }
+.logo:hover .logo-mark { transform: rotate(-12deg) scale(1.06); }
+.logo-text { font-family: var(--font-display); font-size: 22px; letter-spacing: .5px; text-transform: uppercase; }
+.nav { display: none; }
+.nav a:not(.btn) { text-decoration: none; font-weight: 600; font-size: 15px; position: relative; padding: 10px 0; }
+.nav a:not(.btn)::after { content: ""; position: absolute; left: 0; bottom: 4px; width: 100%; height: 2px; background: var(--color-yellow); transform: scaleX(0); transform-origin: left; transition: transform var(--transition-normal); }
+.nav a:not(.btn):hover::after { transform: scaleX(1); }
+.menu-toggle { width: 44px; height: 44px; border-radius: var(--radius-md); border: 2px solid var(--color-cream); background: transparent; color: var(--color-cream); display: grid; place-items: center; cursor: pointer; }
+.menu-toggle svg path { transition: transform var(--transition-normal), opacity var(--transition-normal); transform-origin: center; }
+.menu-toggle[aria-expanded="true"] .l1 { transform: translateY(5px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] .l2 { opacity: 0; }
+.menu-toggle[aria-expanded="true"] .l3 { transform: translateY(-5px) rotate(-45deg); }
+.mobile-nav { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--transition-normal); background: var(--color-burgundy); }
+.mobile-nav.open { grid-template-rows: 1fr; }
+.mobile-nav > div { overflow: hidden; }
+.mobile-nav a:not(.btn) { display: block; padding: 14px 20px; text-decoration: none; font-weight: 600; border-bottom: 1px solid var(--color-red-dark); }
+.mobile-nav .btn { margin: 16px 20px 20px; display: flex; }
+@media (min-width: 900px) {
+  .nav { display: flex; align-items: center; gap: 32px; }
+  .menu-toggle, .mobile-nav { display: none; }
+}
+
+/* Hero */
+.hero { padding: 32px 0 96px; position: relative; }
+.hero-grid { display: grid; gap: 40px; align-items: center; }
+.hero-bg-word { position: absolute; right: -2%; top: 0; font-family: var(--font-display); font-size: clamp(140px, 24vw, 340px); line-height: .9; color: transparent; -webkit-text-stroke: 2px var(--color-red-dark); text-transform: uppercase; pointer-events: none; user-select: none; }
+.hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; position: relative; }
+.hero-copy .pill-tag { background: var(--color-red); color: var(--color-cream-soft); }
+.hero h1 { font-size: clamp(56px, 10vw, 116px); line-height: .95; color: var(--color-cream); }
+.hero h1 span { color: var(--color-yellow); display: inline-block; }
+.hero-sub { font-size: 18px; max-width: 460px; opacity: .88; }
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-visual { position: relative; display: flex; justify-content: center; }
+.hero-plate { position: relative; width: min(100%, 500px); aspect-ratio: 1; }
+.hero-plate::before { content: ""; position: absolute; inset: 6%; border-radius: var(--radius-pill); background: radial-gradient(circle, var(--color-orange) 0%, var(--color-red) 50%, transparent 72%); filter: blur(30px); opacity: .55; animation: glow 4s ease-in-out infinite; }
+.hero-img { position: relative; width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-pill); border: 8px solid var(--color-yellow); box-shadow: 0 30px 60px rgba(17,16,14,.6); animation: float 5s ease-in-out infinite; }
+.hero-badge { position: absolute; top: 2%; right: 0; width: 122px; height: 122px; border-radius: var(--radius-pill); background: var(--color-yellow); color: var(--color-burgundy); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 10px 30px rgba(17,16,14,.45); animation: wobble 6s ease-in-out infinite; }
+.hero-badge small { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.hero-badge strong { font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1; }
+.fresh-chip { position: absolute; bottom: 6%; left: 0; display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--radius-pill); background: var(--color-cream-soft); color: var(--color-green); font-weight: 700; font-size: 13px; box-shadow: 0 6px 16px rgba(17,16,14,.35); animation: bob 3.4s ease-in-out infinite; }
+@media (min-width: 900px) { .hero-grid { grid-template-columns: 1.05fr 1fr; } .hero { padding: 40px 0 120px; } }
+
+/* Faixas */
+.strips { position: relative; height: 130px; overflow: hidden; background: var(--color-cream); }
+.strip { position: absolute; left: -5%; width: 110%; overflow: hidden; padding: 12px 0; }
+.strip-a { top: 20px; background: var(--color-red); transform: rotate(-2deg); }
+.strip-b { top: 68px; background: var(--color-yellow); transform: rotate(1.5deg); }
+.strip-track { display: flex; width: max-content; animation: marquee 30s linear infinite; }
+.strip-b .strip-track { animation-direction: reverse; }
+.strip-track span { font-family: var(--font-display); font-size: 24px; text-transform: uppercase; white-space: nowrap; padding-right: 32px; }
+.strip-a span { color: var(--color-yellow); }
+.strip-b span { color: var(--color-burgundy); font-size: 21px; }
+
+/* Destaques */
+.highlights { padding: 72px 0 104px; background: var(--color-cream); }
+.section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 48px; }
+.brush-title { position: relative; }
+.brush { position: absolute; left: -14px; bottom: -8px; width: calc(100% + 28px); height: 62%; z-index: 0; }
+.brush path { stroke-dasharray: 1400; stroke-dashoffset: 1400; transition: stroke-dashoffset 1.2s ease-out .2s; }
+.brush-title.in .brush path { stroke-dashoffset: 0; }
+.brush-title .eyebrow, .brush-title h2 { position: relative; z-index: 1; }
+.brush-title .eyebrow { color: var(--color-red); }
+.hl-grid { display: grid; gap: 24px; }
+@media (min-width: 720px) { .hl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hl-card { background: var(--color-cream-soft); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; transition: transform var(--transition-normal), box-shadow var(--transition-normal); }
+.hl-card:hover, .menu-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.hl-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+.hl-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms ease-out; }
+.hl-card:hover .hl-media img { transform: scale(1.08); }
+.tag-fresh { position: absolute; top: 14px; left: 14px; padding: 4px 12px; border-radius: var(--radius-pill); background: var(--color-green); color: var(--color-white); font-size: 12px; font-weight: 700; }
+.tag-hot { position: absolute; top: 14px; left: 14px; padding: 4px 12px; border-radius: var(--radius-pill); background: var(--color-red); color: var(--color-white); font-size: 12px; font-weight: 700; }
+.hl-body { padding: 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.hl-body h3 { font-size: 28px; color: var(--color-burgundy); }
+.hl-body p { color: var(--color-red-dark); font-size: 15px; }
+.hl-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 8px; }
+.hl-foot .price { font-size: 30px; }
+
+/* Cardápio */
+.menu { padding: 104px 0; background: var(--color-cream-soft); }
+.menu .pill-tag { background: var(--color-red); color: var(--color-cream-soft); margin-bottom: 12px; }
+.menu-intro { max-width: 340px; color: var(--color-red-dark); }
+.filters { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 8px; margin-bottom: 32px; scrollbar-width: none; }
+.filters::-webkit-scrollbar { display: none; }
+.filter { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--radius-pill); border: 2px solid var(--color-burgundy); background: transparent; color: var(--color-burgundy); font-family: var(--font-body); font-weight: 700; font-size: 15px; cursor: pointer; transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast); }
+.filter:hover { transform: translateY(-1px); }
+.filter .count { min-width: 22px; height: 22px; border-radius: var(--radius-pill); background: var(--color-cream); font-size: 12px; display: grid; place-items: center; transition: background var(--transition-fast); }
+.filter.active { background: var(--color-burgundy); color: var(--color-cream); }
+.filter.active .count { background: var(--color-yellow); color: var(--color-burgundy); }
+.menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (min-width: 1024px) { .menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } }
+.menu-card { background: var(--color-white); border-radius: var(--radius-lg); padding: 20px 14px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; box-shadow: var(--shadow-sm); transition: transform var(--transition-normal), box-shadow var(--transition-normal), opacity var(--transition-normal); }
+.menu-card.hide { display: none; }
+.menu-card.enter { animation: pop 380ms ease-out both; }
+.menu-photo { width: min(100%, 140px); aspect-ratio: 1; border-radius: var(--radius-pill); overflow: hidden; border: 4px solid var(--color-cream); box-shadow: var(--shadow-md); margin-bottom: 6px; }
+.menu-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms ease-out; }
+.menu-card:hover .menu-photo img { transform: scale(1.12) rotate(-6deg); }
+.menu-cat { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--color-orange-dark); }
+.menu-card h3 { font-size: clamp(18px, 4.5vw, 22px); line-height: 1.1; color: var(--color-burgundy); }
+.menu-card p { font-size: 13px; line-height: 1.5; color: var(--color-red-dark); flex: 1; }
+.menu-card .price { font-size: 24px; }
+.menu-card .btn { width: 100%; padding: 0 10px; font-size: 14px; }
+@media (min-width: 640px) { .menu-card { padding: 24px 18px; } .menu-card p { font-size: 14px; } }
+
+/* Produto em destaque */
+.featured { padding: 104px 0; background: var(--color-burgundy); color: var(--color-cream); overflow: hidden; }
+.featured-grid { display: grid; gap: 48px; align-items: center; }
+@media (min-width: 900px) { .featured-grid { grid-template-columns: 1fr 1fr; gap: 64px; } }
+.featured-visual { position: relative; display: flex; justify-content: center; }
+.featured-ring { position: relative; width: min(100%, 500px); aspect-ratio: 1; }
+.featured-ring::before { content: ""; position: absolute; inset: -14px; border-radius: var(--radius-pill); border: 3px dashed var(--color-orange); animation: spin 30s linear infinite; }
+.featured-ring img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-pill); box-shadow: 0 24px 60px rgba(17,16,14,.6); }
+.featured-price-tag { position: absolute; bottom: 4%; right: -2%; background: var(--color-yellow); color: var(--color-burgundy); padding: 14px 20px; border-radius: var(--radius-lg); font-family: var(--font-display); font-size: 30px; line-height: 1; box-shadow: var(--shadow-lg); transform: rotate(-6deg); animation: bob 3.6s ease-in-out infinite; }
+.featured-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.featured-copy .pill-tag { background: var(--color-yellow); color: var(--color-burgundy); }
+.featured-copy h2 { font-size: clamp(56px, 9vw, 100px); line-height: .95; }
+.featured-copy > p { font-size: 17px; opacity: .88; max-width: 520px; }
+.ingredients { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; }
+.ingredients li { display: flex; align-items: center; gap: 10px; }
+.ingredients li::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: var(--radius-pill); background: var(--color-green); box-shadow: 0 0 0 3px var(--color-cream); }
+.featured-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 10px; }
+.featured-buy .price { color: var(--color-yellow); font-size: 54px; line-height: 1; }
+
+/* Depoimentos */
+.reviews { padding: 104px 0; background: var(--color-cream-soft); }
+.reviews .eyebrow { color: var(--color-red); }
+.reviews .section-title { margin: 6px 0 48px; }
+.review-grid { display: grid; gap: 24px; }
+@media (min-width: 860px) { .review-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.review { margin: 0; border-radius: var(--radius-lg); padding: 32px; display: flex; flex-direction: column; gap: 18px; box-shadow: var(--shadow-sm); transition: transform var(--transition-normal), box-shadow var(--transition-normal); }
+.review:hover { transform: translateY(-4px) rotate(-1deg); box-shadow: var(--shadow-lg); }
+.review:nth-child(1) { background: var(--color-yellow); }
+.review:nth-child(2) { background: var(--color-white); }
+.review:nth-child(3) { background: var(--color-cream); }
+.stars { font-size: 22px; letter-spacing: 3px; color: var(--color-orange-dark); }
+.review:nth-child(1) .stars { color: var(--color-burgundy); }
+.review blockquote { margin: 0; font-family: var(--font-display); font-size: 25px; line-height: 1.15; text-transform: uppercase; color: var(--color-burgundy); flex: 1; }
+.review figcaption { display: flex; align-items: center; gap: 12px; font-weight: 700; color: var(--color-burgundy); }
+.avatar { width: 48px; height: 48px; border-radius: var(--radius-pill); background: var(--color-burgundy); color: var(--color-yellow); display: grid; place-items: center; font-weight: 700; }
+
+/* CTA final */
+.cta { position: relative; padding: 120px 0; background: var(--color-red-dark); color: var(--color-cream); text-align: center; overflow: hidden; }
+.cta-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .18; transform: scale(1.1); }
+.cta-inner { position: relative; max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.cta h2 { font-size: clamp(52px, 9vw, 112px); line-height: .95; }
+.cta h2 span { color: var(--color-yellow); }
+.cta p { font-size: 18px; opacity: .9; max-width: 520px; }
+.cta .btn { animation: pulse 2.4s ease-in-out infinite; }
+
+/* Footer */
+.footer { padding: 72px 0 32px; background: var(--color-burgundy); color: var(--color-cream); }
+.footer-grid { display: grid; gap: 36px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.footer h4 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 400; font-size: 18px; text-transform: uppercase; color: var(--color-yellow); }
+.footer address { font-style: normal; }
+.socials { display: flex; gap: 10px; }
+.socials a { width: 44px; height: 44px; border-radius: var(--radius-pill); border: 2px solid var(--color-cream); display: grid; place-items: center; transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast); }
+.socials a:hover { background: var(--color-yellow); border-color: var(--color-yellow); color: var(--color-burgundy); transform: translateY(-2px); }
+.copy { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--color-red-dark); font-size: 14px; opacity: .75; }
+
+/* Animações */
+@keyframes float { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-16px) rotate(2deg); } }
+@keyframes wobble { 0%,100% { transform: rotate(12deg) scale(1); } 50% { transform: rotate(-6deg) scale(1.06); } }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes glow { 0%,100% { opacity: .45; transform: scale(1); } 50% { opacity: .7; transform: scale(1.06); } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,194,26,.55); } 50% { box-shadow: 0 0 0 16px rgba(255,194,26,0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: none; } }
+.hero-copy > * { animation: rise .8s cubic-bezier(.2,.8,.2,1) both; }
+.hero-copy > :nth-child(2) { animation-delay: .12s; }
+.hero-copy > :nth-child(3) { animation-delay: .24s; }
+.hero-copy > :nth-child(4) { animation-delay: .36s; }
+.hero-visual { animation: rise 1s .2s cubic-bezier(.2,.8,.2,1) both; }
+.reveal { opacity: 0; transform: translateY(40px); transition: opacity .7s ease-out, transform .7s cubic-bezier(.2,.8,.2,1); }
+.reveal.in { opacity: 1; transform: none; }
+.reveal.d1 { transition-delay: .1s; } .reveal.d2 { transition-delay: .2s; } .reveal.d3 { transition-delay: .3s; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+  .brush path { stroke-dashoffset: 0; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <header class="header" id="header">
+    <div class="container header-inner">
+      <a href="#topo" class="logo" aria-label="Brasa & Massa, voltar ao início">
+        <span class="logo-mark" aria-hidden="true">B&amp;M</span>
+        <span class="logo-text">Brasa &amp; Massa</span>
+      </a>
+      <nav class="nav" aria-label="Menu principal">
+        <a href="#destaques">Destaques</a>
+        <a href="#cardapio">Cardápio</a>
+        <a href="#depoimentos">Depoimentos</a>
+        <a href="#contato">Contato</a>
+        <a href="#cardapio" class="btn btn-primary">Pedir agora</a>
+      </nav>
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileNav">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Menu mobile">
+      <div>
+        <a href="#destaques">Destaques</a>
+        <a href="#cardapio">Cardápio</a>
+        <a href="#depoimentos">Depoimentos</a>
+        <a href="#contato">Contato</a>
+        <a href="#cardapio" class="btn btn-primary btn-lg">Pedir agora</a>
+      </div>
+    </nav>
+  </header>
+
+  <section class="hero" id="topo">
+    <div class="hero-bg-word" aria-hidden="true">Brasa</div>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="pill-tag">Hamburgueria &amp; Pizzaria artesanal</span>
+        <h1>Artesanal.<br><span>Quente.</span><br>Irresistível.</h1>
+        <p class="hero-sub">Smash na chapa, pizza de forno e combos que chegam fumegando. Tudo feito na hora, do jeito certo.</p>
+        <div class="hero-ctas">
+          <a href="#cardapio" class="btn btn-primary btn-lg">Pedir agora</a>
+          <a href="#cardapio" class="btn btn-outline-cream btn-lg">Ver cardápio</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-plate">
+          <img class="hero-img" src="img/hero.jpg" alt="Hambúrguer artesanal com queijo derretido, alface e tomate" width="500" height="500" fetchpriority="high">
+          <div class="hero-badge" aria-label="A partir de R$ 34,90"><small>a partir de</small><strong>R$ 34,90</strong></div>
+          <div class="fresh-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7"/></svg>
+            Ingredientes frescos
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="strips" aria-hidden="true">
+  <div class="strip strip-a"><div class="strip-track">
+    <span>Smash na chapa ✦ Massa de longa fermentação ✦ Forno a lenha ✦ Bacon defumado ✦ Entrega quentinha ✦</span>
+    <span>Smash na chapa ✦ Massa de longa fermentação ✦ Forno a lenha ✦ Bacon defumado ✦ Entrega quentinha ✦</span>
+  </div></div>
+  <div class="strip strip-b"><div class="strip-track">
+    <span>Aberto até meia-noite ✦ Combo família ✦ Limonada da casa ✦ Borda recheada ✦ Pede que chega ✦</span>
+    <span>Aberto até meia-noite ✦ Combo família ✦ Limonada da casa ✦ Borda recheada ✦ Pede que chega ✦</span>
+  </div></div>
+</div>
+
+<main>
+  <section class="highlights" id="destaques">
+    <div class="container">
+      <div class="section-head">
+        <div class="brush-title reveal">
+          <svg class="brush" viewBox="0 0 520 90" preserveAspectRatio="none" aria-hidden="true"><path d="M14 58 C 110 30, 220 72, 320 44 S 470 30, 508 48" fill="none" stroke="var(--color-orange)" stroke-width="34" stroke-linecap="round" opacity=".85"/></svg>
+          <span class="eyebrow">Fresh / Hot</span>
+          <h2 class="section-title">Saindo da brasa</h2>
+        </div>
+        <a href="#cardapio" class="btn btn-primary reveal d1">Ver cardápio</a>
+      </div>
+      <div class="hl-grid">
+        <article class="hl-card reveal">
+          <div class="hl-media">
+            <img src="img/classic.jpg" alt="Classic Smash com duplo smash e cheddar derretido" loading="lazy" width="800" height="600">
+            <span class="tag-hot">Mais pedido</span>
+          </div>
+          <div class="hl-body">
+            <h3>Classic Smash</h3>
+            <p>Duplo smash, cheddar artesanal, picles e o molho especial da casa.</p>
+            <div class="hl-foot"><span class="price">R$ 34,90</span><a href="#cardapio" class="btn btn-outline-red">Quero pedir</a></div>
+          </div>
+        </article>
+        <article class="hl-card reveal d1">
+          <div class="hl-media">
+            <img src="img/margherita.jpg" alt="Pizza Margherita com fior di latte e manjericão fresco" loading="lazy" width="800" height="600">
+            <span class="tag-fresh">Fresco</span>
+          </div>
+          <div class="hl-body">
+            <h3>Margherita da Casa</h3>
+            <p>Molho san marzano, fior di latte e manjericão fresco.</p>
+            <div class="hl-foot"><span class="price">R$ 42,90</span><a href="#cardapio" class="btn btn-outline-red">Quero pedir</a></div>
+          </div>
+        </article>
+        <article class="hl-card reveal d2">
+          <div class="hl-media">
+            <img src="img/bbq.jpg" alt="Brasa BBQ com bacon defumado e cebola caramelizada" loading="lazy" width="800" height="600">
+          </div>
+          <div class="hl-body">
+            <h3>Brasa BBQ</h3>
+            <p>Bacon defumado, cebola caramelizada e molho BBQ no blend premium.</p>
+            <div class="hl-foot"><span class="price">R$ 39,90</span><a href="#cardapio" class="btn btn-outline-red">Quero pedir</a></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="menu" id="cardapio">
+    <div class="container">
+      <div class="section-head">
+        <div class="reveal">
+          <span class="pill-tag">O cardápio</span>
+          <h2 class="section-title">Escolha seu vício.</h2>
+        </div>
+        <p class="menu-intro reveal d1">Tudo montado na hora. Burger na chapa, pizza no forno e bebida gelada pra acompanhar.</p>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filtrar cardápio por categoria">
+        <button class="filter active" data-filter="todos" aria-pressed="true">Todos <span class="count">8</span></button>
+        <button class="filter" data-filter="burgers" aria-pressed="false">Burgers <span class="count">3</span></button>
+        <button class="filter" data-filter="pizzas" aria-pressed="false">Pizzas <span class="count">2</span></button>
+        <button class="filter" data-filter="combos" aria-pressed="false">Combos <span class="count">1</span></button>
+        <button class="filter" data-filter="bebidas" aria-pressed="false">Bebidas <span class="count">2</span></button>
+      </div>
+
+      <div class="menu-grid" id="menuGrid" aria-live="polite">
+        <article class="menu-card" data-cat="burgers">
+          <div class="menu-photo"><img src="img/classic.jpg" alt="Classic Smash" loading="lazy" width="140" height="140"></div>
+          <span class="menu-cat">Burgers</span>
+          <h3>Classic Smash</h3>
+          <p>Duplo smash, cheddar artesanal, picles, molho especial</p>
+          <span class="price">R$ 34,90</span>
+          <a href="#contato" class="btn btn-primary">Quero pedir</a>
+        </article>
+        <article class="menu-card" data-cat="burgers">
+          <div class="menu-photo"><img src="img/bbq.jpg" alt="Brasa BBQ" loading="lazy" width="140" height="140"></div>
+          <span class="menu-cat">Burgers</span>
+          <h3>Brasa BBQ</h3>
+          <p>Blend premium, bacon defumado, cebola caramelizada, molho BBQ</p>
+          <span class="price">R$ 39,90</span>
+          <a href="#contato" class="btn btn-primary">Quero pedir</a>
+        </article>
+        <article class="menu-card" data-cat="burgers">
+          <div class="menu-photo"><img src="img/trufada.jpg" alt="Trufada Premium" loading="lazy" width="140" height="140"></div>
+          <span class="menu-cat">Burgers</span>
+          <h3>Trufada Premium</h3>
+          <p>Blend angus, queijo brie, cogumelo, molho trufado</p>
+          <span class="price">R$ 47,90</span>
+          <a href="#contato" class="btn btn-primary">Quero pedir</a>
+        </article>
+        <article class="menu-card" data-cat="pizzas">
+          <div class="menu-photo"><img src="img/margherita.jpg" alt="Pizza Margherita da Casa" loading="lazy" width="140" height="140"></div>
+          <span class="menu-cat">Pizzas</span>
+          <h3>Margherita da Casa</h3>
+          <p>Molho san marzano, fior di latte, manjericão fresco</p>
+          <span class="price">R$ 42,90</span>
+          <a href="#contato" class="btn btn-primary">Quero pedir</a>
+        </article>
+        <article class="menu-card" data-cat="pizzas">
+          <div class="menu-photo"><img src="img/pepperoni.jpg" alt="Pizza Pepperoni Artesanal" loading="lazy" width="140" height="140"></div>
+          <span class="menu-cat">Pizzas</span>
+          <h3>Pepperoni Artesanal</h3>
+          <p>Pepperoni importado, queijo cremoso, borda recheada</p>
+          <span class="price">R$ 48,90</span>
+          <a href="#contato" class="btn btn-primary">Quero pedir</a>
+        </article>
+        <article class="menu-card" data-cat="combos">
+          <div class="menu-photo"><img src="img/combo.jpg" alt="Combo Família com burgers, pizza e bebidas" loading="lazy" width="140" height="140"></div>
+          <span class="menu-cat">Combos</span>
+          <h3>Combo Família</h3>
+          <p>2 burgers + 1 pizza + 4 bebidas</p>
+          <span class="price">R$ 129,90</span>
+          <a href="#contato" class="btn btn-primary">Quero pedir</a>
+        </article>
+        <article class="menu-card" data-cat="bebidas">
+          <div class="menu-photo"><img src="img/refri.jpg" alt="Lata de refrigerante gelada e copo com gelo" loading="lazy" width="140" height="140"></div>
+          <span class="menu-cat">Bebidas</span>
+          <h3>Refrigerante lata</h3>
+          <p>350 ml, vários sabores</p>
+          <span class="price">R$ 7,90</span>
+          <a href="#contato" class="btn btn-primary">Quero pedir</a>
+        </article>
+        <article class="menu-card" data-cat="bebidas">
+          <div class="menu-photo"><img src="img/limonada.jpg" alt="Limonada da casa com limão e hortelã" loading="lazy" width="140" height="140"></div>
+          <span class="menu-cat">Bebidas</span>
+          <h3>Limonada da casa</h3>
+          <p>Limão espremido na hora, 500 ml</p>
+          <span class="price">R$ 12,90</span>
+          <a href="#contato" class="btn btn-primary">Quero pedir</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="featured" aria-labelledby="featured-title">
+    <div class="container featured-grid">
+      <div class="featured-visual reveal">
+        <div class="featured-ring">
+          <img src="img/trufada-destaque.jpg" alt="Trufada Premium, burger de blend angus com brie e cogumelos" loading="lazy" width="500" height="500">
+          <div class="featured-price-tag">R$ 47,90</div>
+        </div>
+      </div>
+      <div class="featured-copy reveal d1">
+        <span class="pill-tag">O favorito da casa</span>
+        <h2 id="featured-title">Trufada<br>Premium</h2>
+        <p>Blend angus de 180 g selado na chapa bem quente, queijo brie derretendo por cima, cogumelos salteados na manteiga e um molho trufado que é a assinatura da casa. Tudo no pão brioche tostado.</p>
+        <ul class="ingredients" aria-label="Ingredientes">
+          <li>Blend angus 180 g</li>
+          <li>Queijo brie</li>
+          <li>Cogumelos salteados</li>
+          <li>Molho trufado</li>
+          <li>Pão brioche</li>
+          <li>Rúcula fresca</li>
+        </ul>
+        <div class="featured-buy">
+          <span class="price">R$ 47,90</span>
+          <a href="#contato" class="btn btn-primary btn-lg">Quero pedir</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reviews" id="depoimentos">
+    <div class="container">
+      <span class="eyebrow reveal">Quem come, volta</span>
+      <h2 class="section-title reveal">Nota dez, sem exagero.</h2>
+      <div class="review-grid">
+        <figure class="review reveal">
+          <span class="stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span>
+          <blockquote>“O melhor smash burger que já comi. Volta e meia estou aqui.”</blockquote>
+          <figcaption><span class="avatar" aria-hidden="true">LM</span>Lucas M.</figcaption>
+        </figure>
+        <figure class="review reveal d1">
+          <span class="stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span>
+          <blockquote>“O Trufada Premium é de outro nível. Ingredientes de verdade.”</blockquote>
+          <figcaption><span class="avatar" aria-hidden="true">FR</span>Fernanda R.</figcaption>
+        </figure>
+        <figure class="review reveal d2">
+          <span class="stars" role="img" aria-label="5 de 5 estrelas">★★★★★</span>
+          <blockquote>“Atendimento rápido e a comida chega perfeita. Favorito da família.”</blockquote>
+          <figcaption><span class="avatar" aria-hidden="true">CS</span>Carlos S.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" aria-labelledby="cta-title">
+    <img class="cta-bg" style="object-position:70% 50%" src="img/forno.jpg" alt="" loading="lazy">
+    <div class="container cta-inner reveal">
+      <h2 id="cta-title">A chapa tá quente.<br><span>Bora pedir?</span></h2>
+      <p>Peça agora e receba seu burger ou pizza saindo do forno, direto na sua porta.</p>
+      <a href="#cardapio" class="btn btn-primary btn-xl">Pedir agora</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer" id="contato">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="#topo" class="logo"><span class="logo-mark" aria-hidden="true">B&amp;M</span><span class="logo-text">Brasa &amp; Massa</span></a>
+        <p style="margin-top:12px;opacity:.8">Artesanal. Quente. Irresistível.</p>
+      </div>
+      <div>
+        <h4>Endereço</h4>
+        <address>Rua das Brasas, 420<br>São Paulo, SP</address>
+      </div>
+      <div>
+        <h4>Horário</h4>
+        <p>Seg–Sex 11h–23h<br>Sáb–Dom 11h–00h</p>
+      </div>
+      <div>
+        <h4>Redes</h4>
+        <div class="socials">
+          <a href="#" aria-label="Instagram da Brasa & Massa"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+          <a href="#" aria-label="WhatsApp da Brasa & Massa"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/></svg></a>
+          <a href="#" aria-label="Facebook da Brasa & Massa"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h-2a4 4 0 0 0-4 4v3H7v4h2v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2z"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <p class="copy">© 2026 Brasa &amp; Massa. Todos os direitos reservados.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Header muda de fundo ao rolar
+  var header = document.getElementById('header');
+  function onScroll() { header.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Menu mobile
+  var toggle = document.getElementById('menuToggle');
+  var mobileNav = document.getElementById('mobileNav');
+  function setMenu(open) {
+    mobileNav.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+  }
+  toggle.addEventListener('click', function () { setMenu(!mobileNav.classList.contains('open')); });
+  mobileNav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+
+  // Filtro do cardápio
+  var filters = document.querySelectorAll('.filter');
+  var cards = document.querySelectorAll('.menu-card');
+  filters.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var cat = btn.dataset.filter;
+      filters.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      cards.forEach(function (card, i) {
+        var show = cat === 'todos' || card.dataset.cat === cat;
+        card.classList.remove('enter');
+        card.classList.toggle('hide', !show);
+        if (show) {
+          void card.offsetWidth; // reinicia a animação
+          card.style.animationDelay = (i % 4) * 50 + 'ms';
+          card.classList.add('enter');
+        }
+      });
+    });
+  });
+
+  // Revelar ao rolar (inclui a pincelada laranja)
+  var els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(function (el) { io.observe(el); });
+  } else {
+    els.forEach(function (el) { el.classList.add('in'); });
+  }
+})();
+</script>
+<a href="https://feitiva.com.br" target="_blank" rel="noopener" class="demo-badge">Site demonstrativo · feito pela <strong>Feitiva</strong></a>
+<style>.demo-badge{position:fixed;left:16px;bottom:16px;z-index:60;display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 14px;border-radius:999px;background:var(--color-black);color:var(--color-cream);font-size:12px;text-decoration:none;box-shadow:var(--shadow-md);opacity:.92;transition:opacity var(--transition-fast)}.demo-badge:hover{opacity:1}.demo-badge strong{color:var(--color-yellow)}</style>
+</body>
+</html>
