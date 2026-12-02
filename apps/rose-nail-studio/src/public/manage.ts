@@ -27,7 +27,7 @@ function view() {
     <dl class="done__list">
       <div><dt>Nome</dt><dd>${escapeHtml(b.customer_name ?? '')}</dd></div>
       <div><dt>Serviço</dt><dd>${escapeHtml(b.service_name)}</dd></div>
-      <div><dt>Profissional</dt><dd>${escapeHtml(b.professional_name)}</dd></div>
+      <div><dt>Profissional</dt><dd>${escapeHtml(b.professional_name.replace(/\s*\(exemplo\)/i, ''))}</dd></div>
       <div><dt>Quando</dt><dd>${escapeHtml(formatLongDate(b.start_at, zone))} · ${formatTime(b.start_at, zone)}–${formatTime(b.end_at, zone)}</dd></div>
       <div><dt>Local</dt><dd>${escapeHtml(b.studio_address ?? 'Endereço a definir')}</dd></div>
       <div><dt>Valor</dt><dd>${escapeHtml(price)}</dd></div></dl>

@@ -9,12 +9,11 @@ const count = document.querySelector<HTMLElement>('[data-count]')!;
 const all = fullGallery.map((id) => photos[id]);
 const cats = [...new Set(all.map((p) => p.cat))];
 let current = 'Todas';
-const bars = ['var(--rose-claro)', 'var(--mostarda)', 'var(--salvia)', 'var(--ceu)'];
 
 function visible(): Photo[] { return current === 'Todas' ? all : all.filter((p) => p.cat === current); }
 function render(): void {
   const list = visible();
-  grid.innerHTML = list.map((p, i) => `<li><button class="shot" type="button" data-n="${p.n}" style="--bar:${bars[i % 4]}" aria-label="Ampliar: ${escapeHtml(p.alt)}"><span class="shot__img">${imgTag(p.n, { sizes: '(min-width: 1024px) 25vw, (min-width: 700px) 33vw, 50vw' })}</span><span class="shot__cap">${escapeHtml(p.cat)} · ${escapeHtml(p.caption)}</span></button></li>`).join('');
+  grid.innerHTML = list.map((p) => `<li><button class="shot" type="button" data-n="${p.n}" aria-label="Ampliar: ${escapeHtml(p.alt)}"><span class="shot__img">${imgTag(p.n, { sizes: '(min-width: 1024px) 25vw, (min-width: 700px) 33vw, 50vw' })}</span><span class="shot__cap">${escapeHtml(p.cat)} · ${escapeHtml(p.caption)}</span></button></li>`).join('');
   count.textContent = `${list.length} ${list.length === 1 ? 'foto' : 'fotos'}${current === 'Todas' ? '' : ` em ${current}`}.`;
 }
 // filters only because there are 3 categories that help finding a style
@@ -27,7 +26,7 @@ if (cats.length >= 2) {
 }
 render();
 
-document.querySelector('[data-credits]')!.innerHTML = [...new Set([...fullGallery, '13', '14', '03', '18'])].map((id) => photos[id]).map((p) =>
+document.querySelector('[data-credits]')!.innerHTML = [...new Set([...fullGallery, '13', '14', '03', '18', '19'])].map((id) => photos[id]).map((p) =>
   `<li><img src="${src(p, 480)}" width="64" height="64" alt="" loading="lazy" decoding="async"><span>Foto ${p.n}: ${escapeHtml(p.alt)}. Crédito: ${escapeHtml(p.credit)} · <a href="${p.url}" rel="noopener">${p.source}</a></span></li>`).join('');
 
 /* lightbox: arrows move, Esc closes, focus returns to the thumbnail */
@@ -38,7 +37,7 @@ function lightbox(startN: string, opener: HTMLElement): void {
   const show = () => {
     const p = list[i];
     dlg.querySelector('.lb__img')!.innerHTML = `<img src="${src(p, 1200)}" srcset="${srcset(p)}" sizes="min(960px, 100vw)" width="${p.w}" height="${p.h}" alt="${escapeHtml(p.alt)}">`;
-    dlg.querySelector('[data-lb-cap]')!.innerHTML = `${escapeHtml(p.cat)} · ${escapeHtml(p.caption)}. Foto: ${escapeHtml(p.credit)} (${p.source}). Exemplo.`;
+    dlg.querySelector('[data-lb-cap]')!.innerHTML = `${escapeHtml(p.cat)} · ${escapeHtml(p.caption)}. Foto: ${escapeHtml(p.credit)} (${p.source}).`;
     dlg.querySelector('[data-lb-count]')!.textContent = `${i + 1} de ${list.length}`;
   };
   const go = (d: number) => { i = (i + d + list.length) % list.length; show(); };

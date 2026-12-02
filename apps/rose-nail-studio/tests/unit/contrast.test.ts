@@ -7,11 +7,13 @@ const lin = (c: number) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0
 const L = (h: string) => { const n = parseInt(h.slice(1), 16); return 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255); };
 const ratio = (a: string, b: string) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-// [text, background, minimum]: approved pairs of identity-v2 (large-text-only pairs are not listed: they are never used for body text)
+// [text, background, minimum]: approved pairs of identity v3 (public site) + dashboard-only blocks (large-text-only pairs are not listed)
 const pairs: [string, string, number][] = [
-  ['cafe', 'leite', 4.5], ['cafe-2', 'leite', 4.5], ['rose', 'leite', 4.5], ['leite', 'rose', 4.5], ['cafe', 'areia', 4.5],
-  ['cafe-2', 'areia', 4.5], ['rose', 'areia', 4.5], ['cafe', 'rose-claro', 4.5], ['rose', 'rose-claro', 4.5], ['leite', 'petroleo', 4.5],
-  ['leite', 'cacau', 4.5], ['cafe', 'salvia', 4.5], ['cafe', 'ceu', 4.5], ['cafe', 'mostarda', 4.5],
+  ['cafe', 'leite', 4.5], ['cafe-2', 'leite', 4.5], ['rose', 'leite', 4.5], ['branco', 'rose', 4.5], ['leite', 'rose', 4.5], ['branco', 'rose-escuro', 4.5],
+  ['cafe', 'blush', 4.5], ['cafe-2', 'blush', 4.5], ['rose', 'blush', 4.5], ['leite', 'cafe', 4.5], ['areia', 'cafe', 4.5],
+  ['cafe', 'areia', 4.5], ['cafe-2', 'areia', 4.5], ['rose', 'areia', 4.5], ['cafe', 'rose-claro', 4.5], ['rose', 'rose-claro', 4.5],
+  // dashboard only
+  ['leite', 'petroleo', 4.5], ['leite', 'cacau', 4.5], ['cafe', 'mostarda', 4.5],
   ...['pending', 'confirmed', 'arrived', 'completed', 'canceled', 'no_show'].flatMap((s): [string, string, number][] => [[`st-${s}`, 'leite', 4.5], [`st-${s}`, `st-${s}-bg`, 4.5]]),
 ];
 describe('token contrast (WCAG AA)', () => {

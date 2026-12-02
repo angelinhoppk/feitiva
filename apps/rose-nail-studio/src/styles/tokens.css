@@ -1,4 +1,4 @@
-/* Rosé Nail Studio - design tokens (identidade v2). Conceito: dados de exemplo.
+/* Rosé Nail Studio - design tokens (identidade v3: leite claro, blush, rosé profundo; fotos limpas). Conceito: dados de exemplo.
    Stable names: the dashboard imports this file. Contrast pairs are checked in tests/unit/contrast.test.ts. */
 @font-face { font-family: "Fraunces"; font-style: normal; font-weight: 100 900; font-display: swap;
   src: url("/fonts/fraunces-latin-soft-normal.woff2") format("woff2-variations"), url("/fonts/fraunces-latin-soft-normal.woff2") format("woff2"); }
@@ -7,13 +7,13 @@
 
 :root {
   /* base */
-  --leite: #F7F1E8; --areia: #EADFD0; --cafe: #2B1D1A; --cafe-2: #5C4A44;
-  --rose: #9C3B57; --rose-claro: #F2CDD3;
-  /* colour blocks (backgrounds only; text only on approved pairs) */
-  --terracota: #C9603F; --mostarda: #E6B54A; --salvia: #B7C4A5; --ceu: #A9C3DB; --petroleo: #1E5653; --cacau: #6B3A2A;
+  --leite: #FBF7F2; --blush: #F3E4DF; --branco: #FFFFFF; --areia: #EADFD0; --cafe: #2B1D1A; --cafe-2: #5C4A44;
+  --rose: #8E3450; --rose-escuro: #74283F; --rose-claro: #F2CDD3;
+  /* dashboard-only colour blocks (the public site does not use them) */
+  --mostarda: #E6B54A; --petroleo: #1E5653; --cacau: #6B3A2A;
   /* aliases used by components */
   --bg: var(--leite); --bg-2: var(--areia); --text: var(--cafe); --text-2: var(--cafe-2);
-  --accent: var(--rose); --on-accent: var(--leite); --line: rgba(43, 29, 26, .22);
+  --accent: var(--rose); --on-accent: var(--branco); --line: rgba(43, 29, 26, .22);
   /* status: text/border colour + chip background (text + icon always, never colour alone) */
   --st-pending: #7A4B00;   --st-pending-bg: #F6E7C8;
   --st-confirmed: #1E6B47; --st-confirmed-bg: #DCEBE1;
@@ -33,7 +33,7 @@
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 40px; --s-7: 64px; --s-8: 104px;
   --gutter: 20px; --maxw: 1200px;
   /* shape */
-  --r-block: 0; --r-ctl: 12px; --r-chip: 999px;
+  --r-block: 0; --r-ctl: 12px; --r-chip: 999px; --r-pill: 999px; --r-photo: 8px; --r-card: 16px;
   /* motion */
   --t-fast: 160ms; --t-base: 260ms; --ease: cubic-bezier(.2, .7, .2, 1);
   /* focus */

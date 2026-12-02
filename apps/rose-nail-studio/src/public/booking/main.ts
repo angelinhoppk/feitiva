@@ -19,7 +19,8 @@ let errors: Record<string, string> = {};
 let netError = false, confirming = false, topError = '';
 
 const svc = (): Service | undefined => cat.categories.flatMap((c) => c.services).find((s) => s.id === st.serviceId);
-const proName = (id: string) => cat.professionals.find((p) => p.id === id)?.name ?? 'Profissional';
+const clean = (n: string) => n.replace(/\s*\(exemplo\)/i, '');
+const proName = (id: string) => clean(cat.professionals.find((p) => p.id === id)?.name ?? 'Profissional');
 const chosenAddons = () => addons.filter((a) => st.addons.includes(a.id));
 const persist = () => save(st);
 
@@ -86,7 +87,7 @@ function step2(): string {
   for (const p of cat.professionals) {
     const can = s.professional_ids.includes(p.id);
     const none = counts && counts[p.id] === 0;
-    rows.push(opt(p.id, p.name, can ? (none ? 'Sem horários nos próximos 14 dias' : 'Faz o serviço escolhido') : `Não faz ${escapeHtml(s.name)}`, !can));
+    rows.push(opt(p.id, clean(p.name), can ? (none ? 'Sem horários nos próximos 14 dias' : 'Faz o serviço escolhido') : `Não faz ${escapeHtml(s.name)}`, !can));
   }
   const pick = st.pro && st.pro !== 'any' && counts && counts[st.pro] === 0;
   const msg = pick ? `<div class="notice" role="status" style="margin-bottom:var(--s-4)"><p>${escapeHtml(proName(st.pro!))} está com a agenda cheia nas próximas duas semanas.</p><p style="margin-top:var(--s-3)" class="actions"><button class="btn" type="button" data-pickany>Ver qualquer profissional</button><button class="btn btn-secondary" type="button" data-clearpro>Escolher outra pessoa</button></p></div>` : '';
@@ -181,7 +182,7 @@ function step5(): string {
     <div><dt>Seus dados</dt><dd>${escapeHtml(st.name)}<br>${escapeHtml(maskPhone(st.phone))}${st.email ? `<br>${escapeHtml(st.email)}` : ''}${st.note ? `<br><span class="muted">${escapeHtml(st.note)}</span>` : ''}</dd>${edit(4, 'seus dados')}</div>
     <div><dt>Total</dt><dd class="total">${escapeHtml(t.label)}</dd></div></dl>
     ${t.from ? '<p class="notice">Valor a partir de — o valor final é combinado no atendimento.</p>' : ''}
-    <p class="small" style="margin-top:var(--s-4)">Cancelamento ou remarcação até ${studio.cancel_window_h} h antes pelo link que você vai receber. <span class="ph">[A DEFINIR PELA DONA]</span></p>
+    <p class="small" style="margin-top:var(--s-4)">Cancelamento ou remarcação até ${studio.cancel_window_h} h antes pelo link que você vai receber.</p>
     <p class="small">Nenhum pagamento é cobrado pelo site.${studio.is_sample ? ' Este é um projeto conceito: o agendamento é de exemplo e nenhum atendimento real vai acontecer.' : ''}</p>
     ${foot({ label: confirming ? 'Confirmando…' : netError ? 'Tentar de novo' : 'Confirmar agendamento', enabled: !confirming, action: 'confirm' })}`;
 }
@@ -226,22 +227,22 @@ async function renderDone() {
   const zone = b.timezone;
   const confirmed = b.status === 'confirmed', pending = b.status === 'pending';
   const title = confirmed ? 'Agendamento confirmado' : pending ? 'Solicitação recebida' : `Agendamento ${STATUS_LABEL[b.status]?.toLowerCase() ?? b.status}`;
-  const lead = confirmed ? `Te esperamos ${formatLongDate(b.start_at, zone)}, às ${formatTime(b.start_at, zone)}.` : pending ? 'O estúdio confirma pelo WhatsApp em até 2 horas no horário de funcionamento. <span class="ph">[A DEFINIR PELA DONA]</span>' : '';
+  const lead = confirmed ? `Te esperamos ${formatLongDate(b.start_at, zone)}, às ${formatTime(b.start_at, zone)}.` : pending ? 'O estúdio confirma pelo WhatsApp em até 2 horas no horário de funcionamento.' : '';
   const price = b.price_is_from ? `Valor a partir de ${formatBRL(b.quoted_price_cents)} — o valor final é combinado no atendimento.` : `Valor: ${formatBRL(b.quoted_price_cents)}.`;
   const manage = `${base}agendamento/#t=${encodeURIComponent(token)}`;
   const wa = whatsappUrl(studio.whatsapp, WA_TEXT);
   const p05 = photos['05'];
   app.innerHTML = `<div class="done">
-    <div class="mont par-rose">${imgTag('05', { sizes: '(min-width: 600px) 560px, 100vw', pos: '50% 20%' })}</div>
+    ${imgTag('05', { sizes: '(min-width: 600px) 560px, 100vw', pos: '50% 20%', cls: 'photo' })}
     <div><span class="status" data-status="${b.status}" style="margin-bottom:var(--s-3)">${escapeHtml(STATUS_LABEL[b.status] ?? b.status)}</span>
     <h1 tabindex="-1" style="margin-top:var(--s-2)">${title}</h1><p class="lead">${lead}</p></div>
     <dl class="done__list">
       <div><dt>Serviço</dt><dd>${escapeHtml(b.service_name)}${st.done!.addonText ? `<br><span class="muted">Adicionais pedidos: ${escapeHtml(st.done!.addonText)} (valor combinado no atendimento)</span>` : ''}</dd></div>
-      <div><dt>Profissional</dt><dd>${escapeHtml(b.professional_name)}</dd></div>
+      <div><dt>Profissional</dt><dd>${escapeHtml(clean(b.professional_name))}</dd></div>
       <div><dt>Quando</dt><dd>${escapeHtml(formatLongDate(b.start_at, zone))} · ${formatTime(b.start_at, zone)}–${formatTime(b.end_at, zone)}</dd></div>
       <div><dt>Local</dt><dd>${escapeHtml(b.studio_address ?? 'Endereço a definir')}</dd></div>
       <div><dt>Valor</dt><dd>${escapeHtml(price)}</dd></div>
-      <div><dt>Política</dt><dd>Cancelamento até ${b.cancel_window_h} h antes e remarcação até ${b.reschedule_window_h} h antes, pelo link abaixo. <span class="ph">[A DEFINIR PELA DONA]</span></dd></div>
+      <div><dt>Política</dt><dd>Cancelamento até ${b.cancel_window_h} h antes e remarcação até ${b.reschedule_window_h} h antes, pelo link abaixo.</dd></div>
     </dl>
     <div class="actions"><a class="btn btn-lg" href="${manage}">Gerenciar agendamento</a><button class="btn btn-secondary btn-lg" type="button" data-ics>Adicionar à agenda</button>${wa ? `<a class="btn btn-secondary btn-lg" href="${wa}" rel="noopener">Falar no WhatsApp</a>` : ''}</div>
     <p class="small"><b>Guarde este link: é por ele que você remarca ou cancela.</b><br>Nenhum pagamento foi cobrado.${b.is_sample ? ' Projeto conceito: agendamento de exemplo.' : ''}</p>

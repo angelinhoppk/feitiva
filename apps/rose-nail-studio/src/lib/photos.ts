@@ -19,9 +19,10 @@ export const photos: Record<string, Photo> = {
   '16': { n: '16', w: 1200, h: 800, alt: 'Mão com nail art geométrica sobre colagem de papel amarelo e preto', credit: 'cottonbro studio', source: 'Pexels', url: 'https://www.pexels.com/photo/4965824/', cat: 'Nail art', caption: 'Geométrico' },
   '17': { n: '17', w: 1200, h: 1600, alt: 'Mão bem cuidada com anéis dourados sobre fundo branco', credit: 'Moo Lens', source: 'Pexels', url: 'https://www.pexels.com/photo/34373400/', cat: 'Acabamento', caption: 'Natural · brilho' },
   '18': { n: '18', w: 1200, h: 1798, alt: 'Manicure aplicando esmalte durante atendimento no salão', credit: 'Leeloo The First', source: 'Pexels', url: 'https://www.pexels.com/photo/4677846/', cat: 'Formato', caption: 'Processo' },
+  '19': { n: '19', w: 1200, h: 1800, alt: 'Pé com esmalte vermelho clássico saindo de lençóis brancos', credit: 'Karola G', source: 'Pexels', url: 'https://www.pexels.com/photo/6660617/', cat: 'Acabamento', caption: 'Pedicure' },
 };
 // photo 07 (pink-dominant) is not used; it only exists in the design comparison.
-export const homeGallery = ['01', '10', '11', '15', '09', '17'];
+export const homeGallery = ['01', '08', '17'];
 export const fullGallery = ['01', '10', '11', '15', '09', '17', '02', '04', '05', '06', '08', '12'];
 
 const base = import.meta.env.BASE_URL;

@@ -39,17 +39,45 @@ export function hoursTable(s: Studio): string {
 }
 const hasPlaceholder = (v?: string | null) => !v || /definir|exemplo/i.test(v);
 export function addressBlock(s: Studio): string {
-  const addr = escapeHtml(s.address ?? 'Endereço a definir');
-  const map = s.address && !hasPlaceholder(s.address) ? ` <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}" rel="noopener">Abrir no mapa</a>` : '';
-  return `<p><b>Endereço:</b> ${addr}${map}</p>`;
+  if (hasPlaceholder(s.address)) return '';
+  const addr = escapeHtml(s.address);
+  return `<p><b>Endereço:</b> ${addr} <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address!)}" rel="noopener">Abrir no mapa</a></p>`;
 }
+const igUrl = (s: Studio) => (s.instagram && !hasPlaceholder(s.instagram) ? `https://www.instagram.com/${encodeURIComponent(s.instagram.replace(/^@/, ''))}/` : null);
 export function contactActions(s: Studio): string {
-  const wa = whatsappUrl(s.whatsapp, WA_TEXT);
-  const ig = s.instagram ? `https://www.instagram.com/${encodeURIComponent(s.instagram.replace(/^@/, ''))}/` : null;
+  const wa = hasPlaceholder(s.whatsapp) ? null : whatsappUrl(s.whatsapp, WA_TEXT);
+  const ig = igUrl(s);
   return [
-    wa ? `<a class="btn" href="${wa}" rel="noopener">Falar no WhatsApp</a>` : `<p class="muted"><span class="ph">[WHATSAPP A DEFINIR]</span></p>`,
-    ig ? `<a class="btn btn-secondary" href="${ig}" rel="noopener">Instagram</a>` : `<p class="muted"><span class="ph">[INSTAGRAM A DEFINIR]</span></p>`,
+    wa ? `<a class="btn" href="${wa}" rel="noopener">Falar no WhatsApp</a>` : '',
+    ig ? `<a class="btn btn-secondary" href="${ig}" rel="noopener">Instagram</a>` : '',
   ].join('');
+}
+const SHORT = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const hm = (t: string) => { const [h, m] = t.split(':'); return `${Number(h)}h${m && m !== '00' ? m : ''}`; };
+/** compact hours: "Ter a sáb, 9h às 19h" (consecutive weekdays with identical hours are grouped, Monday first) */
+export function hoursSummary(s: Studio): string {
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  const keyOf = (d: number) => s.hours.filter((h) => h.weekday === d).sort((x, y) => x.opens.localeCompare(y.opens)).map((h) => `${hm(h.opens)} às ${hm(h.closes)}`).join(' e ');
+  const groups: { days: number[]; key: string }[] = [];
+  for (const d of order) {
+    const key = keyOf(d); if (!key) continue;
+    const last = groups[groups.length - 1];
+    if (last && last.key === key && order.indexOf(last.days[last.days.length - 1]) === order.indexOf(d) - 1) last.days.push(d); else groups.push({ days: [d], key });
+  }
+  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+  return groups.map((g) => {
+    const n = g.days.length, f = SHORT[g.days[0]], l = SHORT[g.days[n - 1]];
+    return `${cap(n === 1 ? f : n === 2 ? `${f} e ${l}` : `${f} a ${l}`)}, ${g.key}`;
+  }).join(' · ');
+}
+/** fills the footer hooks on every page; hides anything missing or still a placeholder */
+function fillFooter(s: Studio): void {
+  const set = (sel: string, text: string | null) => { const e = document.querySelector<HTMLElement>(sel); if (!e) return; if (text) { e.textContent = text; e.hidden = false; } else e.hidden = true; };
+  set('[data-foot-hours]', hoursSummary(s) || null);
+  set('[data-foot-address]', hasPlaceholder(s.address) ? null : s.address);
+  const link = (sel: string, href: string | null) => { const a = document.querySelector<HTMLAnchorElement>(sel); if (!a) return; if (href) { a.href = href; a.hidden = false; } else a.hidden = true; };
+  link('[data-foot-wa]', hasPlaceholder(s.whatsapp) ? null : whatsappUrl(s.whatsapp, WA_TEXT));
+  link('[data-foot-ig]', igUrl(s));
 }
 export function errorBox(msg = 'Não deu pra carregar agora. Tente de novo em instantes.'): string {
   return `<div class="notice is-error" role="alert"><p>${escapeHtml(msg)}</p><p style="margin-top:var(--s-2)"><button class="btn btn-secondary" type="button" data-retry>Tentar de novo</button></p></div>`;
@@ -61,3 +89,5 @@ export async function withCatalog<T extends Element>(host: T, render: (c: Catalo
   render(r.data);
 }
 initChrome();
+
+getCatalog().then((r) => { if (r.ok) fillFooter(r.data.studio); });
