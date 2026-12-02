@@ -9,7 +9,7 @@ const hhmm = d => new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', min
 const PAY = { pix: 'Pix', cartao: 'Cartão', dinheiro: 'Dinheiro' };
 function beep() { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.setValueAtTime(.2, c.currentTime); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + .5); o.start(); o.stop(c.currentTime + .5); } catch (e) {} }
 
-if (sessionStorage.getItem('nc_demo')) start(); else { $('#gate').hidden = false; $('#enter').onclick = () => { sessionStorage.setItem('nc_demo', '1'); $('#gate').hidden = true; start(); }; }
+start();
 function start() {
   $('#app').hidden = false;
   document.querySelectorAll('.tabsn button').forEach(b => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('.tabsn button').forEach(x => x.setAttribute('aria-selected', x === b)); $('#v-title').textContent = TITLES[view][0]; $('#v-help').textContent = TITLES[view][1]; draw(); $('#view').focus(); });

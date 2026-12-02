@@ -1,7 +1,4 @@
 .pn{background:#ECE9DF}
-.gate{min-height:calc(100dvh - 44px);background:var(--ouro);display:grid;place-items:center;padding:24px}
-.gate-card{max-width:440px;padding:28px 24px;transform:rotate(-1deg)}
-.gate-card h1{font-family:var(--disp);font-weight:400;font-size:56px;margin:6px 0;text-transform:uppercase;line-height:1}
 .ph{background:var(--tinta);color:var(--papel);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:6px 16px}
 .ph .logo{color:var(--ouro)}
 .tabsn{display:flex;gap:4px;flex-wrap:wrap}
@@ -47,4 +44,4 @@ td input[type=number]{width:88px;min-height:44px;padding:0 8px;border:2px solid 
 .fld{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
 .fld input{min-height:44px;padding:0 10px;border:2px solid var(--tinta);width:140px}
 @media print{body *{visibility:hidden}#print,#print *{visibility:visible}#print{position:absolute;left:0;top:0;width:80mm;font:14px monospace}}
-.gate[hidden],[hidden]{display:none!important}
+[hidden]{display:none!important}
