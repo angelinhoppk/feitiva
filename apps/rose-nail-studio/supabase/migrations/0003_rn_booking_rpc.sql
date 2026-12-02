@@ -143,7 +143,7 @@ create or replace function rn_book_core(p_key uuid, p_service uuid, p_profession
 returns jsonb language plpgsql volatile set search_path = public as $$
 declare
   s rn_services%rowtype; st rn_studio%rowtype; tz text; v_end timestamptz; v_range tstzrange; v_day date;
-  v_pros uuid[]; v_pro uuid; v_cust uuid; v_appt uuid; v_token text; v_status rn_appt_status; v_rep record; v_mod int;
+  v_pros uuid[]; v_elig uuid[]; v_pro uuid; v_cust uuid; v_appt uuid; v_token text; v_status rn_appt_status; v_rep record; v_mod int;
 begin
   select * into s from rn_services where id = p_service and archived_at is null;
   if not found then return jsonb_build_object('error', 'service_unavailable', 'message', 'Serviço indisponível.'); end if;
@@ -164,13 +164,24 @@ begin
 
   -- eligible professionals; "Qualquer profissional" rule: fewest pending+confirmed minutes booked that local day,
   -- then lowest sort, then id.
+  select coalesce(array_agg(p.id order by p.id), '{}') into v_elig from rn_professionals p
+    join rn_professional_services ps on ps.professional_id = p.id and ps.service_id = p_service
+   where p.active and (p_professional is null or p.id = p_professional);
+  -- Serialize competing bookings per professional (locks taken in id order: no lock-order deadlock). Without this two
+  -- overlapping inserts can deadlock on the exclusion constraint instead of one cleanly losing.
+  for v_pro in select u from unnest(v_elig) u order by u loop
+    perform pg_advisory_xact_lock(hashtextextended('rn_pro:' || v_pro::text, 0));
+  end loop;
+  if p_key is not null then   -- an identical retry that was waiting on the lock: return the first result
+    select r.appointment_id, r.token into v_rep from rn_idempotency_results r where r.key = p_key;
+    if found then return rn_booking_payload(v_rep.appointment_id, v_rep.token, true); end if;
+  end if;
   select coalesce(array_agg(x.id order by x.booked, x.sort, x.id), '{}') into v_pros from (
     select p.id, p.sort,
       case when p_professional is null then
         coalesce((select sum(a.duration_min) from rn_appointments a where a.professional_id = p.id and a.status in ('pending','confirmed')
                    and (a.start_at at time zone tz)::date = v_day), 0) else 0 end booked
-      from rn_professionals p join rn_professional_services ps on ps.professional_id = p.id and ps.service_id = p_service
-     where p.active and (p_professional is null or p.id = p_professional)) x;
+      from rn_professionals p where p.id = any (v_elig)) x;
   if cardinality(v_pros) = 0 then
     return jsonb_build_object('error', 'professional_unavailable', 'message', 'Profissional indisponível para este serviço.'); end if;
 
@@ -266,6 +277,7 @@ begin
   if v_pro <> a.professional_id and not exists (select 1 from rn_professionals p join rn_professional_services ps on ps.professional_id = p.id
       where p.id = v_pro and p.active and ps.service_id = a.service_id) then
     return jsonb_build_object('error', 'professional_unavailable', 'message', 'Profissional indisponível para este serviço.'); end if;
+  perform pg_advisory_xact_lock(hashtextextended('rn_pro:' || v_pro::text, 0));
   v_end := p_new_start + make_interval(mins => a.duration_min);
   v_range := tstzrange(p_new_start - make_interval(mins => a.buffer_before_min), v_end + make_interval(mins => a.buffer_after_min), '[)');
   v_day := (p_new_start at time zone tz)::date;
