@@ -26,7 +26,7 @@ await c.query(`update rn_studio set whatsapp = '+5511912345678', instagram = 'ro
 await c.end();
 
 const r = spawnSync('npx', ['vite', 'build', '--outDir', 'dist-e2e-public', '--emptyOutDir'], {
-  cwd: root, stdio: 'inherit',
+  cwd: root, stdio: 'inherit', shell: process.platform === 'win32', // npx is npx.cmd on Windows
   env: { ...process.env, VITE_SUPABASE_URL: E2E.restUrl, VITE_SUPABASE_ANON_KEY: E2E.anonKey, VITE_DATA_MODE: 'demo' },
 });
 process.exit(r.status ?? 1);

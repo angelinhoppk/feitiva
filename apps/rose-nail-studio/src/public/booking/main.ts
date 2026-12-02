@@ -178,7 +178,7 @@ function step5(): string {
     <div><dt>Serviço</dt><dd>${escapeHtml(s.name)} · ${formatDuration(s.duration_min)} · ${escapeHtml(formatPrice(s.price_cents, s.price_is_from))}${addonLines}</dd>${edit(1, 'serviço')}</div>
     <div><dt>Profissional</dt><dd>${escapeHtml(who)}</dd>${edit(2, 'profissional')}</div>
     <div><dt>Data e horário</dt><dd>${escapeHtml(formatLongDate(sl.start, tz))} · ${formatTime(sl.start, tz)}–${formatTime(end, tz)}</dd>${edit(3, 'data e horário')}</div>
-    <div><dt>Local</dt><dd>${escapeHtml(studio.address ?? 'Endereço a definir')}</dd></div>
+    ${studio.address && !/definir|exemplo/i.test(studio.address) ? `<div><dt>Local</dt><dd>${escapeHtml(studio.address)}</dd></div>` : ''}
     <div><dt>Seus dados</dt><dd>${escapeHtml(st.name)}<br>${escapeHtml(maskPhone(st.phone))}${st.email ? `<br>${escapeHtml(st.email)}` : ''}${st.note ? `<br><span class="muted">${escapeHtml(st.note)}</span>` : ''}</dd>${edit(4, 'seus dados')}</div>
     <div><dt>Total</dt><dd class="total">${escapeHtml(t.label)}</dd></div></dl>
     ${t.from ? '<p class="notice">Valor a partir de — o valor final é combinado no atendimento.</p>' : ''}
@@ -240,7 +240,7 @@ async function renderDone() {
       <div><dt>Serviço</dt><dd>${escapeHtml(b.service_name)}${st.done!.addonText ? `<br><span class="muted">Adicionais pedidos: ${escapeHtml(st.done!.addonText)} (valor combinado no atendimento)</span>` : ''}</dd></div>
       <div><dt>Profissional</dt><dd>${escapeHtml(clean(b.professional_name))}</dd></div>
       <div><dt>Quando</dt><dd>${escapeHtml(formatLongDate(b.start_at, zone))} · ${formatTime(b.start_at, zone)}–${formatTime(b.end_at, zone)}</dd></div>
-      <div><dt>Local</dt><dd>${escapeHtml(b.studio_address ?? 'Endereço a definir')}</dd></div>
+      ${b.studio_address && !/definir|exemplo/i.test(b.studio_address) ? `<div><dt>Local</dt><dd>${escapeHtml(b.studio_address)}</dd></div>` : ''}
       <div><dt>Valor</dt><dd>${escapeHtml(price)}</dd></div>
       <div><dt>Política</dt><dd>Cancelamento até ${b.cancel_window_h} h antes e remarcação até ${b.reschedule_window_h} h antes, pelo link abaixo.</dd></div>
     </dl>

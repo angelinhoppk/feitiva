@@ -10,6 +10,8 @@ import { toast } from '../lib/toast';
 const base = import.meta.env.BASE_URL;
 const app = document.getElementById('app')!;
 const token = new URLSearchParams(location.hash.replace(/^#/, '')).get('t') ?? '';
+// a different private link pasted into the same tab only changes the hash: reload so the new token is read
+addEventListener('hashchange', () => location.reload());
 let b: Booking | null = null, whatsapp: string | null = null, horizon = 60;
 let avail: Avail | null = null, selDay: string | undefined, pick: string | undefined, idem = crypto.randomUUID(), msg = '';
 
@@ -29,7 +31,7 @@ function view() {
       <div><dt>Serviço</dt><dd>${escapeHtml(b.service_name)}</dd></div>
       <div><dt>Profissional</dt><dd>${escapeHtml(b.professional_name.replace(/\s*\(exemplo\)/i, ''))}</dd></div>
       <div><dt>Quando</dt><dd>${escapeHtml(formatLongDate(b.start_at, zone))} · ${formatTime(b.start_at, zone)}–${formatTime(b.end_at, zone)}</dd></div>
-      <div><dt>Local</dt><dd>${escapeHtml(b.studio_address ?? 'Endereço a definir')}</dd></div>
+      ${b.studio_address && !/definir|exemplo/i.test(b.studio_address) ? `<div><dt>Local</dt><dd>${escapeHtml(b.studio_address)}</dd></div>` : ''}
       <div><dt>Valor</dt><dd>${escapeHtml(price)}</dd></div></dl>
     ${actions}<div id="resched" tabindex="-1"></div>
     <p class="small muted">Nenhum pagamento é cobrado pelo site.${b.is_sample ? ' Projeto conceito: agendamento de exemplo.' : ''}</p><p><a href="${base}agendar/">Fazer um novo agendamento</a></p></div>`;
