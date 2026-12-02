@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helena Duarte · Psicóloga (demonstração da Feitiva)</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Consultório de psicologia · demonstração da Feitiva">
+<meta property="og:description" content="Peça um horário de teste e veja chegar no painel.">
+<meta property="og:image" content="https://demo-psi.feitiva.com.br/og.jpg">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<style>
+:root{--creme:#f7f8f6;--papel:#fff;--verde:#1f3d2f;--verde2:#2f5a45;--salvia:#e3ece6;--terra:#b8643f;--tinta:#1c2420;--muted:#5d6a63;--linha:#e2e6e2}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--creme);color:var(--tinta);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3,p{margin:0}a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(18px,5vw,40px)}
+.demo{background:#1c2420;color:#e9efe9;font-size:13px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;padding:8px clamp(18px,5vw,40px)}.demo a{color:#f3c9a9;font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:20px;padding-bottom:20px;flex-wrap:wrap}
+.brand{font:400 26px/1.1 Georgia,serif;color:var(--verde);text-decoration:none}.brand small{display:block;font:600 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--verde);color:#fff;border:0;font:600 16px system-ui;text-decoration:none;cursor:pointer}.btn:hover{background:var(--verde2)}
+.btn.ghost{background:transparent;color:var(--verde);box-shadow:inset 0 0 0 1.5px var(--verde)}
+:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+.hero{padding:40px 0 56px}.eyebrow{font-size:14px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--terra);margin-bottom:12px}
+.hero h1{font:400 clamp(34px,6vw,58px)/1.1 Georgia,serif;color:var(--verde);max-width:17ch;margin-bottom:18px}.lead{font-size:19px;max-width:48ch;margin-bottom:26px;color:#33403b}
+.band{background:var(--papel);border-block:1px solid var(--linha);padding:56px 0}
+h2{font:400 clamp(28px,4vw,38px)/1.15 Georgia,serif;color:var(--verde);margin-bottom:14px}
+.cards{display:grid;gap:14px}.cards article{background:var(--creme);border:1px solid var(--linha);border-radius:18px;padding:22px}.cards h3{font:400 21px Georgia,serif;color:var(--verde);margin-bottom:6px}
+.two{display:grid;gap:28px}
+form{display:grid;gap:14px;background:var(--creme);border:1px solid var(--linha);border-radius:22px;padding:24px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input,select{font:400 16px system-ui;padding:12px 14px;border:1.5px solid #c9d1cb;border-radius:12px;background:#fff;color:var(--tinta);min-height:48px;width:100%}
+.slots{display:flex;flex-wrap:wrap;gap:8px}.slots button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #c9d1cb;background:#fff;font:600 15px system-ui;cursor:pointer}.slots button[aria-pressed=true]{background:var(--verde);color:#fff;border-color:var(--verde)}
+.err{color:#a33a1c;font-size:14px;min-height:1em}.muted{color:var(--muted);font-size:15px}
+.tip{margin-top:16px;background:var(--salvia);border-radius:14px;padding:14px 16px;font-size:15px}
+.ok{background:var(--salvia);border-radius:22px;padding:28px;display:grid;gap:12px}.ok h3{font:400 28px Georgia,serif;color:var(--verde)}
+.foot{display:grid;gap:6px;padding:28px 0 40px;font-size:14px;color:var(--muted)}
+@media(min-width:860px){.cards{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr 1.15fr;gap:56px}}
+</style>
+</head>
+<body>
+<div class="demo"><span>Demonstração da Feitiva · profissional fictícia · o que você digitar fica só neste navegador</span><a href="https://feitiva.com.br/#contato">Quero um sistema assim</a></div>
+<header class="top wrap"><a class="brand" href="#">Helena Duarte<small>Psicóloga e Neuropsicóloga · CRP 00/00000</small></a><a class="btn ghost" href="/">Abrir o painel</a></header>
+<main>
+<section class="hero wrap"><p class="eyebrow">Atendimento online</p><h1>Um espaço para falar com calma sobre o que pesa.</h1><p class="lead">Psicoterapia individual, de casal e avaliação neuropsicológica, por videochamada. Escolha um horário e receba a confirmação pelo WhatsApp.</p><a class="btn" href="#horario">Pedir um horário</a></section>
+<section class="band"><div class="wrap"><h2>Atendimentos</h2><div class="cards" id="svcs"></div></div></section>
+<section id="horario" class="wrap" style="padding:56px clamp(18px,5vw,40px)"><div class="two">
+  <div><h2>Pedir horário</h2><p>Os horários livres vêm direto da agenda do painel: respeitam expediente, bloqueios, antecedência e intervalo entre sessões.</p>
+  <p class="tip">Teste: faça um pedido e depois <a href="/">abra o painel</a>. Ele aparece no início como “Nova solicitação pelo site”, esperando confirmação.</p></div>
+  <form id="f" novalidate>
+    <label>Atendimento<select id="svc"></select></label>
+    <label>Dia<input type="date" id="day"></label>
+    <div><b style="font-size:15px">Horário</b><div class="slots" id="slots" role="group" aria-label="Horários livres"></div><p class="muted" id="noslot" hidden>Sem horários livres neste dia. Escolha outro.</p></div>
+    <label>Seu nome<input id="name" maxlength="80" autocomplete="off" placeholder="Nome de teste"></label>
+    <label>WhatsApp com DDD<input id="phone" inputmode="tel" maxlength="16" autocomplete="off" placeholder="(11) 90000-0000"></label>
+    <label>E-mail (opcional)<input id="email" type="email" maxlength="120" autocomplete="off"></label>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" type="submit">Enviar pedido</button>
+  </form>
+  <div class="ok" id="ok" hidden><h3>Pedido enviado!</h3><p id="okt"></p><p><a class="btn" href="/">Ver o pedido chegando no painel</a></p></div>
+</div></section>
+</main>
+<footer class="wrap foot"><span>Helena Duarte é uma profissional fictícia. Site e painel feitos pela <a href="https://feitiva.com.br">Feitiva</a>.</span><span>Este site não substitui atendimento de urgência. Em crise, ligue 188 (CVV).</span></footer>
+<script src="/demo-db.js?v=1"></script>
+<script>
+(() => {
+  const D = DemoDB, $ = s => document.querySelector(s);
+  const brl = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const svcs = D.db().services.filter(s => s.active).sort((a, b) => a.sort - b.sort);
+  $('#svcs').innerHTML = svcs.map(s => `<article><h3>${s.name}</h3><p>${s.description || ''}</p><p class="muted">${s.duration_minutes ? s.duration_minutes + ' min · ' : ''}${s.price_cents != null ? brl(s.price_cents) : ''}${s.public_booking ? '' : ' · agendada pelo WhatsApp'}</p></article>`).join('');
+  $('#svc').innerHTML = svcs.filter(s => s.public_booking).map(s => `<option value="${s.code}">${s.name}</option>`).join('');
+  const day = $('#day'); day.min = D.addDays(D.todayLocal(), 0); day.max = D.addDays(D.todayLocal(), D.db().practice_settings[0].booking_horizon_days);
+  let chosen = null;
+  function load() {
+    chosen = null; let list = [];
+    try { list = D.RPC.get_available_slots({ p_service: $('#svc').value, p_date: day.value }); } catch (e) {}
+    $('#slots').innerHTML = list.map(s => `<button type="button" data-s="${s.starts_at}" aria-pressed="false">${D.localParts(s.starts_at).time}</button>`).join('');
+    $('#noslot').hidden = !!list.length;
+  }
+  // primeiro dia útil com horário livre
+  for (let i = 1; i < 20; i++) { day.value = D.addDays(D.todayLocal(), i); try { if (D.RPC.get_available_slots({ p_service: $('#svc').value, p_date: day.value }).length) break; } catch (e) {} }
+  load(); day.addEventListener('change', load); $('#svc').addEventListener('change', load);
+  $('#slots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; chosen = b.dataset.s; document.querySelectorAll('#slots button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  $('#f').addEventListener('submit', e => {
+    e.preventDefault(); const err = $('#err'); err.textContent = '';
+    const name = $('#name').value.trim(), phone = $('#phone').value.replace(/\D/g, '');
+    if (!chosen) return err.textContent = 'Escolha um horário.';
+    if (name.length < 2) return err.textContent = 'Escreva seu nome.';
+    if (phone.length < 10 || phone.length > 11) return err.textContent = 'Informe o WhatsApp com DDD.';
+    try { D.publicBooking({ name, phone, email: $('#email').value.trim(), service: $('#svc').value, starts_at: chosen }); }
+    catch (x) { err.textContent = (x.message || '').replace(/^[A-Z_]+: /, '') || 'Não foi possível agendar.'; return load(); }
+    const L = D.localParts(chosen);
+    $('#f').hidden = true; $('#ok').hidden = false;
+    $('#okt').textContent = `${name.split(' ')[0]}, seu pedido para ${L.date.split('-').reverse().join('/')} às ${L.time} foi enviado. No sistema real, você recebe a confirmação pelo WhatsApp.`;
+  });
+})();
+</script>
+</body>
+</html>
