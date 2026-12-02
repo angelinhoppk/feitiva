@@ -1,5 +1,5 @@
 -- Rosé Nail Studio - status "arrived" (Chegou). Re-runnable.
--- Transitions: pending|confirmed -> arrived (from 2h before start); arrived -> completed | canceled (never no_show).
+-- Transitions: pending|confirmed -> arrived (from 2h before start); arrived -> completed | canceled | confirmed (undo of a wrong check-in; never no_show).
 -- An arrived appointment still occupies the professional (exclusion constraint, availability, conflict message, block warning).
 -- NOTE: the new enum value is never used as a literal in DDL here (unsafe in the same transaction); the exclusion
 -- predicate is written as "not terminal" instead, and the functions below are plpgsql/sql bodies resolved at run time.
@@ -35,7 +35,7 @@ begin
     ok := case old.status
       when 'pending'   then new.status in ('confirmed','canceled','arrived')
       when 'confirmed' then new.status in ('completed','canceled','no_show','arrived')
-      when 'arrived'   then new.status in ('completed','canceled')       -- no_show is impossible once the client is here
+      when 'arrived'   then new.status in ('completed','canceled','confirmed')   -- no_show is impossible once the client is here; ->confirmed undoes a wrong check-in
       else new.status = 'confirmed' and coalesce(current_setting('rn.reopen', true), '') = 'on'
     end;
     if not ok then

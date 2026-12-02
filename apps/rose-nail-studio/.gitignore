@@ -6,3 +6,6 @@ dist/
 test-results/screenshots/
 playwright-report/
 *.log
+.local/
+test-results/
+playwright-report/

@@ -27,13 +27,14 @@ describe('status arrived (Chegou)', () => {
     const a = await insertAppt(c, { pro: pro1, svc, customer: cust, start: await PAST() });
     expect((await rpc(owner, `rn_set_status($1,'arrived')`, [a])).ok.status).toBe('arrived');
     expect((await rpc(owner, `rn_set_status($1,'no_show')`, [a])).error).toBe('P0001');
-    expect((await rpc(owner, `rn_set_status($1,'confirmed')`, [a])).error).toBe('P0001'); // not terminal, no reopen
+    expect((await rpc(staff1, `rn_set_status($1,'confirmed')`, [a])).ok.status).toBe('confirmed'); // undo of a wrong check-in (staff allowed)
+    expect((await rpc(owner, `rn_set_status($1,'arrived')`, [a])).ok.status).toBe('arrived');
     expect((await rpc(owner, `rn_set_status($1,'completed')`, [a])).ok.status).toBe('completed');
     const p = await insertAppt(c, { pro: pro1, svc, customer: cust, start: await at(c, '2020-01-08', '10:00'), status: 'pending' });
     expect((await rpc(owner, `rn_set_status($1,'arrived')`, [p])).ok.status).toBe('arrived');
     expect((await rpc(owner, `rn_set_status($1,'canceled')`, [p])).ok.status).toBe('canceled');
     const ev = (await c.query(`select to_status from rn_appointment_events where appointment_id=$1 and event='status_changed' order by id`, [a])).rows;
-    expect(ev.map((e) => e.to_status)).toEqual(['arrived', 'completed']);
+    expect(ev.map((e) => e.to_status)).toEqual(['arrived', 'confirmed', 'arrived', 'completed']);
   });
   it('only from 2h before the start; terminal states cannot arrive', async () => {
     const far = await insertAppt(c, { pro: pro1, svc, customer: cust, start: await at(c, day, '10:00') });
