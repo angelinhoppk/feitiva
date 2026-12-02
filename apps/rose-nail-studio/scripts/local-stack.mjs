@@ -102,7 +102,7 @@ export async function startStack({ reset = true } = {}) {
     env: { ...process.env, PGRST_DB_URI: dbUrl(), PGRST_DB_SCHEMAS: 'public', PGRST_DB_ANON_ROLE: 'anon', PGRST_JWT_SECRET: LOCAL_JWT_SECRET,
       PGRST_SERVER_HOST: '127.0.0.1', PGRST_SERVER_PORT: String(REST_PORT), PGRST_DB_POOL: '5', PGRST_LOG_LEVEL: 'warn' } });
   const server = http.createServer(async (req, res) => {
-    const cors = { 'access-control-allow-origin': req.headers.origin ?? '*', 'access-control-allow-headers': 'authorization,apikey,content-type,x-client-info,prefer,accept-profile,content-profile,x-upsert,range,cache-control',
+    const cors = { 'access-control-allow-origin': req.headers.origin ?? '*', 'access-control-allow-headers': req.headers['access-control-request-headers'] ?? '*',
       'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS', 'access-control-expose-headers': 'content-range', 'access-control-max-age': '600' };
     try {
       const url = new URL(req.url, 'http://x'); const path = url.pathname;
@@ -143,6 +143,7 @@ export async function startStack({ reset = true } = {}) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--print-anon-key')) { process.stdout.write(anonKey()); process.exit(0); }
   const s = await startStack({ reset: process.argv.includes('--reset') });
   console.log(`local stack on ${s.url} (db ${DB}); users owner@exemplo.test / equipe@exemplo.test; anon key: ${anonKey()}`);
 }

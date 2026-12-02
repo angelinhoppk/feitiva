@@ -8,3 +8,7 @@ playwright-report/
 *.log
 .local/
 test-results/.playwright/
+dist-e2e/
+dist-e2e/
+dist-e2e-public/
+test-results/.playwright-public/

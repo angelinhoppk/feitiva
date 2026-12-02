@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import { TZ } from './db';
 
-export async function mkUser(c: pg.Client, role: 'owner' | 'staff', name = role): Promise<string> {
+export async function mkUser(c: pg.Client, role: 'owner' | 'staff', name: string = role): Promise<string> {
   const id = randomUUID();
   await c.query('insert into auth.users (id, email) values ($1, $2)', [id, `${name}-${id.slice(0, 6)}@exemplo.test`]);
   await c.query('insert into rn_members (user_id, role, display_name) values ($1, $2, $3)', [id, role, name]);
