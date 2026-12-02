@@ -65,3 +65,21 @@ owner@exemplo.test / equipe@exemplo.test com senhas vindas do ambiente; precisa 
 - Desfazer (toast de 8 s): disponível ao marcar chegada e, para a dona, após concluir/faltou/cancelar um atendimento que estava confirmado; volta para "confirmado".
 - Stack local (`scripts/local-stack.mjs`): Postgres local (migrations + seed) + PostgREST real (binário do GitHub, `POSTGREST_BIN`, padrão `/opt/pgrst/postgrest`) + shim mínimo de auth e storage na porta 54321. O PostgREST valida JWT HS256 assinado com um segredo local descartável (claims `role` + `sub`), então a RLS roda de verdade. Usuários locais: `owner@exemplo.test` / `equipe@exemplo.test` (senhas de teste no script, só locais). O shim de storage não aplica as policies do Supabase: só confere dono via `rn_is_owner()`, tipo e 5 MB.
 - E2E do painel: `npm run e2e:painel` (usa o Chrome do sistema; defina `CHROME_PATH` se necessário). Screenshots em `test-results/screenshots/painel-*`.
+
+## Site público, agendamento e e2e (T8-T10)
+Páginas: início, serviços, galeria (lightbox por teclado + créditos das fotos), estúdio e contato (WhatsApp com mensagem pronta), dúvidas e políticas
+(placeholders `[A DEFINIR PELA DONA]`), privacidade, `agendar/` (serviço + adicionais, profissional ou "Qualquer profissional", data/horário, dados, revisão,
+confirmação) e `agendamento/#t=TOKEN` (ver, remarcar, cancelar; o token fica no fragmento da URL). Identidade v2: `src/styles/tokens.css`, `base.css`, `public.css`;
+fontes Fraunces + Instrument Sans autohospedadas em `public/fonts` (licença OFL ao lado). Fotos: `public/img/pNN-{480,800,1200}.webp` (ImageMagick a partir de
+/home/claude/imgdl), créditos em `src/lib/photos.ts` e na página da galeria.
+- `supabase/seed_menu.sql` (depois de `seed.sql`): cardápio de exemplo Mãos/Pés/Alongamentos/Nail art; arquiva os serviços genéricos antigos.
+- Adicionais (spray secante etc.) são só preço, em `src/lib/menu.ts`: a RPC reserva um serviço; os adicionais vão na observação do agendamento e não mudam o tempo reservado.
+- SEO: título, descrição, canonical, OG por página; tudo `noindex` até `VITE_INDEXABLE=true` (origem do canonical: `VITE_SITE_ORIGIN`, padrão https://feitiva.com.br); `robots.txt` e `sitemap.xml` para `/apps/rose-nail-studio/`; `agendamento/` e `painel/` sempre noindex. Sem JSON-LD (dados não verificados).
+
+### E2E público (PostgREST real, RLS real)
+1. Postgres local em 127.0.0.1:5432 (postgres/postgres). 2. Binário do PostgREST (github.com/PostgREST/PostgREST/releases, testado com v12.2.3, linux-static-x64) em
+`POSTGREST_BIN` (padrão `/home/claude/tools/rnrest/rnrest`). 3. Chrome: Playwright baixa o Chromium de cdn.playwright.dev (pode estar bloqueado); usa-se `CHROME_BIN` ou `/usr/bin/google-chrome`.
+```bash
+npm run e2e:public     # recria o banco rn_e2e (shim + migrations + seeds), builda para dist-e2e-public, sobe PostgREST (:3001, prefixo /rest/v1) e o app (:4174)
+```
+Segredos locais descartáveis (JWT HS256 de teste) em `scripts/e2e-env.mjs`; nada disso vai para o bundle além da anon key local. Capturas em `test-results/screenshots/`.
