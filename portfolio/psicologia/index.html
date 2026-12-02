@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helena Duarte · Psicóloga (demonstração da Feitiva)</title>
+<meta name="description" content="Demonstração da Feitiva: site de consultório de psicologia com pedido de horário e painel com agenda, pacientes, anotações e financeiro. Profissional fictícia.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Consultório de psicologia · demonstração da Feitiva">
+<meta property="og:description" content="Peça um horário de teste e veja chegar na agenda do painel.">
+<meta property="og:image" content="https://feitiva.com.br/portfolio/psicologia/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%2324433a'/%3E%3Ctext x='50%25' y='58%25' dominant-baseline='middle' text-anchor='middle' fill='%23f6f1ea' font-family='Georgia' font-size='32'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="psi.css?v=1">
+</head>
+<body>
+<div class="demo"><span>Demonstração da Feitiva · profissional fictícia · o que você digitar fica só neste navegador</span><a href="/#contato">Quero um sistema assim</a></div>
+
+<header class="top wrap">
+  <a class="brand" href="#">Helena Duarte<small>Psicóloga · CRP 00/00000</small></a>
+  <nav><a href="#sobre">Sobre</a><a href="#atendimento">Atendimento</a><a class="btn sm" href="#horario">Pedir horário</a><a class="lnk" href="painel/">Painel</a></nav>
+</header>
+
+<main>
+<section class="hero wrap">
+  <div>
+    <p class="eyebrow">Psicoterapia para adultos · presencial e online</p>
+    <h1>Um espaço para falar com calma sobre o que pesa.</h1>
+    <p class="lead">Atendimento individual, com escuta cuidadosa e sigilo. Você escolhe o melhor horário e recebe a confirmação pelo WhatsApp.</p>
+    <p><a class="btn" href="#horario">Pedir um horário</a></p>
+  </div>
+  <div class="hero-card" aria-hidden="true"><span>Sessões de 50 minutos</span><strong>Segunda a sexta</strong><span>8h às 20h</span></div>
+</section>
+
+<section id="sobre" class="band"><div class="wrap two">
+  <h2>Sobre</h2>
+  <div><p>Sou psicóloga clínica e atendo adultos em psicoterapia individual. Trabalho com questões como ansiedade, luto, mudanças de vida e relações no trabalho e na família.</p>
+  <p class="muted">Texto de exemplo. No site real, entram a história, a formação e a abordagem da profissional.</p></div>
+</div></section>
+
+<section id="atendimento" class="wrap">
+  <h2>Como é o atendimento</h2>
+  <div class="cards">
+    <article><h3>Presencial</h3><p>Consultório em São Paulo, perto do metrô. Ambiente reservado.</p></article>
+    <article><h3>Online</h3><p>Por videochamada, de onde você estiver, com o mesmo sigilo.</p></article>
+    <article><h3>Primeira conversa</h3><p>Na primeira sessão a gente entende o que te trouxe e combina a frequência.</p></article>
+  </div>
+</section>
+
+<section id="horario" class="band"><div class="wrap two">
+  <div><h2>Pedir horário</h2><p>Escolha um horário livre. O pedido chega no painel e a confirmação é feita pela psicóloga.</p>
+  <p class="tip">Teste: faça um pedido e depois <a href="painel/">abra o painel</a>. Ele aparece como “pedido do site”, esperando confirmação.</p></div>
+  <form id="f" novalidate>
+    <label>Seu nome<input name="name" required maxlength="60" autocomplete="off" placeholder="Nome de teste"></label>
+    <label>WhatsApp<input name="phone" required inputmode="tel" maxlength="16" autocomplete="off" placeholder="(11) 90000-0000"></label>
+    <fieldset><legend>Modalidade</legend><label class="r"><input type="radio" name="mode" value="presencial" checked> Presencial</label><label class="r"><input type="radio" name="mode" value="online"> Online</label></fieldset>
+    <label>Horário<select name="start" id="slots" required></select></label>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" type="submit">Enviar pedido</button>
+  </form>
+  <div id="ok" class="ok" hidden><h3>Pedido enviado!</h3><p id="ok-t"></p><p><a class="btn" href="painel/">Ver o pedido chegando no painel</a></p></div>
+</div></section>
+</main>
+
+<footer class="wrap foot"><span>Helena Duarte é uma profissional fictícia. Site e painel feitos pela <a href="/">Feitiva</a>.</span><span>Este site não substitui atendimento de urgência. Em crise, ligue 188 (CVV).</span></footer>
+
+<script src="demo.js?v=1"></script>
+<script>
+(() => {
+  const s = PSI.load(), sel = document.getElementById('slots');
+  const fmt = k => new Date(k).toLocaleString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  sel.innerHTML = PSI.freeSlots(s).map(k => `<option value="${k}">${fmt(k)}</option>`).join('');
+  document.getElementById('f').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target, name = f.name.value.trim(), phone = f.phone.value.trim(), digits = phone.replace(/\D/g, '');
+    const err = document.getElementById('err');
+    if (name.length < 2) { err.textContent = 'Escreva seu nome.'; return f.name.focus(); }
+    if (digits.length < 10 || digits.length > 11) { err.textContent = 'Informe o WhatsApp com DDD.'; return f.phone.focus(); }
+    const st = PSI.load();
+    if (st.sessions.some(x => x.start === f.start.value && x.status !== 'cancelada')) { err.textContent = 'Esse horário acabou de ser ocupado. Escolha outro.'; return; }
+    st.sessions.push({ id: PSI.uid(), pid: null, name, phone, start: f.start.value, mode: f.mode.value, price: 180, source: 'site', status: 'pendente', paid: false, note: '' });
+    PSI.save(st);
+    f.hidden = true; const ok = document.getElementById('ok'); ok.hidden = false;
+    document.getElementById('ok-t').textContent = `${name.split(' ')[0]}, seu pedido para ${fmt(f.start.value)} foi enviado. No sistema real, você recebe a confirmação pelo WhatsApp.`;
+    ok.querySelector('a').focus();
+  });
+})();
+</script>
+</body>
+</html>
