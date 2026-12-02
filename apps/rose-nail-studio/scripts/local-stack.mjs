@@ -78,10 +78,22 @@ async function storage(req, res, path, url) {
   if (!claims?.sub || claims.role !== 'authenticated' || !(await isOwner(claims.sub)))
     return send(res, 403, { statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' });
   if ((req.method === 'POST' || req.method === 'PUT') && m) {
-    const type = String(req.headers['content-type'] ?? '').split(';')[0];
+    const raw = await readBody(req).catch(() => null);
+    if (!raw) return send(res, 413, { statusCode: '413', error: 'Payload too large', message: 'The object exceeded the maximum allowed size' });
+    // supabase-js sends multipart/form-data (file part) for Blob/File bodies, or the raw body with its own content-type
+    let type = String(req.headers['content-type'] ?? '').split(';')[0], body = raw;
+    const bm = String(req.headers['content-type'] ?? '').match(/boundary=(.+)$/);
+    if (bm) {                                                      // pick the part that carries the file (it has a filename)
+      const sep = Buffer.from('--' + bm[1]); type = ''; body = Buffer.alloc(0);
+      for (let at = raw.indexOf(sep); at >= 0;) {
+        const hdrEnd = raw.indexOf('\r\n\r\n', at), next = raw.indexOf(sep, hdrEnd); if (hdrEnd < 0 || next < 0) break;
+        const hdr = raw.subarray(at, hdrEnd).toString();
+        if (/filename=/i.test(hdr)) { type = (hdr.match(/content-type:\s*([^\r\n;]+)/i)?.[1] ?? '').trim(); body = raw.subarray(hdrEnd + 4, next - 2); break; }
+        at = next;
+      }
+    }
     if (!Object.values(MIME).includes(type)) return send(res, 415, { statusCode: '415', error: 'invalid_mime_type', message: 'mime type ' + type + ' is not supported' });
-    const body = await readBody(req).catch(() => null);
-    if (!body || body.length > 5242880) return send(res, 413, { statusCode: '413', error: 'Payload too large', message: 'The object exceeded the maximum allowed size' });
+    if (body.length > 5242880) return send(res, 413, { statusCode: '413', error: 'Payload too large', message: 'The object exceeded the maximum allowed size' });
     const f = resolve(STORE, decodeURIComponent(m[1]));
     if (!f.startsWith(STORE)) return send(res, 400, { error: 'bad path' });
     mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, body);

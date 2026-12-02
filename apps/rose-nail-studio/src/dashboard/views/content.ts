@@ -3,8 +3,9 @@ import { h } from '../lib/dom';
 import { banner, btn, confirmDialog, empty, errMsg, field, load, select, setFieldError, toast, toastError } from '../lib/ui';
 import { phoneDigits } from '../../lib/format';
 import type { Route } from '../router';
+import { TYPES, validateUpload } from '../lib/upload';
 
-const BUCKET = 'rn-gallery', MAX = 5 * 1024 * 1024, TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const BUCKET = 'rn-gallery';
 interface Item { id: string; storage_path: string; alt: string; category: string | null; width: number; height: number; sort: number; visible: boolean; is_sample: boolean }
 const POLICIES: [string, string][] = [['lateness', 'Atraso'], ['cancel', 'Cancelamento'], ['reschedule', 'Remarcação'], ['prep', 'Preparação para o atendimento'], ['deposit', 'Sinal / pagamento']];
 
@@ -14,17 +15,6 @@ export async function contentView(root: HTMLElement, _r: Route) {
     return h('div', { class: 'stack' }, uploadForm(items, draw), gallerySection(items, draw), studioForm(draw));
   });
   await draw();
-}
-
-/** pure validation, also unit-tested */
-export function validateUpload(file: { type: string; size: number } | undefined, alt: string): { file?: string; alt?: string } {
-  const e: { file?: string; alt?: string } = {};
-  if (!file) e.file = 'Escolha uma imagem.';
-  else if (!(file.type in TYPES)) e.file = 'Formato não aceito. Envie JPG, PNG ou WebP.';
-  else if (file.size > MAX) e.file = 'A imagem passa de 5 MB. Reduza e tente de novo.';
-  else if (file.size === 0) e.file = 'O arquivo está vazio.';
-  const a = alt.trim(); if (a.length < 5) e.alt = 'Descreva a imagem em pelo menos 5 caracteres (texto alternativo).'; else if (a.length > 200) e.alt = 'Use no máximo 200 caracteres.';
-  return e;
 }
 
 function uploadForm(items: Item[], done: () => void) {

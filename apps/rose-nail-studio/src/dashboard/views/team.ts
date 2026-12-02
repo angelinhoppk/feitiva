@@ -3,7 +3,7 @@ import { C, q, reloadPros, rpc, supabase, type Pro } from '../lib/ctx';
 import { h, icon } from '../lib/dom';
 import { KIND_LABEL, fetchBlocks } from '../lib/appts';
 import { banner, btn, empty, errMsg, field, load, openPanel, select, setFieldError, toast, toastError, confirmDialog } from '../lib/ui';
-import { WEEKDAYS, addDays, toMin, todayKey, zonedToUtc } from '../lib/time';
+import { WEEKDAYS, addDays, hhmm, toMin, todayKey, zonedToUtc } from '../lib/time';
 import type { Route } from '../router';
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -142,7 +142,7 @@ function weekly(rows: Rule[], withKind: boolean) {
           h('span', { 'aria-hidden': 'true' }, 'às'), h('input', { type: 'time', value: r.ends, 'aria-label': lab('fim'), on: { change: (e: Event) => { r.ends = (e.target as HTMLInputElement).value; } } }),
           h('button', { type: 'button', class: 'btn btn--ghost btn--icon', 'aria-label': `Remover intervalo de ${WEEKDAYS[wd]}`, on: { click: () => { state.splice(state.indexOf(r), 1); draw(); } } }, icon('x')));
       }) : h('p', { class: 'muted small' }, 'Fechado'),
-        h('button', { type: 'button', class: 'btn btn--ghost btn--sm', on: { click: () => { state.push({ weekday: wd, starts: '09:00', ends: '18:00', kind: 'work' }); draw(); } } }, '+ Adicionar intervalo'));
+        h('button', { type: 'button', class: 'btn btn--ghost btn--sm', on: { click: () => { const end = mine.map((r) => toMin(r.ends)).sort((a, b) => b - a)[0]; const a = end === undefined ? 9 * 60 : Math.min(end, 22 * 60); state.push({ weekday: wd, starts: hhmm(a), ends: end === undefined ? '18:00' : hhmm(a + 60), kind: 'work' }); draw(); } } }, '+ Adicionar intervalo'));
     }), err);
   };
   draw();

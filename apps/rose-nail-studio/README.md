@@ -56,3 +56,12 @@ Linhas de exemplo só entram enquanto `rn_studio.is_sample = true` (modo demonst
 ## Dados de exemplo
 `supabase/seed.sql` (idempotente, tudo `is_sample`, galeria oculta até haver imagens) e `scripts/seed-users.mjs` (cria
 owner@exemplo.test / equipe@exemplo.test com senhas vindas do ambiente; precisa da service role, só local/aprovado).
+
+## Painel (T11-T13) e execução local sem Supabase remoto
+
+- Telas (`/painel/`, rotas por hash em `/painel/app/#/...`): Visão geral, Agenda (dia/semana/lista mobile, filtros, detalhe com ações rápidas, novo agendamento com conflito, remarcar, bloquear), Clientes, Serviços, Profissionais e horários, Galeria e conteúdo, Financeiro, Relatórios.
+- Papéis: a dona vê tudo; a equipe vê Visão geral, Agenda e Clientes (só os próprios) e Serviços somente leitura. O menu esconde o resto, mas quem impede de verdade é o banco (RLS + RPCs com `42501`); a interface trata `42501` com mensagem amigável.
+- Status "Chegou" (`arrived`, migration `0006_rn_arrived.sql`): pendente/confirmado -> chegou (a partir de 2 h antes) -> concluído, cancelado ou confirmado (desfaz check-in errado). Nunca vai para "não compareceu". Continua ocupando o horário da profissional.
+- Desfazer (toast de 8 s): disponível ao marcar chegada e, para a dona, após concluir/faltou/cancelar um atendimento que estava confirmado; volta para "confirmado".
+- Stack local (`scripts/local-stack.mjs`): Postgres local (migrations + seed) + PostgREST real (binário do GitHub, `POSTGREST_BIN`, padrão `/opt/pgrst/postgrest`) + shim mínimo de auth e storage na porta 54321. O PostgREST valida JWT HS256 assinado com um segredo local descartável (claims `role` + `sub`), então a RLS roda de verdade. Usuários locais: `owner@exemplo.test` / `equipe@exemplo.test` (senhas de teste no script, só locais). O shim de storage não aplica as policies do Supabase: só confere dono via `rn_is_owner()`, tipo e 5 MB.
+- E2E do painel: `npm run e2e:painel` (usa o Chrome do sistema; defina `CHROME_PATH` se necessário). Screenshots em `test-results/screenshots/painel-*`.

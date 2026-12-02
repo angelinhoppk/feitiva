@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "test": "vitest run tests/unit tests/db",
     "test:db": "vitest run tests/db",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:painel": "playwright test -c playwright.config.ts",
+    "e2e:public": "node scripts/e2e-prepare.mjs && playwright test -c playwright.public.config.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0"
