@@ -80,7 +80,7 @@ function drawCart(errs = {}, banner = '') {
   ${f('notes', 'Observações', `<textarea id="f-notes" name="notes" maxlength="200">${esc(form.notes)}</textarea>`)}
   <div class="sum"><div><span>Itens</span><span>${brl(T.s)}</span></div>${ent ? `<div><span>Entrega${form.zone && form.zone !== '__fora' ? ' · ' + esc(form.zone) : ''}</span><span>${T.fee || form.zone ? brl(T.fee) : '—'}</span></div>` : ''}<div class="t"><span>Total</span><b>${brl(T.t)}</b></div></div>
   <button class="send" type="submit">Enviar pedido · ${brl(T.t)}</button>
-  <p class="note">Ao enviar, o pedido entra no painel da loja e o WhatsApp abre com a mensagem pronta. É uma demonstração: use nome e endereço de teste, porque os pedidos ficam visíveis no painel aberto e somem todo dia. Nada é cobrado nem entregue.</p></form>`;
+  <p class="note">Ao enviar, o pedido entra no painel da loja e o WhatsApp abre com a mensagem pronta. É uma demonstração: use nome e endereço de teste, porque os pedidos ficam visíveis no painel aberto e somem a cada hora. Nada é cobrado nem entregue.</p></form>`;
   const first = sin.querySelector('.bad input, .bad select'); if (first) first.focus();
 }
 function readForm() { const fd = new FormData($('#form')); for (const k of ['mode', 'zone', 'address', 'name', 'phone', 'payment', 'change', 'notes']) if (fd.has(k)) form[k] = String(fd.get(k)).trim(); }

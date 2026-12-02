@@ -15,7 +15,7 @@ function start() {
   document.querySelectorAll('.tabsn button').forEach(b => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('.tabsn button').forEach(x => x.setAttribute('aria-selected', x === b)); $('#v-title').textContent = TITLES[view][0]; $('#v-help').textContent = TITLES[view][1]; draw(); $('#view').focus(); });
   $('#snd').onclick = () => { sound = !sound; $('#snd').setAttribute('aria-pressed', sound); $('#snd').textContent = 'Som de pedido novo: ' + (sound ? 'ligado' : 'desligado'); if (sound) beep(); };
   $('#loja').onclick = async () => { await run(() => ncApi.rpc('nc_set_store', { p_open: !store.is_open, p_opens: store.opens, p_closes: store.closes, p_prep: store.prep_min })); };
-  ncApi.rpc('nc_touch').catch(() => {}).then(refresh); setInterval(refresh, 3000);
+  ncApi.rpc('nc_touch').catch(() => {}).then(refresh); setInterval(refresh, 3000); setInterval(() => ncApi.rpc('nc_touch').catch(() => {}), 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 }
 async function run(fn) { try { await fn(); await refresh(true); } catch (e) { alert('Não consegui salvar: ' + (e.message || 'tente de novo')); } }
