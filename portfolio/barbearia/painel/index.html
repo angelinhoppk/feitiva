@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Painel · Barbearia Navalha (demonstração da Feitiva)</title>
+<meta name="theme-color" content="#15130F">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="painel.css">
+</head>
+<body>
+<div class="demo">Demonstração da Feitiva · dados fictícios · <a href="../">abrir o site do cliente</a></div>
+<div class="shell">
+  <nav class="side" aria-label="Painel" id="nav" hidden>
+    <div class="logo">NAVALHA<i>.</i></div>
+    <button data-v="today">Horário de hoje</button>
+    <button data-v="agenda">Minha agenda</button>
+    <button data-v="pending">Pedidos pelo WhatsApp <span class="pill" id="npend">0</span></button>
+    <button data-v="hours">Meus horários</button>
+    <button data-v="prices">Serviços e preços</button>
+    <button data-v="history">Histórico</button>
+    <div class="who" id="who"></div>
+  </nav>
+  <main class="main" id="app" aria-live="polite"><p class="mut">Carregando…</p></main>
+</div>
+<script src="../config.js"></script>
+<script src="painel.js"></script>
+</body>
+</html>
