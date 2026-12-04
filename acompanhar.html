@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Acompanhar pedido | Maison Rosé</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap">
+  <style>
+    :root {
+      --ivory: #fbf7f2;
+      --cream: #f4ece3;
+      --wine: #3f1d25;
+      --burgundy: #5a1f2c;
+      --muted: #6b5759;
+      --serif: 'Cormorant Garamond', Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--ivory); color: var(--wine); font: 400 1rem/1.5 'Jost', system-ui, sans-serif; }
+    a { color: inherit; text-underline-offset: .2em; }
+    :focus-visible { outline: 2px solid var(--burgundy); outline-offset: 3px; }
+    header { padding: 1.25rem; text-align: center; border-bottom: 1px solid #dfc9c7; }
+    .logo { display: inline-flex; flex-direction: column; text-decoration: none; }
+    .logo strong { font: 600 1.5rem var(--serif); letter-spacing: .1em; }
+    .logo small { letter-spacing: .24em; }
+    main { width: min(100% - 2rem, 34rem); margin: clamp(2rem, 7vw, 5rem) auto; }
+    h1 { margin: 0; font: 500 clamp(2.5rem, 8vw, 3.75rem)/1 var(--serif); }
+    .intro { margin: 1rem 0 1.5rem; color: var(--muted); }
+    form { background: var(--cream); border: 1px solid #dfc9c7; padding: clamp(1rem, 5vw, 2rem); }
+    label { display: block; font-weight: 500; }
+    input, button { width: 100%; min-height: 48px; padding: .65rem .85rem; font: inherit; border-radius: 0; }
+    input { background: var(--ivory); color: inherit; border: 1px solid #8a6a70; margin: .25rem 0 1rem; }
+    input[aria-invalid="true"] { border: 2px solid var(--burgundy); }
+    button { color: #fff; background: var(--burgundy); border: 1px solid var(--burgundy); cursor: pointer; }
+    button:hover { background: var(--wine); }
+    button[aria-disabled="true"] { cursor: wait; }
+    button:disabled { opacity: .65; cursor: default; }
+    #resultado:not(:empty) { margin-top: 1rem; padding: 1rem; border-left: 3px solid var(--burgundy); background: var(--cream); }
+    #resultado p { margin: 0; }
+    #resultado p + p { margin-top: .35rem; }
+  </style>
+  <script type="module" src="js/acompanhar.js"></script>
+</head>
+<body>
+  <header>
+    <a class="logo" href="index.html" aria-label="Maison Rosé, início">
+      <strong>MAISON ROSÉ</strong>
+      <small>PÂTISSERIE</small>
+    </a>
+  </header>
+  <main>
+    <h1>Acompanhar pedido</h1>
+    <p class="intro">Use o código do pedido e a chave de acompanhamento que você recebeu ao encomendar.</p>
+    <form id="consulta" method="post" autocomplete="off" novalidate>
+      <label for="codigo">Código do pedido</label>
+      <input id="codigo" required maxlength="64" autocapitalize="characters" spellcheck="false" disabled>
+      <label for="chave">Chave de acompanhamento</label>
+      <input id="chave" type="password" required maxlength="128" autocomplete="off" spellcheck="false" disabled>
+      <button id="consultar" type="submit" disabled>Consultar pedido</button>
+    </form>
+    <div id="resultado" role="status" aria-atomic="true"></div>
+    <noscript><p>Ative o JavaScript para consultar seu pedido.</p></noscript>
+  </main>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel · Maison Rosé</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<div id="demo-band" class="demo-band" hidden>Modo demonstração · dados fictícios, só nesta aba. Nada é salvo nem enviado.</div>
+
+<section id="login" class="login" hidden>
+  <div class="login-card">
+    <p class="brand">Maison <em>Rosé</em></p>
+    <h1>Painel da confeitaria</h1>
+    <form id="login-form" novalidate>
+      <div class="supabase-only">
+        <label>E-mail <input name="email" type="email" autocomplete="username" required></label>
+        <label>Senha <input name="password" type="password" autocomplete="current-password" required></label>
+      </div>
+      <p class="demo-only muted">Sem Supabase configurado: o painel abre com dados fictícios para avaliação.</p>
+      <p class="form-error" role="alert" hidden></p>
+      <button class="btn primary" type="submit"><span class="supabase-only">Entrar</span><span class="demo-only">Entrar na demonstração</span></button>
+    </form>
+  </div>
+</section>
+
+<div id="app" class="app" hidden>
+  <header class="topbar">
+    <button class="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Abrir menu">☰</button>
+    <p class="brand">Maison <em>Rosé</em></p>
+  </header>
+  <nav id="nav" class="nav" aria-label="Seções do painel">
+    <button class="nav-close" type="button">Fechar menu</button>
+    <p class="brand nav-brand">Maison <em>Rosé</em><span>painel</span></p>
+    <div class="nav-group">
+      <h2>Operação</h2>
+      <a href="#/painel" data-route="painel">Visão geral</a>
+      <a href="#/encomendas" data-route="encomendas">Encomendas</a>
+      <a href="#/agenda" data-route="agenda">Agenda e capacidade</a>
+    </div>
+    <div class="nav-group">
+      <h2>Catálogo e produção</h2>
+      <a href="#/catalogo" data-route="catalogo">Catálogo</a>
+      <a href="#/fichas" data-route="fichas">Fichas técnicas</a>
+      <a href="#/ingredientes" data-route="ingredientes">Ingredientes</a>
+      <a href="#/calculadora" data-route="calculadora">Calculadora de preço</a>
+    </div>
+    <div class="nav-group">
+      <h2>Abastecimento</h2>
+      <a href="#/estoque" data-route="estoque">Estoque</a>
+      <a href="#/fornecedores" data-route="fornecedores">Fornecedores</a>
+      <a href="#/compras" data-route="compras">Compras</a>
+    </div>
+    <div class="nav-group">
+      <h2>Gestão</h2>
+      <a href="#/financeiro" data-route="financeiro">Financeiro</a>
+      <a href="#/relatorios" data-route="relatorios">Relatórios</a>
+      <a href="#/custos" data-route="custos">Configurações de custos</a>
+    </div>
+    <div class="nav-foot"><span id="user-email"></span><button class="link" id="logout">Sair</button></div>
+  </nav>
+  <main id="main" class="main" tabindex="-1"></main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-title"><form method="dialog" id="dlg-form"></form></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
