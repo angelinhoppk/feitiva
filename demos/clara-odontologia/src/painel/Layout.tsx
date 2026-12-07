@@ -6,7 +6,6 @@ const ITENS = [
   ['/painel', 'Início'],
   ['/painel/agenda', 'Agenda'],
   ['/painel/pacientes', 'Pacientes'],
-  ['/painel/orcamentos', 'Orçamentos'],
   ['/painel/financeiro', 'Financeiro'],
   ['/painel/relatorios', 'Relatórios'],
 ] as const

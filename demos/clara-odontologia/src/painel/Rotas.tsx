@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import { Agenda } from './Agenda'
-import { EmBreve, Layout } from './Layout'
+import { Layout } from './Layout'
 import { Financeiro } from './Financeiro'
 import { Ficha } from './Ficha'
 import { Inicio } from './Inicio'
@@ -22,7 +22,6 @@ export default function Rotas() {
         <Route path="agenda" element={<Agenda />} />
         <Route path="pacientes" element={<Pacientes />} />
         <Route path="pacientes/:id" element={<Ficha />} />
-        <Route path="orcamentos" element={<EmBreve />} />
         <Route path="financeiro" element={<Financeiro />} />
         <Route path="relatorios" element={<Relatorios />} />
       </Route>

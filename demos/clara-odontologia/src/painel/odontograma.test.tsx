@@ -153,3 +153,28 @@ describe('idadeEm', () => {
     expect(idadeEm('1992-12-07', '2026-12-07')).toBe(34)
   })
 })
+
+describe('Ficha: abas', () => {
+  it('cada aba troca o conteúdo', async () => {
+    abrir()
+    await screen.findByText('João Pedro Lima')
+    expect(screen.queryByRole('tab', { name: 'Anamnese' })).toBeNull()
+    await userEvent.click(screen.getByRole('tab', { name: 'Resumo' }))
+    expect(screen.getByText('529.982.247-25')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /^Dente 36/ })).toBeNull()
+    await userEvent.click(screen.getByRole('tab', { name: 'Financeiro' }))
+    expect(screen.getByText('R$ 900,00')).toBeTruthy()
+    await userEvent.click(screen.getByRole('tab', { name: 'Histórico' }))
+    expect(screen.getByText('Canal · dente 36')).toBeTruthy()
+    await userEvent.click(screen.getByRole('tab', { name: 'Orçamento' }))
+    expect(screen.getByText('Item a')).toBeTruthy()
+    await userEvent.click(screen.getByRole('tab', { name: 'Odontograma' }))
+    expect(screen.getByRole('button', { name: 'Dente 36, planejado' })).toBeTruthy()
+  })
+
+  it('telefone aparece formatado', async () => {
+    vi.mocked(carregarFicha).mockResolvedValue({ ...ficha, paciente: { ...paciente, telefone: '5511900000009' } })
+    abrir()
+    expect(await screen.findByText(/\(11\) 90000-0009/)).toBeTruthy()
+  })
+})
