@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Clara Odontologia — site</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F4}
+a{color:#155B54}a:hover{color:#0F433E}
+.ph{background:#E3F1ED;border:1px dashed #9DBDB5;display:flex;align-items:center;justify-content:center;text-align:center;color:#52605D;font-size:13px;padding:16px;box-sizing:border-box}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1B1C1E; background: #F6F7F4">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #D6DEDA">
+<div style="max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="#" style="text-decoration: none; color: #1B1C1E; display: flex; align-items: baseline; gap: 6px"><span style="font-family: Fraunces, serif; font-size: 26px; font-weight: 600">Clara</span><span style="font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #52605D">Odontologia</span></a>
+<nav style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 15px">
+<a href="#tratamentos" style="color: #1B1C1E; text-decoration: none">Tratamentos</a>
+<a href="#dentista" style="color: #1B1C1E; text-decoration: none">A dentista</a>
+<a href="#convenios" style="color: #1B1C1E; text-decoration: none">Convênios</a>
+<a href="#contato" style="color: #1B1C1E; text-decoration: none">Contato</a>
+</nav>
+<a href="#agendar" style="background: #155B54; color: #FFFFFF; text-decoration: none; padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 15px">Agendar avaliação</a>
+</div>
+</header>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div style="flex: 1 1 460px; min-width: 0">
+<p style="margin: 0 0 16px; font-size: 14px; font-weight: 600; color: #155B54; letter-spacing: 0.08em; text-transform: uppercase">Consultório em [SEU BAIRRO]</p>
+<h1 style="margin: 0; font-family: Fraunces, serif; font-weight: 400; font-size: 60px; line-height: 1.05">Seu sorriso cuidado com calma e sem pressa.</h1>
+<p style="margin: 20px 0 32px; font-size: 18px; line-height: 1.6; color: #52605D; max-width: 520px">Da limpeza ao implante, com uma dentista só acompanhando você do começo ao fim. Agende a sua avaliação pelo site em um minuto.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#agendar" style="background: #155B54; color: #FFFFFF; text-decoration: none; padding: 16px 28px; border-radius: 12px; font-weight: 600; font-size: 16px">Agendar avaliação</a>
+<a href="#" style="background: #FFFFFF; color: #155B54; text-decoration: none; padding: 16px 28px; border-radius: 12px; font-weight: 600; font-size: 16px; border: 1px solid #D6DEDA">Falar no WhatsApp</a>
+</div>
+</div>
+<div class="ph" style="flex: 1 1 440px; height: 480px; border-radius: 24px">Foto Unsplash: consultório odontológico claro, cadeira e luz natural</div>
+</section>
+
+<section id="tratamentos" style="background: #FFFFFF; border-top: 1px solid #D6DEDA; border-bottom: 1px solid #D6DEDA">
+<div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px">
+<h2 style="margin: 0 0 8px; font-family: Fraunces, serif; font-weight: 400; font-size: 40px">Tratamentos</h2>
+<p style="margin: 0 0 36px; color: #52605D; font-size: 17px">Escolha um e já marque a avaliação.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+<sc-for list="{{tratamentos}}" as="t" hint-placeholder-count="5">
+<div style="border: 1px solid #D6DEDA; border-radius: 16px; overflow: hidden; background: #F6F7F4; display: flex; flex-direction: column">
+<div class="ph" style="height: 140px; border: 0; border-bottom: 1px dashed #9DBDB5">{{t.foto}}</div>
+<div style="padding: 18px; display: flex; flex-direction: column; gap: 6px; flex-grow: 1">
+<h3 style="margin: 0; font-size: 18px; font-weight: 600">{{t.nome}}</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #52605D; flex-grow: 1">{{t.texto}}</p>
+<a href="#agendar" style="margin-top: 8px; font-size: 14px; font-weight: 600">Agendar →</a>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 72px 24px">
+<h2 style="margin: 0 0 32px; font-family: Fraunces, serif; font-weight: 400; font-size: 40px">Antes e depois</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px">
+<div style="display: flex; gap: 8px"><div class="ph" style="flex: 1; height: 220px; border-radius: 16px">Antes — foto Unsplash de sorriso</div><div class="ph" style="flex: 1; height: 220px; border-radius: 16px">Depois — clareamento</div></div>
+<div style="display: flex; gap: 8px"><div class="ph" style="flex: 1; height: 220px; border-radius: 16px">Antes — foto Unsplash de sorriso</div><div class="ph" style="flex: 1; height: 220px; border-radius: 16px">Depois — alinhadores</div></div>
+</div>
+</section>
+
+<section id="dentista" style="background: #155B54; color: #FFFFFF">
+<div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div class="ph" style="flex: 0 1 360px; height: 420px; border-radius: 24px; background: #E3F1ED">Foto Unsplash: retrato de dentista de jaleco</div>
+<div style="flex: 1 1 400px; min-width: 0">
+<p style="margin: 0 0 12px; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #CFE6DF">Quem vai te atender</p>
+<h2 style="margin: 0; font-family: Fraunces, serif; font-weight: 400; font-size: 44px">Dra. Clara Ribeiro</h2>
+<p style="margin: 8px 0 20px; color: #CFE6DF">CRO-SP [NÚMERO] · Clínica geral, estética e implantes</p>
+<p style="margin: 0; font-size: 17px; line-height: 1.7; max-width: 560px">[Texto curto da dentista: formação, há quanto tempo atende e como gosta de cuidar dos pacientes.]</p>
+</div>
+</div>
+</section>
+
+<section id="convenios" style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-wrap: wrap; gap: 48px">
+<div style="flex: 1 1 380px; min-width: 0">
+<h2 style="margin: 0 0 20px; font-family: Fraunces, serif; font-weight: 400; font-size: 36px">Convênios aceitos</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<span style="background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 999px; padding: 10px 18px; font-size: 15px">[Convênio 1]</span>
+<span style="background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 999px; padding: 10px 18px; font-size: 15px">[Convênio 2]</span>
+<span style="background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 999px; padding: 10px 18px; font-size: 15px">[Convênio 3]</span>
+<span style="background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 999px; padding: 10px 18px; font-size: 15px">Particular</span>
+</div>
+</div>
+<div style="flex: 1 1 480px; min-width: 0">
+<h2 style="margin: 0 0 20px; font-family: Fraunces, serif; font-weight: 400; font-size: 36px">O que dizem</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+<blockquote style="margin: 0; background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 16px; padding: 20px; font-size: 15px; line-height: 1.6">[Depoimento real de paciente, com autorização]<footer style="margin-top: 12px; color: #52605D; font-size: 14px">— [Nome], [bairro]</footer></blockquote>
+<blockquote style="margin: 0; background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 16px; padding: 20px; font-size: 15px; line-height: 1.6">[Depoimento real de paciente, com autorização]<footer style="margin-top: 12px; color: #52605D; font-size: 14px">— [Nome], [bairro]</footer></blockquote>
+</div>
+</div>
+</section>
+
+<section id="agendar" style="background: #FFFFFF; border-top: 1px solid #D6DEDA">
+<div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-wrap: wrap; gap: 48px">
+<div style="flex: 1 1 360px; min-width: 0">
+<h2 style="margin: 0 0 12px; font-family: Fraunces, serif; font-weight: 400; font-size: 44px">Agende sua avaliação</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #52605D">Você escolhe o tratamento e o dia. A clínica confirma o horário pelo WhatsApp.</p>
+</div>
+<form style="flex: 1 1 480px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; background: #F6F7F4; border: 1px solid #D6DEDA; border-radius: 20px; padding: 28px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; grid-column: span 2">Tratamento
+<select style="font: inherit; padding: 12px; border: 1px solid #D6DEDA; border-radius: 10px; background: #FFFFFF; min-height: 46px"><option>Avaliação</option><option>Limpeza</option><option>Clareamento</option><option>Implante</option><option>Alinhadores</option><option>Canal</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Seu nome<input type="text" style="font: inherit; padding: 12px; border: 1px solid #D6DEDA; border-radius: 10px; background: #FFFFFF; min-height: 46px; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">WhatsApp<input type="tel" placeholder="(11) 90000-0000" style="font: inherit; padding: 12px; border: 1px solid #D6DEDA; border-radius: 10px; background: #FFFFFF; min-height: 46px; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Dia preferido<input type="date" style="font: inherit; padding: 12px; border: 1px solid #D6DEDA; border-radius: 10px; background: #FFFFFF; min-height: 46px; box-sizing: border-box"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Período<select style="font: inherit; padding: 12px; border: 1px solid #D6DEDA; border-radius: 10px; background: #FFFFFF; min-height: 46px"><option>Manhã</option><option>Tarde</option><option>Noite</option></select></label>
+<button type="button" style="grid-column: span 2; font: inherit; font-weight: 600; font-size: 16px; background: #155B54; color: #FFFFFF; border: 0; border-radius: 12px; padding: 16px; min-height: 52px; cursor: pointer">Enviar pedido de avaliação</button>
+</form>
+</div>
+</section>
+
+<footer id="contato" style="background: #1B1C1E; color: #D6DEDA">
+<div style="max-width: 1200px; margin: 0 auto; padding: 48px 24px; display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between">
+<div><div style="font-family: Fraunces, serif; font-size: 24px; color: #FFFFFF">Clara Odontologia</div><p style="margin: 8px 0 0; font-size: 14px">[Endereço] · [Cidade]/SP</p><p style="margin: 4px 0 0; font-size: 14px">Seg a sex, [horário] · Sáb, [horário]</p></div>
+<div class="ph" style="flex: 0 1 420px; height: 160px; border-radius: 16px">Mapa do Google (embed no site final)</div>
+</div>
+</footer>
+
+<a href="#" aria-label="Falar no WhatsApp" style="position: fixed; right: 24px; bottom: 24px; width: 60px; height: 60px; border-radius: 50%; background: #155B54; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,0.18)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.5 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg></a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3400}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+tratamentos: [
+{ nome: 'Limpeza', texto: 'Remoção de tártaro e orientação para o dia a dia.', foto: 'Unsplash: escova e sorriso' },
+{ nome: 'Clareamento', texto: 'Em consultório ou caseiro, acompanhado pela dentista.', foto: 'Unsplash: sorriso branco' },
+{ nome: 'Implante', texto: 'Reposição de dentes com planejamento por etapas.', foto: 'Unsplash: modelo de implante' },
+{ nome: 'Alinhadores', texto: 'Aparelho transparente, com consultas de acompanhamento.', foto: 'Unsplash: alinhador transparente' },
+{ nome: 'Canal', texto: 'Tratamento para salvar o dente e acabar com a dor.', foto: 'Unsplash: dentista atendendo' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

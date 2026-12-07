@@ -1,0 +1,3 @@
+# O formulário público chama a função sem login (sem JWT); a proteção é Turnstile + limites no banco.
+[functions.solicitar-agendamento]
+verify_jwt = false
