@@ -139,3 +139,12 @@ describe('FormAgendamento', () => {
     log.mockRestore()
   })
 })
+
+describe('demo aberta', () => {
+  afterEach(() => vi.unstubAllEnvs())
+  it('avisa para usar dados fictícios', async () => {
+    vi.stubEnv('VITE_DEMO_ABERTA', 'true')
+    render(<MemoryRouter><FormAgendamento /></MemoryRouter>)
+    expect(await screen.findByText(/use dados fictícios/)).toBeTruthy()
+  })
+})

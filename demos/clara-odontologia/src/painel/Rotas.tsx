@@ -9,11 +9,15 @@ import { Pacientes } from './Pacientes'
 import { Relatorios } from './Relatorios'
 import { RotaProtegida } from './RotaProtegida'
 
+// Demo de vendas: VITE_DEMO_ABERTA=true abre o painel sem login (dados fictícios, resetados todo dia).
+const DEMO_ABERTA = import.meta.env.VITE_DEMO_ABERTA === 'true'
+
 export default function Rotas() {
+  const painel = DEMO_ABERTA ? <Layout /> : <RotaProtegida><Layout /></RotaProtegida>
   return (
     <Routes>
       <Route path="login" element={<Login />} />
-      <Route element={<RotaProtegida><Layout /></RotaProtegida>}>
+      <Route element={painel}>
         <Route index element={<Inicio />} />
         <Route path="agenda" element={<Agenda />} />
         <Route path="pacientes" element={<Pacientes />} />

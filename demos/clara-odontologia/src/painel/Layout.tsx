@@ -15,12 +15,14 @@ export function EmBreve() {
   return <p style={{ color: '#52605D' }}>Em breve</p>
 }
 
+const DEMO_ABERTA = import.meta.env.VITE_DEMO_ABERTA === 'true'
 const INATIVIDADE = 30 * 60_000
 const EVENTOS = ['pointerdown', 'pointermove', 'keydown', 'wheel'] as const
 
 // 30 min sem mexer: encerra a sessão (RotaProtegida leva para o login)
 function useSaidaPorInatividade() {
   useEffect(() => {
+    if (DEMO_ABERTA) return
     let t = setTimeout(() => supabase.auth.signOut(), INATIVIDADE)
     const mexeu = () => { clearTimeout(t); t = setTimeout(() => supabase.auth.signOut(), INATIVIDADE) }
     EVENTOS.forEach(e => window.addEventListener(e, mexeu, { passive: true }))
@@ -48,8 +50,10 @@ export function Layout() {
         <div style={{ marginTop: 'auto', padding: '16px 12px 0', borderTop: '1px solid #D6DEDA', fontSize: 13, color: '#52605D' }}>
           Dra. Clara Ribeiro<br />
           Feito por <span style={{ color: '#E0891F', fontWeight: 600 }}>F.</span> Feitiva<br />
-          <button type="button" onClick={() => supabase.auth.signOut()}
-            style={{ font: 'inherit', marginTop: 8, background: 'none', border: 0, padding: 0, color: '#155B54', fontWeight: 600, cursor: 'pointer' }}>Sair</button>
+          {DEMO_ABERTA ? <span>Demonstração · dados fictícios</span> : (
+            <button type="button" onClick={() => supabase.auth.signOut()}
+              style={{ font: 'inherit', marginTop: 8, background: 'none', border: 0, padding: 0, color: '#155B54', fontWeight: 600, cursor: 'pointer' }}>Sair</button>
+          )}
         </div>
       </aside>
       <main style={{ flex: '999 1 560px', minWidth: 0, padding: 32, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 24 }}>

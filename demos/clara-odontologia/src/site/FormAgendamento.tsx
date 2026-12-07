@@ -138,6 +138,9 @@ export function FormAgendamento() {
       <button type="submit" disabled={!consentiu || !token || travado} style={{ gridColumn: '1 / -1', font: 'inherit', fontWeight: 600, fontSize: 16, background: consentiu && token && !travado ? '#155B54' : '#7C9A94', color: '#FFFFFF', border: 0, borderRadius: 12, padding: 16, minHeight: 52, cursor: consentiu && token && !travado ? 'pointer' : 'not-allowed' }}>
         {travado ? 'Enviando…' : 'Enviar pedido de avaliação'}
       </button>
+      {import.meta.env.VITE_DEMO_ABERTA === 'true' && (
+        <p style={{ gridColumn: '1 / -1', margin: 0, fontSize: 13, color: '#805500' }}>Demonstração: use dados fictícios. O que for enviado aparece no painel de teste.</p>
+      )}
     </form>
   )
 }
