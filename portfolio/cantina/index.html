@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Cantina Nonna Lia · massas e reservas (demonstração da Feitiva)</title>
+<meta name="description" content="Cantina Nonna Lia: massas frescas, reservas de mesa e pedidos para viagem. Demonstração da Feitiva.">
+<meta name="theme-color" content="#F4EBDD">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/portfolio/assets/pedido.css">
+<style>
+@font-face{font-family:"Libre Caslon Text";src:url(/portfolio/assets/fonts/libre-caslon-text-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Libre Caslon Text";src:url(/portfolio/assets/fonts/libre-caslon-text-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Libre Caslon Text";src:url(/portfolio/assets/fonts/libre-caslon-text-latin-700-normal.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Jost";src:url(/portfolio/assets/fonts/jost-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Jost";src:url(/portfolio/assets/fonts/jost-latin-500-normal.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+:root{--bg:#F4EBDD;--fg:#2B2118;--muted:#6E5F50;--line:#DCCDB6;--accent:#A3301F;--accent-fg:#FFF8EE;--radius:2px;--fb:"Jost",system-ui,sans-serif;--fd:"Libre Caslon Text",Georgia,serif;
+ --cat-font:400 italic 36px/1.1 var(--fd);--item-font:700 19px/1.25 var(--fd);--price-font:400 20px/1 var(--fd);--sheet:#FBF5EA}
+.check{height:14px;background:repeating-conic-gradient(var(--accent) 0 25%,var(--bg) 0 50%) 0 0/28px 28px}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line)}
+.logo{font:400 italic 28px/1 var(--fd);text-decoration:none}.logo b{font-style:normal;color:var(--accent)}
+.hd nav{display:flex;gap:24px}.hd nav a{text-decoration:none;font-weight:500}
+.hero{text-align:center;padding:70px 0 60px}
+.est{letter-spacing:.3em;text-transform:uppercase;font-size:12px;color:var(--accent);margin:0 0 20px}
+.hero h1{font:400 clamp(52px,8vw,120px)/.98 var(--fd);margin:0 auto 24px;max-width:12ch}.hero h1 em{color:var(--accent)}
+.lead{font-size:19px;color:var(--muted);max-width:44ch;margin:0 auto 32px}
+.acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;background:var(--accent);color:var(--accent-fg);text-decoration:none;font-weight:500;border:1px solid var(--accent)}
+.btn.o{background:transparent;color:var(--fg);border-color:var(--fg)}
+.grid2{display:grid;grid-template-columns:1.4fr .9fr;gap:56px;align-items:start;padding:40px 0 90px}
+.sec h2{font:400 clamp(38px,5vw,60px)/1.02 var(--fd);margin:0 0 8px}.sec h2 em{color:var(--accent)}
+.sub{color:var(--muted);margin:0 0 8px}
+.res{position:sticky;top:20px;background:var(--fg);color:var(--bg);padding:32px}
+.res h2{font:400 italic 34px/1.1 var(--fd);margin:0 0 6px}.res p{margin:0 0 18px;color:#D9CBB5}
+.res .fld label{color:#EADFCB}.res .fld input,.res .fld select{width:100%;min-height:46px;padding:10px 12px;border:1px solid #5A4B3D;background:transparent;color:var(--bg);font-size:16px;border-radius:2px}
+.res .fld select option{color:var(--fg)}
+.res form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.res .w{grid-column:1/-1}
+.res button{grid-column:1/-1;min-height:52px;border:0;background:var(--accent);color:var(--accent-fg);font-weight:600;cursor:pointer}
+.res-err{color:#FFB4A6;margin:0;font-size:14px}.res-err:empty{display:none}
+.res-ok{grid-column:1/-1;margin:0;font-size:14px;color:#D9CBB5}
+.res :focus-visible{outline-color:#F2C26B}
+.ft{padding:40px 0 110px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}.res{position:static}.hd nav{display:none}}
+</style>
+</head>
+<body>
+<div class="demo-bar"><span>Demonstração da Feitiva · Cantina Nonna Lia é uma marca fictícia. Nenhum pedido chega a uma loja real.</span><a href="https://feitiva.com.br/#contato">Quero um site assim</a></div>
+<div class="check" aria-hidden="true"></div><div class="wrap">
+<header class="hd"><a class="logo" href="./">Cantina <b>Nonna Lia</b></a><nav aria-label="Principal"><a href="#cardapio">Cardápio</a><a href="#reserva">Reservar mesa</a></nav></header>
+<section class="hero"><p class="est">Massa fresca · feita aqui todos os dias</p><h1>A mesa da <em>nonna</em> tem lugar para você.</h1>
+<p class="lead">Massas artesanais, molhos de panela e sobremesas da casa. Reserve sua mesa ou peça para viagem.</p>
+<div class="acts"><a class="btn" href="#reserva">Reservar mesa</a><a class="btn o" href="#cardapio">Pedir para viagem</a></div></section>
+<div class="grid2"><section class="sec" id="cardapio" aria-labelledby="menu-t"><h2 id="menu-t">Il <em>menù</em></h2><p class="sub">Para viagem: retirada no balcão ou entrega (R$ 9).</p>
+<nav class="cats" data-cats aria-label="Categorias"></nav><div data-menu></div></section>
+<aside class="res" id="reserva" aria-labelledby="res-t"><h2 id="res-t">Reservar mesa</h2><p>Ter a dom · almoço 12h–15h · jantar 19h–23h</p>
+<form data-res novalidate><div class="fld w"><label for="r-nome">Nome</label><input id="r-nome" name="nome" autocomplete="name" required></div>
+<div class="fld"><label for="r-p">Pessoas</label><select id="r-p" name="pessoas"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8 ou mais</option></select></div>
+<div class="fld"><label for="r-d">Dia</label><input id="r-d" name="dia" type="date" required></div>
+<div class="fld w"><label for="r-h">Horário</label><select id="r-h" name="hora"><option>12:00</option><option>13:00</option><option>14:00</option><option>19:30</option><option>20:30</option><option>21:30</option></select></div>
+<p class="res-err w" data-res-err role="alert"></p><button type="submit">Pedir reserva pelo WhatsApp</button><p class="res-ok" data-res-ok hidden>Abrimos o WhatsApp com a reserva pronta.</p></form></aside></div>
+</div><button type="button" class="bag-fab" data-bag-open hidden>Sacola <b data-bag-count>0</b></button>
+<div class="bag" data-bag hidden role="dialog" aria-modal="true" aria-labelledby="bag-t"><div class="bag-in">
+<div class="bag-h"><h2 id="bag-t">Seu pedido</h2><button type="button" class="bag-x" data-bag-close aria-label="Fechar">×</button></div>
+<ul class="bag-list" data-bag-list></ul><div class="bag-tot" data-bag-total></div>
+<form data-bag-form novalidate><div class="seg" role="radiogroup" aria-label="Como receber"><label><input type="radio" name="modo" value="retirada" checked><span>Retirar</span></label><label><input type="radio" name="modo" value="entrega"><span>Entrega</span></label></div><div class="fld" data-addr hidden><label for="b-end">Endereço</label><input id="b-end" name="endereco" autocomplete="street-address"></div><p class="bag-err" data-bag-min hidden>Pedido mínimo para entrega não atingido.</p>
+<div class="fld"><label for="b-nome">Seu nome</label><input id="b-nome" name="nome" autocomplete="name" required></div>
+<div class="fld"><label for="b-obs">Observação</label><textarea id="b-obs" name="obs" rows="2"></textarea></div>
+<p class="bag-err" data-bag-err role="alert"></p>
+<button class="bag-send" type="submit">Enviar pedido pelo WhatsApp</button>
+<p class="bag-note">Demonstração: a mensagem vai para a Feitiva, nenhuma loja real recebe o pedido.</p>
+<p class="bag-ok" data-bag-ok hidden>Abrimos o WhatsApp com o pedido pronto. É só tocar em enviar.</p></form>
+</div></div><p class="sr" aria-live="polite" data-cart-live></p>
+<footer class="ft"><div class="wrap"><p>Site de demonstração feito pela <a href="https://feitiva.com.br/">Feitiva</a> · sites e sistemas sob medida.</p></div></footer>
+<script>window.LOJA={"nome": "Cantina Nonna Lia", "whatsapp": "5511915367166", "entrega": {"taxa": 9, "minimo": 0}, "itens": [{"id": "an1", "cat": "Antipasti", "nome": "Bruschetta della nonna", "desc": "Pão de fermentação natural, tomate, manjericão e azeite.", "preco": 32}, {"id": "an2", "cat": "Antipasti", "nome": "Burrata", "desc": "Burrata cremosa, tomate confit e pesto.", "preco": 58}, {"id": "p1", "cat": "Massas frescas", "nome": "Fettuccine à bolonhesa", "desc": "Ragu de carne cozido por 6 horas.", "preco": 64, "tag": "da casa"}, {"id": "p2", "cat": "Massas frescas", "nome": "Nhoque ao sugo", "desc": "Nhoque de batata, molho de tomate e parmesão.", "preco": 56}, {"id": "p3", "cat": "Massas frescas", "nome": "Ravioli de quatro queijos", "desc": "Na manteiga de sálvia.", "preco": 72}, {"id": "p4", "cat": "Massas frescas", "nome": "Lasanha da nonna", "desc": "Camadas de massa fresca, ragu e bechamel.", "preco": 68}, {"id": "d1", "cat": "Dolci", "nome": "Tiramisù", "desc": "Café, mascarpone e cacau.", "preco": 29}, {"id": "d2", "cat": "Dolci", "nome": "Panna cotta", "desc": "Com calda de frutas vermelhas.", "preco": 24}]};</script>
+<script src="/portfolio/assets/pedido.js" defer></script>
+<script>
+(function(){var f=document.querySelector('[data-res]');if(!f)return;var d=f.elements.dia;var t=new Date();d.min=t.toISOString().slice(0,10);if(!d.value)d.value=d.min;
+f.addEventListener('submit',function(e){e.preventDefault();var n=f.elements.nome.value.trim(),err=f.querySelector('[data-res-err]');
+if(n.length<2){err.textContent='Escreva seu nome.';f.elements.nome.focus();return}err.textContent='';
+var m=['Olá, Cantina Nonna Lia! Quero reservar uma mesa (demonstração Feitiva):','Nome: '+n,'Pessoas: '+f.elements.pessoas.value,'Dia: '+d.value.split('-').reverse().join('/'),'Horário: '+f.elements.hora.value];
+window.open('https://wa.me/'+window.LOJA.whatsapp+'?text='+encodeURIComponent(m.join('\n')),'_blank','noopener');f.querySelector('[data-res-ok]').hidden=false;});})();
+</script>
+</body>
+</html>
