@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Feitiva | Sites e sistemas sob medida (protótipo)</title>
+<meta name="description" content="Criamos sites que recebem clientes e sistemas que organizam o que acontece depois.">
+<meta name="theme-color" content="#F3F2EE">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="preload" href="/redesign/assets/fonts/manrope-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/redesign/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/redesign/assets/tokens.css">
+<link rel="stylesheet" href="/redesign/assets/site.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="hdr" data-hdr>
+  <div class="hdr-in">
+    <a class="logo" href="/redesign/" aria-label="Feitiva, início">FEITIVA<span class="logo-dot" aria-hidden="true">.</span></a>
+    <nav class="nav" aria-label="Principal">
+      <a href="/projetos/">Projetos</a><a href="#solucoes">Soluções</a><a href="#demonstracoes">Demonstrações</a><a href="#estudio">Estúdio</a>
+    </nav>
+    <a class="btn btn-dark hdr-cta" href="#orcamento">Solicitar orçamento <span aria-hidden="true">↗</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mmenu" data-menu-btn><span class="sr">Abrir menu</span><i aria-hidden="true"></i><i aria-hidden="true"></i></button>
+  </div>
+</header>
+
+<div class="mmenu" id="mmenu" hidden data-menu>
+  <nav aria-label="Menu">
+    <a href="/projetos/">Projetos</a><a href="#solucoes">Soluções</a><a href="#demonstracoes">Demonstrações</a><a href="#estudio">Estúdio</a>
+  </nav>
+  <a class="btn btn-amber" href="#orcamento">Solicitar orçamento <span aria-hidden="true">↗</span></a>
+</div>
+
+<main id="conteudo">
+<section class="hero" aria-labelledby="hero-t">
+  <div class="hero-txt">
+    <p class="kicker">Estúdio digital · Sites e sistemas sob medida</p>
+    <h1 id="hero-t">Seu negócio,<br><em>conectado.</em></h1>
+    <p class="lead">Criamos sites que recebem clientes e sistemas que organizam o que acontece depois. Agendamentos, pedidos e gestão numa experiência só.</p>
+    <div class="acts">
+      <a class="btn btn-dark" href="#orcamento">Solicitar orçamento <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-line" href="#demonstracoes">Testar demonstração <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="aux">Desenvolvimento personalizado. Atendimento direto com quem cria o seu projeto.</p>
+  </div>
+
+  <figure class="stage s1 s2 s3 s4 s5 s6 s7 s8" data-stage aria-labelledby="stage-cap">
+    <div class="seg" role="group" aria-label="Escolha um segmento">
+      <button type="button" data-seg="barbearia" aria-pressed="true">Barbearia</button><button type="button" data-seg="restaurante" aria-pressed="false">Restaurante</button><button type="button" data-seg="clinica" aria-pressed="false">Clínica</button><button type="button" data-seg="estetica" aria-pressed="false">Estética</button><button type="button" data-seg="loja" aria-pressed="false">Loja</button>
+    </div>
+
+    <div class="scene">
+      <!-- Lado do cliente -->
+      <div class="phone" aria-hidden="true">
+        <div class="ph-top"><span data-t="biz">Barbearia Navalha</span><span class="mono">9:41</span></div>
+        <div class="ph-screens">
+          <div class="scr scr-a">
+            <p class="ph-h" data-t="q1">Qual serviço?</p>
+            <ul class="svc">
+              <li><span data-t="s0">Corte</span><b data-t="p0">R$ 45</b></li>
+              <li class="pick"><span data-t="s1">Corte + barba</span><b data-t="p1">R$ 70</b></li>
+              <li><span data-t="s2">Barba</span><b data-t="p2">R$ 35</b></li>
+            </ul>
+            <span class="ph-btn">Continuar</span>
+          </div>
+          <div class="scr scr-b">
+            <p class="ph-h" data-t="q2">Escolha o horário</p>
+            <p class="mono ph-day" data-t="day">SEX · 14 DEZ</p>
+            <ul class="slots"><li data-t="h0">10:00</li><li data-t="h1">11:30</li><li class="pick" data-t="h2">14:30</li><li data-t="h3">16:00</li><li data-t="h4">17:30</li><li data-t="h5">19:00</li></ul>
+            <div class="ph-sum"><span class="mono">Resumo</span><span><span data-t="s1b">Corte + barba</span> · <b data-t="p1">R$ 70</b></span></div>
+            <span class="ph-btn ph-send">Enviar pedido</span>
+          </div>
+          <div class="scr scr-c">
+            <span class="ok" aria-hidden="true">✓</span>
+            <p class="ph-h" data-t="okh">Confirmado</p>
+            <p class="ph-sub"><span data-t="s1b">Corte + barba</span><br><span data-t="when">Sex, 14:30</span> · <span data-t="who">com Rafael</span></p>
+          </div>
+        </div>
+      </div>
+
+      <svg class="wire" data-wire aria-hidden="true"><path data-wire-path d=""/><circle r="5" data-wire-dot/></svg>
+
+      <!-- Lado da empresa -->
+      <div class="panel" aria-hidden="true">
+        <div class="pn-top"><span class="mono">PAINEL</span><span data-t="biz2">Barbearia Navalha</span></div>
+        <div class="kpis">
+          <div><span class="mono">HOJE</span><b class="k-today" data-old="7" data-new="8">8</b></div>
+          <div><span class="mono">PENDENTES</span><b class="k-pend">0</b></div>
+          <div><span class="mono">CONFIRMADOS</span><b class="k-conf" data-old="7" data-new="8">8</b></div>
+        </div>
+        <p class="mono pn-h" data-t="list">AGENDA · SEX 14 DEZ</p>
+        <ul class="rows">
+          <li><span class="mono" data-t="r0h">10:00</span><span data-t="r0">Corte · Lucas</span><i class="st" data-t="ok">CONFIRMADO</i></li>
+          <li class="new"><span class="mono" data-t="h2b">14:30</span><span><span data-t="s1c">Corte + barba</span> · <span data-t="cli">Pedro</span></span><i class="st st-new"><span class="pend">NOVO PEDIDO</span><span class="conf"><span data-t="ok">CONFIRMADO</span> · <span data-t="who2">RAFAEL</span></span></i></li>
+          <li><span class="mono" data-t="r2h">16:00</span><span data-t="r2">Barba · André</span><i class="st" data-t="ok">CONFIRMADO</i></li>
+        </ul>
+      </div>
+    </div>
+
+    <figcaption id="stage-cap" class="stage-foot">
+      <span class="sig">Do primeiro clique à gestão do negócio.</span>
+      <span class="ctrl">
+        <button type="button" class="ic" data-play aria-label="Pausar animação">❚❚</button>
+        <button type="button" class="ic" data-restart aria-label="Reiniciar animação">↺</button>
+      </span>
+      <span class="mono demo-tag">Demonstração · dados fictícios</span>
+    </figcaption>
+    <p class="sr" data-live aria-live="polite"></p>
+  </figure>
+</section>
+
+<section class="next" id="solucoes"><p class="mono">Próximas seções: Problemas → Projeto real → Demonstrações → Portfólio → Soluções e investimento → Estúdio → Processo → FAQ → Orçamento (ver wireframes.md)</p></section>
+<span id="demonstracoes"></span><span id="estudio"></span><span id="orcamento"></span>
+</main>
+<a class="btn btn-dark mcta" href="#orcamento" data-mcta>Solicitar orçamento <span aria-hidden="true">↗</span></a>
+<script src="/redesign/assets/hero.js" defer></script>
+</body>
+</html>
