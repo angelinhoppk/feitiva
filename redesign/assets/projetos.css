@@ -1,0 +1,51 @@
+/* Feitiva — página de projetos (fase 09) */
+.pj-intro{padding-top:clamp(32px,6vw,96px);display:grid;grid-template-columns:7fr 5fr;align-items:end;column-gap:var(--s6)}
+.pj-intro .eyebrow{grid-column:1/-1}
+.pj-h1{font:400 var(--t-special)/.9 var(--f-editorial);letter-spacing:-.02em;margin:0}
+.pj-h1 .dot{color:var(--amber)}
+.pj-lead{margin:0;color:var(--stone-ink);max-width:44ch}
+.pj-bar{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s6);align-items:center;margin-top:var(--s8);padding-top:var(--s5);padding-bottom:var(--s5);border-top:1px solid var(--carbon);border-bottom:1px solid var(--border);position:sticky;top:64px;z-index:10;background:var(--porcelain)}
+.fgroup,.view{display:flex;flex-wrap:wrap;gap:6px}
+.view{margin-left:auto}
+.pj-bar button{min-height:40px;padding:0 14px;border:1px solid var(--border);background:var(--ivory);border-radius:999px;font:500 14px/1 var(--f-text);color:var(--carbon);transition:all var(--d-hover) var(--ease)}
+.pj-bar button:hover:not(:disabled){border-color:var(--carbon)}
+.pj-bar button[aria-pressed=true]{background:var(--carbon);color:var(--porcelain);border-color:var(--carbon)}
+.pj-bar button:disabled{opacity:.4;cursor:not-allowed}
+.cnt{font:500 11px/1 var(--f-mono);color:var(--stone-ink);margin-left:2px}
+.pj-bar [aria-pressed=true] .cnt{color:var(--amber)}
+@media (max-width:760px){.pj-intro{grid-template-columns:1fr;row-gap:var(--s5)}.pj-bar{position:static}.fgroup{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.fgroup button{flex:none}.view{margin-left:0}}
+
+.pc-list{list-style:none;margin:var(--s7) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s7) var(--s5)}
+.pc-list.swap .pc:not([hidden]){animation:in var(--d-enter) var(--ease-out)}
+.pc[hidden]{display:none}
+.pc a{display:flex;flex-direction:column;gap:var(--s4);text-decoration:none}
+.pc-art{aspect-ratio:16/10;overflow:hidden;position:relative;background:var(--ivory);border:1px solid var(--border);display:flex;align-items:flex-end;padding:var(--s6)}
+.pc-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;transition:transform var(--d-enter) var(--ease-out)}
+.pc a:hover .pc-art img{transform:scale(1.03)}
+.pc-art p{margin:0;font:400 clamp(28px,3vw,44px)/1.02 var(--f-editorial);max-width:14ch;position:relative}
+.a-neuro{background:#2f4a3f;color:#eee9dc;border-color:#2f4a3f}
+.a-clara{background:var(--white);color:#1f5f8b}
+.a-navalha{background:#1d1b19;color:#e9dfcf;border-color:#1d1b19}
+.a-navalha p{font:700 clamp(36px,4vw,64px)/1 var(--f-display);letter-spacing:-.03em}
+.a-navalha p span{color:#c9a25b}
+.pc-cap{display:grid;grid-template-columns:40px 1fr;column-gap:8px}
+.pc-n{color:var(--stone-ink);padding-top:8px}
+.pc-cap h2{font:600 var(--t-h3)/1.1 var(--f-display);letter-spacing:-.02em;margin:0 0 6px}
+.pc-meta,.pc-d{grid-column:2}
+.pc-meta{font-size:11px;color:var(--stone-ink);margin:0 0 10px}
+.st-cli{color:var(--carbon)}.st-dev{color:var(--amber-deep)}
+.pc-d{margin:0;color:var(--stone-ink);font-size:var(--t-small);max-width:52ch}
+@media (max-width:760px){.pc-list{grid-template-columns:1fr}}
+
+/* Lista */
+.pc-list[data-view-mode=list]{grid-template-columns:1fr;gap:0;border-top:1px solid var(--carbon)}
+.pc-list[data-view-mode=list] .pc a{display:grid;grid-template-columns:160px 1fr;gap:var(--s5);padding:var(--s4) 0;border-bottom:1px solid var(--border);align-items:center}
+.pc-list[data-view-mode=list] .pc-art{aspect-ratio:16/10;padding:12px}
+.pc-list[data-view-mode=list] .pc-art p{font-size:16px}
+.pc-list[data-view-mode=list] .a-navalha p{font-size:20px}
+@media (max-width:560px){.pc-list[data-view-mode=list] .pc a{grid-template-columns:96px 1fr}.pc-list[data-view-mode=list] .pc-d{display:none}}
+
+.pc-empty{padding:var(--s7) 0;color:var(--stone-ink)}
+.pc-empty button{background:none;border:0;border-bottom:1px solid currentColor;padding:0;font-weight:500;color:var(--carbon)}
+.pj-cta{padding:var(--s10) var(--gutter);display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s6);flex-wrap:wrap;border-top:1px solid var(--border);margin-top:var(--s10)}
+.pj-cta .h2{margin:0}
