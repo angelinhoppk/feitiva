@@ -10,7 +10,7 @@ Escolhida a opção **sem custo**, conforme a orientação de não gastar sem ap
 |---|---|---|---|
 | `--porcelain` | #F3F2EE | fundo principal | — |
 | `--ivory` | #FAF9F6 | superfícies elevadas | — |
-| `--carbon` | #1B1C1E | títulos, botões | 15,6:1 em Porcelain |
+| `--carbon` | #1B1C1E | títulos, botões | 15,2:1 em Porcelain |
 | `--graphite` / `--ink` | #292A2D / #101113 | seções escuras / fundo das demos | — |
 | `--amber` | #E0891F | ação e conexão (5% da tela) | 7,0:1 em Ink · **2,4:1 em Porcelain** |
 | `--amber-deep` | #A85A0B | texto âmbar sobre claro | 4,5:1 em Porcelain |
