@@ -16,7 +16,9 @@
 | 15 | Sem rolagem horizontal em 320, 360, 375, 390, 412, 430, 768, 1024, 1366, 1440, 1920 e 2560 px | testado com Playwright |
 | 16 | axe (WCAG 2.2 A/AA): **0 violações** nas duas páginas com movimento reduzido. Abas com teclado (setas, Home, End), foco visível, menu com ESC e foco preso | testado |
 
-Capturas: `capturas/redesign-home-{390,1440}.jpg`, `capturas/redesign-projetos-{390,1440}.jpg`, `capturas/redesign-hero-{390,1440}.jpg`.
+| Prioridades 1–4 | Barbearia refeita; 4 demos novas (Maison Rosé, Brasa Smash, Cantina Nonna Lia, Tempero de Casa) no playground e na página de projetos; preços 397 / 697 / 999 | `prioridades.md` |
+
+Capturas: `capturas/demo-*-{390,1440}.jpg`, `capturas/redesign-home-{390,1440}.jpg`, `capturas/redesign-projetos-{390,1440}.jpg`, `capturas/redesign-hero-{390,1440}.jpg`.
 
 ## Decisões tomadas sem perguntar (orientação: escolher a melhor opção sem custo)
 - **Fontes gratuitas** (OFL).
@@ -25,11 +27,11 @@ Capturas: `capturas/redesign-home-{390,1440}.jpg`, `capturas/redesign-projetos-{
 - **Depoimentos:** não há nenhum autorizado, então a seção não existe. Nada foi inventado.
 - **Na Chapa** passou a ser classificada como Website + Sistema, porque tem painel da loja.
 - **Barbearia Navalha** entrou no portfólio como conceito (a demo já estava publicada).
-- **Maison Rosé** ficou fora do novo portfólio (já tinha saído do atual).
+- **Maison Rosé** voltou como demo nova (`/portfolio/confeitaria/`), já que o código antigo não estava acessível.
 - **FAQ:** as respostas usam só o que já está no site e em `precos.md`.
 
 ## Pendente antes de publicar (precisa de você ou de custo)
-1. **Confirmar preços** (`precos.md`).
+1. **Confirmar preços** (`precos.md`): 397 / 697 / 999. O Complete a 999 fica em 1,4× o custo; precisa caber em ~15 h.
 2. **Autorização da cliente de neuropsicologia** para estudo de caso completo e depoimento.
 3. **Envio do formulário para um banco** (Supabase): hoje vai pelo WhatsApp. Criar o projeto e a tabela não tem custo no plano gratuito, mas não fiz sem a sua liberação.
 4. **CMS e CRM (fases 13–14):** dependem do mesmo Supabase.
