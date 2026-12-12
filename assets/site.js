@@ -108,6 +108,11 @@
   var fb = d.querySelectorAll('[data-filter]');
   if (fb.length) {
     var items = d.querySelectorAll('.pitem,.ix-row');
+    // counts come from data-cats, so they never drift from the list
+    fb.forEach(function (x) {
+      var n = x.querySelector('span'), k = x.dataset.filter;
+      if (n) n.textContent = k === 'todos' ? items.length : [].filter.call(items, function (it) { return it.dataset.cats.split(' ').indexOf(k) >= 0; }).length;
+    });
     var apply = function (key, push) {
       fb.forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.filter === key); });
       items.forEach(function (it) { it.hidden = key !== 'todos' && it.dataset.cats.split(' ').indexOf(key) < 0; });

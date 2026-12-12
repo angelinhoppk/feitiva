@@ -2,24 +2,105 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>Barbearia Navalha · agende seu horário (demonstração da Feitiva)</title>
 <meta name="description" content="Demonstração da Feitiva: agendamento de barbearia com confirmação pelo WhatsApp. Navalha é uma marca fictícia.">
-<meta name="theme-color" content="#15130F">
+<meta name="theme-color" content="#12100D">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<div class="demo"><span>Demonstração da Feitiva · Navalha é uma barbearia fictícia</span><a href="painel/">Ver o painel do barbeiro</a></div>
-<div class="wrap">
-  <header class="top"><a class="logo" href="./">NAVALHA<i>.</i></a><span class="note">Pagamento na barbearia · sem cadastro</span></header>
-  <main id="app" aria-live="polite"><p class="note">Carregando…</p></main>
-</div>
+<div class="demo"><span><b>Demonstração da Feitiva</b> · Navalha é uma barbearia fictícia. Nenhum pedido chega a uma barbearia real.</span><a href="painel/">Ver o painel do barbeiro →</a></div>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="./">NAVALHA<i>.</i></a>
+    <nav class="nav" aria-label="Principal"><a href="#servicos">Serviços</a><a href="#equipe">Equipe</a><a href="#agendar">Agendar</a></nav>
+    <a class="top-cta" href="#agendar">Agendar horário</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-txt">
+        <p class="kick">Barbearia · desde a primeira navalhada</p>
+        <h1>Corte na<br>régua.<br><em>Horário</em> na hora.</h1>
+        <p class="lead">Escolha o serviço, o barbeiro e o horário em menos de um minuto. A confirmação chega pelo WhatsApp, sem cadastro e sem senha.</p>
+        <div class="hero-acts"><a class="btn" href="#agendar">Agendar agora</a><a class="btn ghost" href="#servicos">Ver serviços e preços</a></div>
+      </div>
+      <aside class="hero-card" aria-label="Informações da barbearia">
+        <div class="pole" aria-hidden="true"><span></span></div>
+        <dl>
+          <div><dt>Horário</dt><dd>Seg a sáb · 10h às 21h</dd></div>
+          <div><dt>Pagamento</dt><dd>Na barbearia: Pix, cartão ou dinheiro</dd></div>
+          <div><dt>Confirmação</dt><dd>Pelo WhatsApp, com código do pedido</dd></div>
+        </dl>
+      </aside>
+    </div>
+    <p class="marquee" aria-hidden="true"><span>Corte · Barba · Degradê · Navalha · Toalha quente · Corte · Barba · Degradê · Navalha · Toalha quente ·&nbsp;</span><span>Corte · Barba · Degradê · Navalha · Toalha quente · Corte · Barba · Degradê · Navalha · Toalha quente ·&nbsp;</span></p>
+  </section>
+
+  <section class="sec" id="servicos" aria-labelledby="svc-t">
+    <div class="wrap">
+      <div class="sec-h"><p class="kick">01 · Serviços</p><h2 id="svc-t">O cardápio da <em>cadeira.</em></h2></div>
+      <ul class="menu">
+        <li><div><h3>Corte</h3><p>Tesoura e máquina, acabamento na navalha e finalização.</p></div><span class="dur">30 a 45 min</span><span class="price"><small>a partir de</small>R$ 45</span></li>
+        <li><div><h3>Barba</h3><p>Toalha quente, desenho e navalha, com balm no final.</p></div><span class="dur">30 min</span><span class="price"><small>a partir de</small>R$ 30</span></li>
+        <li class="star"><div><h3>Corte + barba</h3><p>O combo completo, com tempo de sobra para conversar.</p></div><span class="dur">60 a 75 min</span><span class="price"><small>a partir de</small>R$ 70</span></li>
+      </ul>
+      <p class="fine">O preço final depende do barbeiro escolhido e aparece antes de você pedir o horário.</p>
+    </div>
+  </section>
+
+  <section class="sec team" id="equipe" aria-labelledby="team-t">
+    <div class="wrap">
+      <div class="sec-h"><p class="kick">02 · Equipe</p><h2 id="team-t">Três cadeiras, <em>três estilos.</em></h2></div>
+      <ul class="crew">
+        <li><span class="mono-l" aria-hidden="true">J</span><h3>João</h3><p>Clássico e social. Atende de manhã à noite.</p><span class="hrs">10h – 19h</span></li>
+        <li><span class="mono-l" aria-hidden="true">R</span><h3>Rafa</h3><p>Degradê e acabamento detalhado.</p><span class="hrs">11h – 12h30 · 15h – 19h</span></li>
+        <li><span class="mono-l" aria-hidden="true">D</span><h3>Diego</h3><p>Turno da tarde e da noite, para quem sai tarde.</p><span class="hrs">13h – 21h</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec book" id="agendar" aria-labelledby="book-t">
+    <div class="wrap book-in">
+      <div class="book-side">
+        <p class="kick">03 · Agendar</p>
+        <h2 id="book-t">Sua cadeira, <em>reservada.</em></h2>
+        <ol class="how">
+          <li><b>Escolha</b> serviço, barbeiro e horário livre.</li>
+          <li><b>Peça</b> o horário com nome e WhatsApp. Ele fica guardado por alguns minutos.</li>
+          <li><b>Confirme</b> mandando o código pelo WhatsApp. Pronto.</li>
+        </ol>
+        <p class="note">Horário de Brasília. Sem cadastro, sem senha.</p>
+      </div>
+      <div class="book-app">
+        <div id="app" aria-live="polite"><p class="note">Carregando os horários…</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p class="logo">NAVALHA<i>.</i></p>
+    <p>Seg a sáb · 10h às 21h · Pagamento na barbearia</p>
+    <p class="made">Site e sistema de agendamento feitos pela <a href="https://feitiva.com.br/">Feitiva</a>. <a href="https://feitiva.com.br/#contato">Quero um assim</a></p>
+  </div>
+</footer>
+<a class="m-book" href="#agendar">Agendar horário</a>
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script>
+// CTA fixo no celular: some quando a área de agendamento está na tela
+(function(){var b=document.querySelector('.m-book'),a=document.getElementById('agendar');if(!('IntersectionObserver'in window))return;
+new IntersectionObserver(function(e){b.classList.toggle('off',e[0].isIntersecting)},{threshold:.05}).observe(a);
+addEventListener('scroll',function(){b.classList.toggle('on',scrollY>500)},{passive:true});})();
+</script>
 </body>
 </html>

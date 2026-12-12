@@ -2,52 +2,95 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Projetos | Feitiva</title>
-<meta name="description" content="Sites, painéis administrativos e plataformas desenvolvidos pela Feitiva.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="canonical" href="https://feitiva.com.br/projetos/">
-<meta name="theme-color" content="#F3F2EE">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Projetos | Feitiva"><meta property="og:description" content="Sites, painéis administrativos e plataformas desenvolvidos pela Feitiva.">
 <meta property="og:url" content="https://feitiva.com.br/projetos/">
 <meta property="og:image" content="https://feitiva.com.br/assets/img/clinic-site.webp">
+<title>Projetos | Feitiva</title>
+<meta name="description" content="Sites, sistemas e plataformas da Feitiva: projetos de clientes, produtos e projetos conceito.">
+<meta name="theme-color" content="#F3F2EE">
 <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
-<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/albert-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">
-<script>document.documentElement.classList.add("js")</script>
-
+<link rel="preload" href="/redesign/assets/fonts/manrope-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/redesign/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/redesign/assets/tokens.css">
+<link rel="stylesheet" href="/redesign/assets/site.css">
+<link rel="stylesheet" href="/redesign/assets/projetos.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<header class="hdr"><div class="wrap">
-<a class="logo" href="/" aria-label="Feitiva, início">FEITIVA<span class="dot">.</span></a>
-<nav class="nav" aria-label="Principal"><a href="/projetos/" aria-current=page><span class="k">01</span>Projetos</a><a href="/#solucoes"><span class="k">02</span>Soluções</a><a href="/#processo"><span class="k">03</span>Processo</a><a href="/#estudio"><span class="k">04</span>Estúdio</a><a href="/#contato"><span class="k">05</span>Contato</a></nav>
-<a class="hdr-cta" href="https://wa.me/5511915367166?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Feitiva." target="_blank" rel="noopener"><i aria-hidden="true"></i>Iniciar projeto</a>
-<button class="menu-btn" type="button" aria-expanded="false" aria-controls="mmenu"><span class="lbl" aria-hidden="true">Menu</span><span class="ln" aria-hidden="true"></span><span class="sr">Abrir menu</span></button>
-</div></header>
-<div class="mmenu" id="mmenu" hidden>
-<nav aria-label="Menu"><ol><li><a href="/projetos/" aria-current=page><span class="k">01</span>Projetos</a></li><li><a href="/#solucoes"><span class="k">02</span>Soluções</a></li><li><a href="/#processo"><span class="k">03</span>Processo</a></li><li><a href="/#estudio"><span class="k">04</span>Estúdio</a></li><li><a href="/#contato"><span class="k">05</span>Contato</a></li></ol></nav>
-<a class="m-cta" href="https://wa.me/5511915367166?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Feitiva." target="_blank" rel="noopener">Iniciar projeto pelo WhatsApp <span aria-hidden="true">→</span></a>
-<div class="m-meta"><span class="m-mono" aria-hidden="true">F<span class="dot">.</span></span><a href="mailto:contact.feitiva@gmail.com">contact.feitiva@gmail.com</a><a href="https://instagram.com/feitiva.br" target="_blank" rel="noopener">Instagram @feitiva.br</a></div>
+
+<header class="hdr" data-hdr>
+  <div class="hdr-in">
+    <a class="logo" href="/" aria-label="Feitiva, início">FEITIVA<span class="logo-dot" aria-hidden="true">.</span></a>
+    <nav class="nav" aria-label="Principal">
+      <a href="/projetos/" aria-current="page">Projetos</a><a href="/#solucoes">Soluções</a><a href="/#demonstracoes">Demonstrações</a><a href="/#estudio">Estúdio</a>
+    </nav>
+    <a class="btn btn-dark hdr-cta" href="/#orcamento">Solicitar orçamento <span aria-hidden="true">↗</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mmenu" data-menu-btn><span class="sr">Abrir menu</span><i aria-hidden="true"></i><i aria-hidden="true"></i></button>
+  </div>
+</header>
+
+<div class="mmenu" id="mmenu" hidden data-menu>
+  <nav aria-label="Menu">
+    <a href="/projetos/" aria-current="page">Projetos</a><a href="/#solucoes">Soluções</a><a href="/#demonstracoes">Demonstrações</a><a href="/#estudio">Estúdio</a>
+  </nav>
+  <a class="btn btn-amber" href="/#orcamento">Solicitar orçamento <span aria-hidden="true">↗</span></a>
 </div>
+
 <main id="conteudo">
-<section class="wrap grid pintro"><h1 class="serif ph1">Projetos<span class="dot">.</span></h1>
-<p>Sites, painéis e plataformas. Cada projeto diz o que é: trabalho de cliente, produto em desenvolvimento ou projeto conceito, feito para mostrar o que sabemos fazer.</p></section>
-<div class="filters"><div class="wrap"><div class="in" role="group" aria-label="Filtrar projetos"><button type="button" data-filter="todos" aria-pressed="true">Todos<span>6</span></button><button type="button" data-filter="sites" aria-pressed="false">Websites<span>5</span></button><button type="button" data-filter="sistemas" aria-pressed="false">Sistemas<span>2</span></button><button type="button" data-filter="integradas" aria-pressed="false">Soluções integradas<span>2</span></button>
-<span class="legend">● Projeto de cliente &nbsp; ◐ Em desenvolvimento &nbsp; ○ Conceito</span></div></div></div>
-<p class="sr" id="fstatus" aria-live="polite"></p>
-<section class="wrap grid ix" aria-label="Índice de projetos">
-<ol class="ix-list"><li class="ix-row" data-cats="sites sistemas integradas"><a class="ix-a" href="/projetos/consultorio-neuropsicologia/"><span class="ix-n">01</span><span class="ix-nm">Consultório de neuropsicologia</span><span class="ix-k">Website · Sistema · Solução integrada</span><span class="ix-st tag cli">● Projeto de cliente</span><span class="ix-ar" aria-hidden="true">→</span></a><p class="ix-d">Site público e painel privado para um consultório de neuropsicologia: pedido de horário, agenda com vários períodos por dia e relatórios de sessão por paciente.</p><div class="ix-th" aria-hidden="true"><div class="ix-typo"><p>Agenda, pacientes e relatórios num lugar só.</p><span>Site público · Painel privado</span></div></div></li><li class="ix-row" data-cats="sistemas integradas"><a class="ix-a" href="/projetos/feitiva-clinic/"><span class="ix-n">02</span><span class="ix-nm">Feitiva Clinic</span><span class="ix-k">Sistema · Solução integrada</span><span class="ix-st tag dev">◐ Produto em desenvolvimento</span><span class="ix-ar" aria-hidden="true">→</span></a><p class="ix-d">Plataforma para clínicas: o paciente pede um dia pelo site e a clínica confirma horário e profissional no painel.</p><div class="ix-th" aria-hidden="true"><img src="/assets/img/clinic-admin.webp" alt="Painel do Feitiva Clinic com solicitações de agendamento." width="1600" height="1000" loading="lazy" decoding="async"></div></li><li class="ix-row" data-cats="sites sistemas"><a class="ix-a" href="https://clara.feitiva.com.br/"><span class="ix-n">03</span><span class="ix-nm">Clara Odontologia</span><span class="ix-k">Website · Sistema</span><span class="ix-st tag ">○ Projeto conceito</span><span class="ix-ar" aria-hidden="true">→</span></a><p class="ix-d">Clínica odontológica com agendamento pelo site e painel do dentista com agenda, odontograma e financeiro.</p><div class="ix-th" aria-hidden="true"><img src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=1600&q=80" alt="" loading="lazy" decoding="async"></div></li><li class="ix-row" data-cats="sites"><a class="ix-a" href="/projetos/na-chapa-burger/"><span class="ix-n">04</span><span class="ix-nm">Na Chapa Burger</span><span class="ix-k">Website</span><span class="ix-st tag ">○ Projeto conceito</span><span class="ix-ar" aria-hidden="true">→</span></a><p class="ix-d">Site de pedidos com painel da loja ao vivo: o pedido chega no painel e no WhatsApp, com preços, horário e taxas controlados pela loja. Sem taxa de aplicativo.</p><div class="ix-th" aria-hidden="true"><img src="/assets/img/hamburgueria-site.webp?v=2" alt="Site da Na Chapa Burger." width="1600" height="1000" loading="lazy" decoding="async"></div></li><li class="ix-row" data-cats="sites"><a class="ix-a" href="/projetos/rose-nail-studio/"><span class="ix-n">05</span><span class="ix-nm">Rosé Nail Studio</span><span class="ix-k">Website</span><span class="ix-st tag ">○ Projeto conceito</span><span class="ix-ar" aria-hidden="true">→</span></a><p class="ix-d">Serviços com preço, galeria e agendamento em que a cliente escolhe serviço, dia e período.</p><div class="ix-th" aria-hidden="true"><img src="/assets/img/unhas-site.webp" alt="Site do Rosé Nail Studio." width="1600" height="1000" loading="lazy" decoding="async"></div></li><li class="ix-row" data-cats="sites"><a class="ix-a" href="/projetos/kori/"><span class="ix-n">06</span><span class="ix-nm">Kōri</span><span class="ix-k">Website</span><span class="ix-st tag ">○ Projeto conceito</span><span class="ix-ar" aria-hidden="true">→</span></a><p class="ix-d">Marca de bebidas geladas: cardápio por categoria, sacola, lojas com horário e edição limitada com contagem regressiva.</p><div class="ix-th" aria-hidden="true"><img src="/assets/img/kori-desktop.webp" alt="Captura da página inicial do site da Kōri." width="792" height="495" loading="lazy" decoding="async"></div></li></ol>
-<div class="ix-pv" aria-hidden="true"><div class="ix-frame"><img src="/assets/img/clinic-admin.webp" alt="Painel do Feitiva Clinic com solicitações de agendamento." width="1600" height="1000" decoding="async"></div><p class="ix-cap">Feitiva Clinic</p></div>
+<section class="wrap pj-intro">
+  <p class="eyebrow"><span class="n">—</span>Portfólio</p>
+  <h1 class="pj-h1">Projetos<span class="dot">.</span></h1>
+  <p class="pj-lead">Projetos de clientes primeiro. Os projetos conceito são marcas fictícias, criadas para mostrar o que sabemos fazer, e estão identificados assim.</p>
 </section>
+<div class="wrap pj-bar">
+  <div class="fgroup" role="group" aria-label="Filtrar por tipo" data-fgroup="tipo"></div>
+  <div class="fgroup" role="group" aria-label="Filtrar por segmento" data-fgroup="seg"></div>
+  <div class="view" role="group" aria-label="Visualização"><button type="button" data-view="grid" aria-pressed="true">Grade</button><button type="button" data-view="list" aria-pressed="false">Lista</button></div>
+</div>
+<p class="sr" aria-live="polite" data-fstatus></p>
+<section class="wrap" aria-label="Lista de projetos">
+<ol class="pc-list" data-view-mode="grid">
+<li class="pc" data-tipo="site sistema integrada" data-seg="saude" data-seg-label="Saúde"><a href="/projetos/consultorio-neuropsicologia/"><div class="pc-art a-neuro"><p>Agenda, pacientes e relatórios num lugar só.</p></div><div class="pc-cap"><span class="mono pc-n">01</span><h2>Consultório de neuropsicologia</h2><p class="mono pc-meta"><span class="st-cli">● Projeto de cliente</span> · Saúde · Website · Sistema · Solução integrada</p><p class="pc-d">Site público e painel privado: pedido de consulta, agenda com vários períodos por dia e relatórios por paciente.</p></div></a></li>
+<li class="pc" data-tipo="sistema integrada" data-seg="saude" data-seg-label="Saúde"><a href="/projetos/feitiva-clinic/"><div class="pc-art"><img src="/assets/img/clinic-admin.webp" alt="Painel do Feitiva Clinic com solicitações de agendamento." width="1600" height="1000" loading="lazy" decoding="async"></div><div class="pc-cap"><span class="mono pc-n">02</span><h2>Feitiva Clinic</h2><p class="mono pc-meta"><span class="st-dev">◐ Produto em desenvolvimento</span> · Saúde · Sistema · Solução integrada</p><p class="pc-d">Plataforma para clínicas: o paciente pede um dia pelo site e a clínica confirma horário e profissional no painel.</p></div></a></li>
+<li class="pc" data-tipo="site sistema" data-seg="alimentacao" data-seg-label="Alimentação"><a href="/projetos/na-chapa-burger/"><div class="pc-art"><img src="/assets/img/hamburgueria-site.webp?v=2" alt="Site da Na Chapa Burger, em amarelo." width="1600" height="1000" loading="lazy" decoding="async"></div><div class="pc-cap"><span class="mono pc-n">03</span><h2>Na Chapa Burger</h2><p class="mono pc-meta"><span class="st-con">○ Projeto conceito</span> · Alimentação · Website · Sistema</p><p class="pc-d">Cardápio com carrinho e painel da loja ao vivo: o pedido chega no painel e no WhatsApp.</p></div></a></li>
+<li class="pc" data-tipo="site sistema" data-seg="saude" data-seg-label="Saúde"><a href="https://clara.feitiva.com.br/" target="_blank" rel="noopener"><div class="pc-art a-clara"><p>Clara <em>Odontologia</em></p></div><div class="pc-cap"><span class="mono pc-n">04</span><h2>Clara Odontologia<span class="sr"> (abre em nova aba)</span></h2><p class="mono pc-meta"><span class="st-con">○ Projeto conceito</span> · Saúde · Website · Sistema</p><p class="pc-d">Agendamento pelo site e painel do dentista com agenda do mês, odontograma, orçamento e financeiro.</p></div></a></li>
+<li class="pc" data-tipo="site sistema" data-seg="beleza" data-seg-label="Beleza"><a href="/portfolio/barbearia/" target="_blank" rel="noopener"><div class="pc-art a-navalha"><p>Navalha<span>.</span></p></div><div class="pc-cap"><span class="mono pc-n">05</span><h2>Barbearia Navalha<span class="sr"> (abre em nova aba)</span></h2><p class="mono pc-meta"><span class="st-con">○ Projeto conceito</span> · Beleza · Website · Sistema</p><p class="pc-d">Agendamento por serviço e barbeiro, com a agenda do dia no painel da barbearia.</p></div></a></li>
+<li class="pc" data-tipo="site" data-seg="beleza" data-seg-label="Beleza"><a href="/projetos/rose-nail-studio/"><div class="pc-art"><img src="/assets/img/unhas-site.webp" alt="Site do Rosé Nail Studio, em branco e rosa." width="1600" height="1000" loading="lazy" decoding="async"></div><div class="pc-cap"><span class="mono pc-n">06</span><h2>Rosé Nail Studio</h2><p class="mono pc-meta"><span class="st-con">○ Projeto conceito</span> · Beleza · Website</p><p class="pc-d">Serviços com preço, galeria e agendamento em que a cliente escolhe serviço, dia e período.</p></div></a></li>
+<li class="pc" data-tipo="site" data-seg="alimentacao" data-seg-label="Alimentação"><a href="/projetos/kori/"><div class="pc-art"><img src="/assets/img/kori-desktop.webp" alt="Página inicial do site da Kōri." width="792" height="495" loading="lazy" decoding="async"></div><div class="pc-cap"><span class="mono pc-n">07</span><h2>Kōri</h2><p class="mono pc-meta"><span class="st-con">○ Projeto conceito</span> · Alimentação · Website</p><p class="pc-d">Marca de bebidas geladas: cardápio por cor, sacola de pedidos e lojas com horário.</p></div></a></li>
+<li class="pc" data-tipo="site" data-seg="alimentacao" data-seg-label="Alimentação"><a href="/portfolio/brasa-negra/" target="_blank" rel="noopener"><div class="pc-art"><img src="/portfolio/brasa-negra/img/final.jpg" alt="Hambúrguer duplo com cheddar, bacon, tomate e alface sobre pedra preta." width="1200" height="675" loading="lazy" decoding="async"></div><div class="pc-cap"><span class="mono pc-n">08</span><h2>Brasa Negra<span class="sr"> (abre em nova aba)</span></h2><p class="mono pc-meta"><span class="st-con">○ Projeto conceito</span> · Alimentação · Website</p><p class="pc-d">Hamburgueria premium: o lanche se monta camada por camada conforme a rolagem, com sacola e pedido no WhatsApp.</p></div></a></li>
+<li class="pc" data-tipo="site" data-seg="alimentacao" data-seg-label="Alimentação"><a href="/portfolio/bocao/" target="_blank" rel="noopener"><div class="pc-art"><img src="/portfolio/bocao/img/mascote-chapa.jpg" alt="Mascote cartoon da Bocão Burger na chapa." width="1568" height="881" loading="lazy" decoding="async"></div><div class="pc-cap"><span class="mono pc-n">09</span><h2>Bocão Burger<span class="sr"> (abre em nova aba)</span></h2><p class="mono pc-meta"><span class="st-con">○ Projeto conceito</span> · Alimentação · Website</p><p class="pc-d">Hamburgueria com visual cartoon e mascote animado, cardápio com sacola e pedido no WhatsApp.</p></div></a></li>
+<li class="pc" data-tipo="site" data-seg="alimentacao" data-seg-label="Alimentação"><a href="/portfolio/smash/" target="_blank" rel="noopener"><div class="pc-art a-brasa"><p>Brasa<span>.</span></p></div><div class="pc-cap"><span class="mono pc-n">10</span><h2>Brasa Smash<span class="sr"> (abre em nova aba)</span></h2><p class="mono pc-meta"><span class="st-con">○ Projeto conceito</span> · Alimentação · Website</p><p class="pc-d">Cardápio de smash burgers com combos, sacola, taxa de entrega e pedido mínimo, enviado pelo WhatsApp.</p></div></a></li>
+<li class="pc" data-tipo="site" data-seg="alimentacao" data-seg-label="Alimentação"><a href="/portfolio/cantina/" target="_blank" rel="noopener"><div class="pc-art a-nonna"><p>Nonna <em>Lia</em></p></div><div class="pc-cap"><span class="mono pc-n">11</span><h2>Cantina Nonna Lia<span class="sr"> (abre em nova aba)</span></h2><p class="mono pc-meta"><span class="st-con">○ Projeto conceito</span> · Alimentação · Website</p><p class="pc-d">Restaurante italiano: reserva de mesa e pedido para viagem, os dois direto no WhatsApp.</p></div></a></li>
+<li class="pc" data-tipo="site" data-seg="alimentacao" data-seg-label="Alimentação"><a href="/portfolio/marmitaria/" target="_blank" rel="noopener"><div class="pc-art a-tempero"><p>Tempero de <span>Casa</span></p></div><div class="pc-cap"><span class="mono pc-n">12</span><h2>Tempero de Casa<span class="sr"> (abre em nova aba)</span></h2><p class="mono pc-meta"><span class="st-con">○ Projeto conceito</span> · Alimentação · Website</p><p class="pc-d">Marmitaria com cardápio do dia, tamanhos P, M e G, extras e entrega no almoço.</p></div></a></li>
+<li class="pc" data-tipo="site" data-seg="alimentacao" data-seg-label="Alimentação"><a href="/portfolio/confeitaria/" target="_blank" rel="noopener"><div class="pc-art a-rose"><p>Maison <em>Rosé</em></p></div><div class="pc-cap"><span class="mono pc-n">13</span><h2>Maison Rosé<span class="sr"> (abre em nova aba)</span></h2><p class="mono pc-meta"><span class="st-con">○ Projeto conceito</span> · Alimentação · Website</p><p class="pc-d">Confeitaria: bolos por encomenda com tamanho, data de retirada e observação.</p></div></a></li>
+</ol>
+<p class="pc-empty" data-empty hidden>Nenhum projeto com essa combinação. <button type="button" data-clear>Limpar filtros</button></p>
+</section>
+<section class="wrap pj-cta"><h2 class="h2">Tem um projeto parecido em <em>mente?</em></h2><a class="btn btn-dark" href="/#orcamento">Quero um projeto semelhante <span aria-hidden="true">↗</span></a></section>
 </main>
-<footer class="ftr"><div class="wrap">
-<div style="display:flex;flex-direction:column;gap:10px"><span class="mono">F<span class="dot">.</span></span><span style="letter-spacing:.32em;color:#f3f2ee">FEITIVA</span><span>Sites e sistemas sob medida</span></div>
-<nav aria-label="Rodapé"><a href="/projetos/">Projetos</a><a href="/#solucoes">Soluções</a><a href="https://wa.me/5511915367166?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Feitiva." target="_blank" rel="noopener">WhatsApp</a><a href="https://instagram.com/feitiva.br" target="_blank" rel="noopener">Instagram</a><a href="mailto:contact.feitiva@gmail.com">contact.feitiva@gmail.com</a></nav>
-<p style="align-self:flex-end">© 2026 Feitiva</p>
-</div></footer>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-cta"><h2>Vamos criar algo <em>juntos?</em></h2><a class="btn btn-amber" href="/#orcamento">Conversar sobre meu projeto <span aria-hidden="true">↗</span></a></div>
+    <div class="ftr-cols">
+      <div><p class="mono">Feitiva</p><a href="/#estudio">Estúdio</a><a href="/#processo">Processo</a><a href="/#faq">FAQ</a></div>
+      <div><p class="mono">Soluções</p><a href="/#solucoes">Websites</a><a href="/#solucoes">Sistemas</a><a href="/#solucoes">Soluções integradas</a></div>
+      <div><p class="mono">Projetos</p><a href="/projetos/">Portfólio</a><a href="/#demonstracoes">Demonstrações</a></div>
+      <div><p class="mono">Contato</p><a href="https://wa.me/5511915367166" target="_blank" rel="noopener">WhatsApp (11) 91536-7166</a><a href="https://instagram.com/feitiva.br" target="_blank" rel="noopener">Instagram @feitiva.br</a><a data-mail hidden></a></div>
+    </div>
+    <p class="ftr-word" aria-hidden="true" data-w="FEITIVA"><span>.</span></p>
+    <p class="ftr-legal mono">© 2026 Feitiva · Sites e sistemas sob medida</p>
+  </div>
+</footer>
+
+<a class="btn btn-dark mcta" href="/#orcamento" data-mcta>Solicitar orçamento <span aria-hidden="true">↗</span></a>
 <script src="/assets/js/config.js" defer></script>
-<script src="/assets/site.js" defer></script>
+<script src="/redesign/assets/hero.js" defer></script>
+<script src="/redesign/assets/home.js" defer></script>
+<script src="/redesign/assets/projetos.js" defer></script>
 </body>
 </html>

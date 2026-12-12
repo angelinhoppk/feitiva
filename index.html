@@ -2,178 +2,338 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Feitiva | Design que se sente. Sistemas que funcionam.</title>
-<meta name="description" content="Estúdio de design e engenharia: criamos o site que o seu cliente vê e o painel que a sua equipe usa, no mesmo projeto.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="canonical" href="https://feitiva.com.br/">
-<meta name="theme-color" content="#F3F2EE">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Feitiva | Design que se sente. Sistemas que funcionam."><meta property="og:description" content="Estúdio de design e engenharia: criamos o site que o seu cliente vê e o painel que a sua equipe usa, no mesmo projeto.">
 <meta property="og:url" content="https://feitiva.com.br/">
 <meta property="og:image" content="https://feitiva.com.br/assets/img/clinic-site.webp">
-<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
-<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/albert-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">
-<script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Feitiva", "url": "https://feitiva.com.br/", "description": "Sites e sistemas sob medida: o site que o cliente vê e o painel que a equipe usa.", "email": "contact.feitiva@gmail.com", "telephone": "+55 11 91536-7166", "areaServed": "BR", "sameAs": ["https://instagram.com/feitiva.br"]}</script>
+<title>Feitiva | Sites e sistemas sob medida</title>
+<meta name="description" content="Criamos sites que recebem clientes e sistemas que organizam o que acontece depois.">
+<meta name="theme-color" content="#F3F2EE">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="preload" href="/redesign/assets/fonts/manrope-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/redesign/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/redesign/assets/tokens.css">
+<link rel="stylesheet" href="/redesign/assets/site.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<header class="hdr"><div class="wrap">
-<a class="logo" href="/" aria-label="Feitiva, início">FEITIVA<span class="dot">.</span></a>
-<nav class="nav" aria-label="Principal"><a href="/projetos/"><span class="k">01</span>Projetos</a><a href="/#solucoes"><span class="k">02</span>Soluções</a><a href="/#processo"><span class="k">03</span>Processo</a><a href="/#estudio"><span class="k">04</span>Estúdio</a><a href="/#contato"><span class="k">05</span>Contato</a></nav>
-<a class="hdr-cta" href="https://wa.me/5511915367166?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Feitiva." target="_blank" rel="noopener"><i aria-hidden="true"></i>Iniciar projeto</a>
-<button class="menu-btn" type="button" aria-expanded="false" aria-controls="mmenu"><span class="lbl" aria-hidden="true">Menu</span><span class="ln" aria-hidden="true"></span><span class="sr">Abrir menu</span></button>
-</div></header>
-<div class="mmenu" id="mmenu" hidden>
-<nav aria-label="Menu"><ol><li><a href="/projetos/"><span class="k">01</span>Projetos</a></li><li><a href="/#solucoes"><span class="k">02</span>Soluções</a></li><li><a href="/#processo"><span class="k">03</span>Processo</a></li><li><a href="/#estudio"><span class="k">04</span>Estúdio</a></li><li><a href="/#contato"><span class="k">05</span>Contato</a></li></ol></nav>
-<a class="m-cta" href="https://wa.me/5511915367166?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Feitiva." target="_blank" rel="noopener">Iniciar projeto pelo WhatsApp <span aria-hidden="true">→</span></a>
-<div class="m-meta"><span class="m-mono" aria-hidden="true">F<span class="dot">.</span></span><a href="mailto:contact.feitiva@gmail.com">contact.feitiva@gmail.com</a><a href="https://instagram.com/feitiva.br" target="_blank" rel="noopener">Instagram @feitiva.br</a></div>
+
+<header class="hdr" data-hdr>
+  <div class="hdr-in">
+    <a class="logo" href="/" aria-label="Feitiva, início">FEITIVA<span class="logo-dot" aria-hidden="true">.</span></a>
+    <nav class="nav" aria-label="Principal">
+      <a href="/projetos/">Projetos</a><a href="#solucoes">Soluções</a><a href="#demonstracoes">Demonstrações</a><a href="#estudio">Estúdio</a>
+    </nav>
+    <a class="btn btn-dark hdr-cta" href="#orcamento">Solicitar orçamento <span aria-hidden="true">↗</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mmenu" data-menu-btn><span class="sr">Abrir menu</span><i aria-hidden="true"></i><i aria-hidden="true"></i></button>
+  </div>
+</header>
+
+<div class="mmenu" id="mmenu" hidden data-menu>
+  <nav aria-label="Menu">
+    <a href="/projetos/">Projetos</a><a href="#solucoes">Soluções</a><a href="#demonstracoes">Demonstrações</a><a href="#estudio">Estúdio</a>
+  </nav>
+  <a class="btn btn-amber" href="#orcamento">Solicitar orçamento <span aria-hidden="true">↗</span></a>
 </div>
+
 <main id="conteudo">
-<section class="hero"><div class="wrap grid">
-<div class="hero-txt">
-<p class="kicker">Estúdio de design e engenharia · Brasil</p>
-<h1><span class="l">Design que se sente.</span> <span class="l s">Sistemas que funcionam.</span></h1>
-<p class="lead">Criamos o site que o seu cliente vê e o painel que a sua equipe usa todo dia, no mesmo projeto.</p>
-<div class="acts"><a class="btn" href="https://wa.me/5511915367166?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Feitiva." target="_blank" rel="noopener">Iniciar projeto</a><a class="link" href="/projetos/">Ver projetos <span aria-hidden="true">→</span></a></div>
-</div>
-<figure class="hero-vis" aria-label="Feitiva Clinic: site da clínica e painel da equipe">
-<div class="site shot"><span class="tagl">A · Site da clínica</span><img src="/assets/img/clinic-site.webp" alt="Site da Clínica Aurora, demonstração do Feitiva Clinic, com o botão para agendar consulta." width="1600" height="1000" fetchpriority="high" decoding="async"></div>
-<div class="adm shot dark"><span class="tagl">B · Painel da equipe</span><img src="/assets/img/hero-panel.webp" alt="Painel da Clínica Aurora: indicadores de solicitações pendentes, profissionais e especialidades." width="760" height="462" decoding="async"></div>
-<figcaption><i aria-hidden="true"></i>Feitiva Clinic: o pedido feito em A chega em B. Demonstração com dados fictícios.</figcaption>
-</figure>
-</div></section>
+<section class="hero" aria-labelledby="hero-t">
+  <div class="hero-txt">
+    <p class="kicker">Estúdio digital · Sites e sistemas sob medida</p>
+    <h1 id="hero-t">Seu negócio,<br><em>conectado.</em></h1>
+    <p class="lead">Criamos sites que recebem clientes e sistemas que organizam o que acontece depois. Agendamentos, pedidos e gestão numa experiência só.</p>
+    <div class="acts">
+      <a class="btn btn-dark" href="#orcamento">Solicitar orçamento <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-line" href="#demonstracoes">Testar demonstração <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="aux">Desenvolvimento personalizado. Atendimento direto com quem cria o seu projeto.</p>
+  </div>
 
-<section class="band" id="estudio"><div class="wrap grid">
-<h2 class="serif">Duas metades<br>do mesmo <em>trabalho</em>.</h2>
-<div class="col"><p class="eyebrow">Por fora</p><ul><li>Sites institucionais</li><li>Landing pages</li><li>Cardápios e pedidos</li><li>Agendamento online</li></ul></div>
-<div class="col"><p class="eyebrow">Por dentro</p><ul><li>Painéis administrativos</li><li>Agendas e pacientes</li><li>Relatórios</li><li>Automações</li></ul></div>
-</div></section>
+  <figure class="stage s1 s2 s3 s4 s5 s6 s7 s8" data-stage aria-labelledby="stage-cap">
+    <div class="seg" role="group" aria-label="Escolha um segmento">
+      <button type="button" data-seg="barbearia" aria-pressed="true">Barbearia</button><button type="button" data-seg="restaurante" aria-pressed="false">Restaurante</button><button type="button" data-seg="clinica" aria-pressed="false">Clínica</button><button type="button" data-seg="estetica" aria-pressed="false">Estética</button><button type="button" data-seg="loja" aria-pressed="false">Loja</button>
+    </div>
 
-<section class="work" aria-labelledby="work-t"><div class="wrap">
-<div class="sec-head"><h2 class="serif h2" id="work-t">Projetos</h2><a class="link" href="/projetos/">Índice completo (6) <span aria-hidden="true">→</span></a></div>
-</div>
+    <div class="scene">
+      <!-- Lado do cliente -->
+      <div class="phone" aria-hidden="true">
+        <div class="ph-top"><span data-t="biz">Barbearia Navalha</span><span class="mono">9:41</span></div>
+        <div class="ph-screens">
+          <div class="scr scr-a">
+            <p class="ph-h" data-t="q1">Qual serviço?</p>
+            <ul class="svc">
+              <li><span data-t="s0">Corte</span><b data-t="p0">R$ 45</b></li>
+              <li class="pick"><span data-t="s1">Corte + barba</span><b data-t="p1">R$ 70</b></li>
+              <li><span data-t="s2">Barba</span><b data-t="p2">R$ 35</b></li>
+            </ul>
+            <span class="ph-btn">Continuar</span>
+          </div>
+          <div class="scr scr-b">
+            <p class="ph-h" data-t="q2">Escolha o horário</p>
+            <p class="mono ph-day" data-t="day">SEX · 14 DEZ</p>
+            <ul class="slots"><li data-t="h0">10:00</li><li data-t="h1">11:30</li><li class="pick" data-t="h2">14:30</li><li data-t="h3">16:00</li><li data-t="h4">17:30</li><li data-t="h5">19:00</li></ul>
+            <div class="ph-sum"><span class="mono">Resumo</span><span><span data-t="s1b">Corte + barba</span> · <b data-t="p1">R$ 70</b></span></div>
+            <span class="ph-btn ph-send">Enviar pedido</span>
+          </div>
+          <div class="scr scr-c">
+            <span class="ok" aria-hidden="true">✓</span>
+            <p class="ph-h" data-t="okh">Confirmado</p>
+            <p class="ph-sub"><span data-t="s1b">Corte + barba</span><br><span data-t="when">Sex, 14:30</span> · <span data-t="who">com Rafael</span></p>
+          </div>
+        </div>
+      </div>
 
-<article class="pj pj-maison" data-rv><div class="wrap grid">
-<a class="m-hero" href="https://clara.feitiva.com.br/" tabindex="-1" aria-hidden="true"><div class="ph " style="aspect-ratio:21/9"><img src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=1600&q=80" alt="" width="1600" height="900" loading="lazy" decoding="async"></div></a>
-<header class="pj-cap"><span class="pj-n">01</span><h3 class="pj-t"><a href="https://clara.feitiva.com.br/">Clara Odontologia</a></h3><p class="pj-d">Clínica odontológica com agendamento pelo site e painel do dentista: agenda do mês, ficha com odontograma, orçamento e financeiro.</p><p class="pj-m"><span class="tag ">○ Projeto conceito</span><span>Site · Painel</span></p><a class="pj-go" href="https://clara.feitiva.com.br/" aria-hidden="true" tabindex="-1">Ver projeto <span>→</span></a></header>
-<div class="m-d1"><div class="ph " style="aspect-ratio:1/1"><img src="https://images.unsplash.com/photo-1677026010083-78ec7f1b84ed?w=900&q=80" alt="Sorriso com dentes clareados." width="900" height="900" loading="lazy" decoding="async"></div></div>
-<figure class="m-d2 capt"><div class="ph" style="aspect-ratio:4/5"><img src="https://images.unsplash.com/photo-1609840114035-3c981b782dfe?w=800&q=80" alt="Paciente colocando um alinhador transparente." width="800" height="1000" loading="lazy" decoding="async"></div><figcaption>Fotos: Unsplash</figcaption></figure>
-</div></article>
+      <svg class="wire" data-wire aria-hidden="true"><path data-wire-path d=""/><circle r="5" data-wire-dot/></svg>
 
-<article class="pj pj-clinic" data-rv><div class="wrap grid">
-<header class="pj-cap"><span class="pj-n">02</span><h3 class="pj-t"><a href="/projetos/feitiva-clinic/">Feitiva Clinic</a></h3><p class="pj-d">Produto integrado: o paciente pede um dia pelo site e a clínica confirma horário e profissional no painel.</p><p class="pj-m"><span class="tag dev">◐ Produto em desenvolvimento</span><span>Site · Painel · Multi-clínica</span></p><a class="pj-go" href="/projetos/feitiva-clinic/" aria-hidden="true" tabindex="-1">Ver projeto <span>→</span></a></header>
-<figure class="c-adm"><figcaption>Painel da clínica · solicitações de agendamento</figcaption><div class="ph " style="aspect-ratio:16/10"><img src="/assets/img/clinic-admin.webp" alt="Painel da Clínica Aurora com solicitações pendentes, profissionais, especialidades e a lista de agendamentos com status." width="1600" height="1000" loading="lazy" decoding="async"></div></figure>
-<figure class="c-mob"><figcaption>Site do paciente</figcaption><div class="ph " style="aspect-ratio:9/16"><img src="/assets/img/clinic-mobile.webp" alt="Site da Clínica Aurora no celular." width="600" height="1298" loading="lazy" decoding="async"></div></figure>
-<p class="c-note"><i aria-hidden="true"></i>Clínica Aurora: demonstração com dados fictícios.</p>
-</div></article>
+      <!-- Lado da empresa -->
+      <div class="panel" aria-hidden="true">
+        <div class="pn-top"><span class="mono">PAINEL</span><span data-t="biz2">Barbearia Navalha</span></div>
+        <div class="kpis">
+          <div><span class="mono">HOJE</span><b class="k-today" data-old="7" data-new="8">8</b></div>
+          <div><span class="mono">PENDENTES</span><b class="k-pend">0</b></div>
+          <div><span class="mono">CONFIRMADOS</span><b class="k-conf" data-old="7" data-new="8">8</b></div>
+        </div>
+        <p class="mono pn-h" data-t="list">AGENDA · SEX 14 DEZ</p>
+        <ul class="rows">
+          <li><span class="mono" data-t="r0h">10:00</span><span data-t="r0">Corte · Lucas</span><i class="st" data-t="ok">CONFIRMADO</i></li>
+          <li class="new"><span class="mono" data-t="h2b">14:30</span><span><span data-t="s1c">Corte + barba</span> · <span data-t="cli">Pedro</span></span><i class="st st-new"><span class="pend">NOVO PEDIDO</span><span class="conf"><span data-t="ok">CONFIRMADO</span> · <span data-t="who2">RAFAEL</span></span></i></li>
+          <li><span class="mono" data-t="r2h">16:00</span><span data-t="r2">Barba · André</span><i class="st" data-t="ok">CONFIRMADO</i></li>
+        </ul>
+      </div>
+    </div>
 
-<article class="pj pj-chapa" data-rv><div class="wrap grid">
-<p class="ch-word" aria-hidden="true">Na Chapa</p>
-<div class="ch-mob"><div class="ph " style="aspect-ratio:9/17"><img src="/assets/img/hamburgueria-mobile.webp?v=2" alt="Cardápio da Na Chapa Burger no celular." width="600" height="1298" loading="lazy" decoding="async"></div></div>
-<div class="ch-desk"><div class="ph " style="aspect-ratio:16/10"><img src="/assets/img/hamburgueria-site.webp?v=2" alt="Site da hamburgueria Na Chapa Burger, em amarelo, com o hambúrguer Clássico em destaque num cartaz de papel." width="1600" height="1000" loading="lazy" decoding="async"></div></div>
-<header class="pj-cap"><span class="pj-n">03</span><h3 class="pj-t"><a href="/projetos/na-chapa-burger/">Na Chapa Burger</a></h3><p class="pj-d">Cardápio com carrinho, taxa por bairro e aviso de aberto ou fechado. O pedido sai pronto para o WhatsApp.</p><p class="pj-m"><span class="tag ">○ Projeto conceito</span><span>Site · Pedidos</span></p><a class="pj-go" href="/projetos/na-chapa-burger/" aria-hidden="true" tabindex="-1">Ver projeto <span>→</span></a></header>
-</div></article>
-
-<article class="pj pj-nail" data-rv><div class="wrap grid">
-<p class="n-word" aria-hidden="true"><em>Rosé</em> Nail Studio</p>
-<div class="n-desk"><div class="ph " style="aspect-ratio:16/10"><img src="/assets/img/unhas-site.webp" alt="Site do Rosé Nail Studio, em branco e rosa, com a foto de unhas feitas." width="1600" height="1000" loading="lazy" decoding="async"></div></div>
-<div class="n-mob"><div class="ph " style="aspect-ratio:9/19"><img src="/assets/img/unhas-mobile.webp" alt="Agendamento do Rosé Nail Studio no celular." width="600" height="1298" loading="lazy" decoding="async"></div></div>
-<header class="pj-cap"><span class="pj-n">04</span><h3 class="pj-t"><a href="/projetos/rose-nail-studio/">Rosé Nail Studio</a></h3><p class="pj-d">Serviços com preço, galeria e um agendamento em que a cliente escolhe serviço, dia e período.</p><p class="pj-m"><span class="tag ">○ Projeto conceito</span><span>Site · Agendamento</span></p><a class="pj-go" href="/projetos/rose-nail-studio/" aria-hidden="true" tabindex="-1">Ver projeto <span>→</span></a></header>
-</div></article>
-
-<article class="pj pj-kori" data-rv><div class="wrap grid">
-<figure class="k-hero capt"><div class="ph" style="aspect-ratio:4/5"><img src="/assets/img/kori-mobile.webp" alt="Captura da página inicial do site Kōri no celular." width="390" height="844" loading="lazy" decoding="async"></div><figcaption>Captura real do site no celular</figcaption></figure>
-<ul class="k-drinks" aria-label="Cardápio da Kōri"><li style="background:#cfe3a8"><img src="https://images.unsplash.com/photo-1767471716700-2b3aa77b1ab6?auto=format&fit=crop&w=500&h=620&q=75" alt="Kōri latte, bebida do cardápio da Kōri." width="500" height="620" loading="lazy" decoding="async"><span>Kōri latte</span></li><li style="background:#f5dc8a"><img src="https://images.unsplash.com/photo-1659865659288-a3d10b9edcdd?auto=format&fit=crop&w=500&h=620&q=75" alt="Matcha cloud, bebida do cardápio da Kōri." width="500" height="620" loading="lazy" decoding="async"><span>Matcha cloud</span></li><li style="background:#f4b6c4"><img src="https://images.unsplash.com/photo-1497534446932-c925b458314e?auto=format&fit=crop&w=500&h=620&q=75" alt="Berry fizz, bebida do cardápio da Kōri." width="500" height="620" loading="lazy" decoding="async"><span>Berry fizz</span></li><li style="background:#ffc7a6"><img src="https://images.unsplash.com/photo-1648775948447-78c34dd56090?auto=format&fit=crop&w=500&h=620&q=75" alt="Cocoa shake, bebida do cardápio da Kōri." width="500" height="620" loading="lazy" decoding="async"><span>Cocoa shake</span></li></ul>
-<header class="pj-cap"><span class="pj-n">05</span><h3 class="pj-t"><a href="/projetos/kori/">Kōri</a></h3><p class="pj-d">Marca de bebidas geladas: cada bebida tem a sua cor, com sacola de pedidos e lojas com horário.</p><p class="pj-m"><span class="tag ">○ Projeto conceito</span><span>Site · Pedidos</span></p><a class="pj-go" href="/projetos/kori/" aria-hidden="true" tabindex="-1">Ver projeto <span>→</span></a></header>
-<p class="k-note">À esquerda, captura real do site. As fotos das bebidas são do Unsplash e são as mesmas usadas no site da Kōri. <a href="/demos/kori/" target="_blank" rel="noopener">Abrir o site ↗</a></p>
-</div></article>
-
-<article class="pj pj-neuro" data-rv><div class="wrap grid">
-<header class="pj-cap"><span class="pj-n">06</span><h3 class="pj-t"><a href="/projetos/consultorio-neuropsicologia/">Consultório de neuropsicologia</a></h3><p class="pj-d">Site público e painel privado para uma profissional de neuropsicologia, publicados e em uso.</p><p class="pj-m"><span class="tag cli">● Projeto de cliente</span><span>Site · Painel · Agenda · Relatórios</span></p><p class="pj-m"><a href="https://demo-psi.feitiva.com.br/" target="_blank" rel="noopener" style="font-weight:600;text-decoration:underline">Testar o painel ao vivo ↗<span class="sr"> (abre em nova aba)</span></a></p><a class="pj-go" href="/projetos/consultorio-neuropsicologia/" aria-hidden="true" tabindex="-1">Ver projeto <span>→</span></a></header>
-<div class="ne-flow" aria-label="Como o projeto funciona">
-<div><p class="eyebrow">Site público</p><ul><li>Apresentação da profissional</li><li>Avaliação neuropsicológica</li><li>Pedido de horário online</li></ul></div>
-<span class="ne-arrow" aria-hidden="true">→</span>
-<div><p class="eyebrow">Painel da profissional</p><ul><li>Agenda com vários períodos por dia</li><li>Relatórios de sessão por paciente</li><li>Acesso restrito à equipe</li></ul></div>
-</div>
-<p class="ne-note">O painel guarda dados reais de pacientes, por isso não mostramos telas dele.</p>
-</div></article>
+    <figcaption id="stage-cap" class="stage-foot">
+      <span class="sig">Do primeiro clique à gestão do negócio.</span>
+      <span class="ctrl">
+        <button type="button" class="ic" data-play aria-label="Pausar animação">❚❚</button>
+        <button type="button" class="ic" data-restart aria-label="Reiniciar animação">↺</button>
+      </span>
+      <span class="mono demo-tag">Demonstração · dados fictícios</span>
+    </figcaption>
+    <p class="sr" data-live aria-live="polite"></p>
+  </figure>
 </section>
 
-<section class="sec" id="como-funciona" style="padding-top:0"><div class="wrap grid" style="border-top:1px solid var(--line);padding-top:clamp(64px,8vw,96px)">
-<div style="grid-column:1/span 4" class="hw"><p class="eyebrow" style="margin-bottom:16px">Do site ao painel</p><h2 class="serif" style="font-size:clamp(38px,3.6vw,50px);line-height:1.05">Como um pedido atravessa o sistema.</h2></div>
-<ol class="steps" data-rv><li><span class="num">01</span><h3>O cliente pede no site</h3><p>Escolhe o serviço, o dia ou o produto. Os dados são conferidos antes do envio.</p></li><li><span class="num">02</span><h3>Chega no painel</h3><p>A equipe vê o pedido na hora, com login e acesso só aos dados do próprio negócio.</p></li><li><span class="num">03</span><h3>A equipe confirma</h3><p>Define horário e responsável, ou aceita e prepara o pedido.</p></li><li><span class="num">04</span><h3>O cliente recebe a resposta</h3><p>Pelo WhatsApp, com um toque, sem copiar e colar.</p></li></ol>
-</div></section>
+<section class="sec pains" id="problemas" aria-labelledby="pains-t">
+  <div class="wrap">
+    <p class="eyebrow"><span class="n">01</span>O problema</p>
+    <h2 class="h2" id="pains-t">Quanto da sua rotina ainda depende de <em>mensagens?</em></h2>
+    <div class="pains-grid" data-tabs>
+      <div class="pains-list" role="tablist" aria-label="Problemas comuns">
+        <button role="tab" id="pt-1" aria-controls="pp-1" aria-selected="true"><span class="mono">01</span><b>Agendamentos perdidos</b><span>Quando você responde, o cliente já foi para outro lugar.</span></button>
+        <button role="tab" id="pt-2" aria-controls="pp-2" aria-selected="false" tabindex="-1"><span class="mono">02</span><b>Pedidos desorganizados</b><span>Informação espalhada em conversas, áudios e anotações.</span></button>
+        <button role="tab" id="pt-3" aria-controls="pp-3" aria-selected="false" tabindex="-1"><span class="mono">03</span><b>Pouca presença profissional</b><span>Um Instagram sem serviços, preços e horários num lugar só.</span></button>
+        <button role="tab" id="pt-4" aria-controls="pp-4" aria-selected="false" tabindex="-1"><span class="mono">04</span><b>Gestão manual</b><span>Planilhas e conferências repetidas toda semana.</span></button>
+      </div>
+      <div class="pains-view">
+        <div class="pv" role="tabpanel" id="pp-1" aria-labelledby="pt-1">
+          <div class="pv-before"><p class="mono">Antes</p><ul class="chat"><li>Oi, tem horário amanhã?</li><li>Oi??</li><li class="me">Tenho às 15h!</li><li class="late">Já marquei em outro lugar, obrigado</li></ul></div>
+          <div class="pv-arrow" aria-hidden="true">→</div>
+          <div class="pv-after"><p class="mono">Depois</p><div class="mini"><p class="mini-h">Agenda · amanhã</p><ul><li><span>09:00</span>Corte · Lucas<i>OK</i></li><li class="hl"><span>15:00</span>Reservado pelo site<i>NOVO</i></li><li><span>17:30</span>Barba · André<i>OK</i></li></ul></div><p class="pv-txt">O cliente escolhe o horário sozinho, a qualquer hora. Você só confirma.</p></div>
+        </div>
+        <div class="pv" role="tabpanel" id="pp-2" aria-labelledby="pt-2" hidden>
+          <div class="pv-before"><p class="mono">Antes</p><ul class="chat"><li>Quero 2 x-bacon</li><li>▶ áudio 0:47</li><li>Ah, e sem cebola</li><li>Cadê meu pedido?</li></ul></div>
+          <div class="pv-arrow" aria-hidden="true">→</div>
+          <div class="pv-after"><p class="mono">Depois</p><div class="mini"><p class="mini-h">Pedidos · hoje</p><ul><li class="hl"><span>#128</span>2 x-bacon, sem cebola<i>PREPARO</i></li><li><span>#127</span>Combo duplo<i>SAIU</i></li><li><span>#126</span>Batata rústica<i>ENTREGUE</i></li></ul></div><p class="pv-txt">Cada pedido chega completo, com status que a equipe toda enxerga.</p></div>
+        </div>
+        <div class="pv" role="tabpanel" id="pp-3" aria-labelledby="pt-3" hidden>
+          <div class="pv-before"><p class="mono">Antes</p><ul class="chat"><li>Quanto custa?</li><li>Vocês abrem sábado?</li><li>Qual o endereço?</li><li>Tem foto do trabalho?</li></ul></div>
+          <div class="pv-arrow" aria-hidden="true">→</div>
+          <div class="pv-after"><p class="mono">Depois</p><div class="mini"><p class="mini-h">seunegocio.com.br</p><ul><li><span>Serviços</span>com preço e foto<i>✓</i></li><li><span>Horário</span>Seg a sáb, 9h–19h<i>✓</i></li><li class="hl"><span>Agendar</span>em 3 toques<i>✓</i></li></ul></div><p class="pv-txt">As perguntas de sempre respondidas antes de chegar no seu WhatsApp.</p></div>
+        </div>
+        <div class="pv" role="tabpanel" id="pp-4" aria-labelledby="pt-4" hidden>
+          <div class="pv-before"><p class="mono">Antes</p><ul class="chat"><li>planilha_final_v3.xlsx</li><li>conferir caderno</li><li>somar na calculadora</li><li>refazer na sexta</li></ul></div>
+          <div class="pv-arrow" aria-hidden="true">→</div>
+          <div class="pv-after"><p class="mono">Depois</p><div class="mini"><p class="mini-h">Relatório · dezembro</p><ul><li><span>Atendimentos</span>142<i>↑</i></li><li><span>Cancelamentos</span>6<i>↓</i></li><li class="hl"><span>Exportar</span>planilha pronta<i>↓</i></li></ul></div><p class="pv-txt">Os números saem do próprio sistema, sem montar nada à mão.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-<section class="sol" id="solucoes"><div class="wrap sec">
-<h2 class="serif h2" style="margin-bottom:16px">Soluções</h2>
-<p class="sol-lead">Toque em cada linha para ver o que entra e o que muda no dia a dia.</p>
-<ul><li class="sol-row" data-rv><details><summary class="grid"><span class="num">01</span><h3>Sites e landing pages</h3><p>Quando o cliente procura você no Google e não encontra nada que passe confiança.</p><span class="pm" aria-hidden="true"></span></summary>
-<div class="grid sol-body"><div class="sb-in"><p class="eyebrow">O que entra</p><ul><li>Design próprio, sem template</li><li>Pensado primeiro para o celular</li><li>Pedido, agendamento ou encomenda direto no WhatsApp</li><li>Título, descrição e imagem de compartilhamento para Google e redes</li><li>Publicação no seu domínio</li></ul></div>
-<div class="sb-out"><p class="eyebrow">O que muda no dia a dia</p><p>Quem chega pelo Google ou pelo Instagram entende o que você faz, vê preço e foto, e já começa a conversa com o pedido pronto.</p><p class="sb-time">Site de uma página: 7 a 14 dias depois de receber fotos e textos.</p><a class="link" href="https://wa.me/5511915367166?text=Ol%C3%A1%21%20Quero%20conversar%20sobre%20um%20site%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Conversar sobre isso no WhatsApp <span aria-hidden="true">→</span></a></div></div></details></li><li class="sol-row" data-rv><details><summary class="grid"><span class="num">02</span><h3>Sistemas administrativos</h3><p>Quando a agenda vive no caderno e os pedidos se perdem no WhatsApp.</p><span class="pm" aria-hidden="true"></span></summary>
-<div class="grid sol-body"><div class="sb-in"><p class="eyebrow">O que entra</p><ul><li>Login por pessoa, com função de administrador ou equipe</li><li>Agenda, cadastros e histórico</li><li>Relatórios com exportação para planilha</li><li>Regras de acesso no próprio banco de dados</li><li>Funciona no computador e no celular</li></ul></div>
-<div class="sb-out"><p class="eyebrow">O que muda no dia a dia</p><p>Pedidos, horários e histórico num lugar só, que qualquer pessoa da equipe consulta sem depender de quem anotou.</p><p class="sb-time">Prazo e valor definidos depois da primeira conversa, a partir das telas necessárias.</p><a class="link" href="https://wa.me/5511915367166?text=Ol%C3%A1%21%20Quero%20conversar%20sobre%20um%20sistema/painel%20para%20a%20minha%20empresa." target="_blank" rel="noopener">Conversar sobre isso no WhatsApp <span aria-hidden="true">→</span></a></div></div></details></li><li class="sol-row" data-rv><details><summary class="grid"><span class="num">03</span><h3>Plataformas integradas</h3><p>Quando o site e a operação precisam falar a mesma língua, sem retrabalho.</p><span class="pm" aria-hidden="true"></span></summary>
-<div class="grid sol-body"><div class="sb-in"><p class="eyebrow">O que entra</p><ul><li>O site público e o painel da equipe no mesmo projeto</li><li>O pedido feito no site chega no painel</li><li>A equipe confirma e responde de lá</li><li>Cada empresa vê só os próprios dados</li></ul></div>
-<div class="sb-out"><p class="eyebrow">O que muda no dia a dia</p><p>Ninguém copia pedido de uma conversa para uma planilha: o que o cliente envia já está no lugar onde a equipe trabalha.</p><p class="sb-time">Prazo e valor definidos depois da primeira conversa.</p><a class="link" href="https://wa.me/5511915367166?text=Ol%C3%A1%21%20Quero%20conversar%20sobre%20um%20site%20integrado%20a%20um%20sistema." target="_blank" rel="noopener">Conversar sobre isso no WhatsApp <span aria-hidden="true">→</span></a></div></div></details></li><li class="sol-row" data-rv><details><summary class="grid"><span class="num">04</span><h3>Automação</h3><p>Quando alguém passa horas repetindo a mesma tarefa toda semana.</p><span class="pm" aria-hidden="true"></span></summary>
-<div class="grid sol-body"><div class="sb-in"><p class="eyebrow">O que entra</p><ul><li>Mensagens prontas a partir de um formulário</li><li>Relatórios e exportações sem montar à mão</li><li>Ligação entre ferramentas que você já usa</li></ul></div>
-<div class="sb-out"><p class="eyebrow">O que muda no dia a dia</p><p>A tarefa repetida passa a acontecer sozinha, e o tempo volta para o atendimento.</p><p class="sb-time">Escopo definido depois de entender a tarefa.</p><a class="link" href="https://wa.me/5511915367166?text=Ol%C3%A1%21%20Quero%20conversar%20sobre%20automatizar%20uma%20tarefa." target="_blank" rel="noopener">Conversar sobre isso no WhatsApp <span aria-hidden="true">→</span></a></div></div></details></li><li class="sol-row" data-rv><details><summary class="grid"><span class="num">05</span><h3>Desenvolvimento sob medida</h3><p>Quando nenhuma ferramenta pronta encaixa no jeito que a sua empresa trabalha.</p><span class="pm" aria-hidden="true"></span></summary>
-<div class="grid sol-body"><div class="sb-in"><p class="eyebrow">O que entra</p><ul><li>Começa pela rotina real de quem vai usar</li><li>Telas desenhadas e aprovadas antes do código</li><li>Entregas em partes, com link de prévia</li></ul></div>
-<div class="sb-out"><p class="eyebrow">O que muda no dia a dia</p><p>Você não adapta a empresa ao software. O software é feito do jeito que a empresa já funciona.</p><p class="sb-time">Escopo, prazo e valor por escrito antes de começar.</p><a class="link" href="https://wa.me/5511915367166?text=Ol%C3%A1%21%20Tenho%20uma%20ideia%20de%20sistema%20sob%20medida." target="_blank" rel="noopener">Conversar sobre isso no WhatsApp <span aria-hidden="true">→</span></a></div></div></details></li></ul>
-</div></section>
+<section class="sec real" id="projeto-real" aria-labelledby="real-t">
+  <div class="wrap real-grid">
+    <div class="real-txt">
+      <p class="eyebrow on-dark"><span class="n">02</span>Projeto de cliente · Saúde</p>
+      <h2 class="h2" id="real-t">Um consultório.<br><em>Uma operação integrada.</em></h2>
+      <p>Site público e sistema privado para um consultório de neuropsicologia: pedidos de consulta pelo site, horários e relatórios por paciente. Publicado e em uso.</p>
+      <ul class="feat mono"><li>Agenda com vários períodos por dia</li><li>Cadastro de pacientes</li><li>Pedidos vindos do site</li><li>Relatórios com histórico de versões</li><li>Acesso restrito à profissional</li></ul>
+      <div class="acts"><a class="btn btn-amber" href="https://demo-psi.feitiva.com.br/" target="_blank" rel="noopener">Testar o painel <span aria-hidden="true">↗</span><span class="sr"> (abre em nova aba)</span></a><a class="btn btn-ghost" href="/projetos/consultorio-neuropsicologia/">Conhecer o projeto <span aria-hidden="true">→</span></a></div>
+      <p class="note">O painel de teste é uma cópia com dados fictícios. O sistema real guarda dados de pacientes e não é exibido.</p>
+    </div>
+    <div class="real-vis" aria-hidden="true">
+      <div class="rv-panel">
+        <div class="rv-side"><b>F.</b><span class="on">Início</span><span>Agenda</span><span>Pacientes</span><span>Relatórios</span></div>
+        <div class="rv-main"><p class="mono">Agenda · semana</p>
+          <div class="rv-week"><div><span class="mono">SEG</span><i class="b1">Manhã</i><i class="b2">Tarde</i></div><div><span class="mono">TER</span><i class="b2">Tarde</i></div><div><span class="mono">QUA</span><i class="b1">Manhã</i><i class="b3">Pedido</i></div><div><span class="mono">QUI</span><i class="b1">Manhã</i><i class="b2">Tarde</i></div><div><span class="mono">SEX</span><i class="b2">Tarde</i></div></div>
+          <p class="mono">Relatórios recentes</p><ul class="rv-list"><li>Paciente A.<span>v3</span></li><li>Paciente M.<span>v1</span></li></ul>
+        </div>
+      </div>
+      <div class="rv-phone"><p class="mono">Pedido de consulta</p><b>Avaliação neuropsicológica</b><span class="rv-opt">Quarta · manhã</span><span class="rv-btn">Enviar pedido</span></div>
+    </div>
+  </div>
+</section>
 
-<section class="sec precos" id="precos" aria-labelledby="precos-t"><div class="wrap">
-<style>
-.precos .pl-h{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:clamp(32px,4vw,48px)}
-.precos .pl-h p{max-width:44ch;color:var(--muted)}
-.precos .pl-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.precos .pl{background:var(--white);border:1px solid var(--line);padding:28px 24px;display:flex;flex-direction:column;gap:6px}
-.precos .pl-hi{border-color:var(--ink);box-shadow:inset 0 3px 0 var(--amber)}
-.precos .pl-p{font:500 clamp(52px,4.6vw,72px)/.95 var(--sans);letter-spacing:-.045em;margin-top:8px}
-.precos .pl-p span{font-size:.3em;letter-spacing:0;vertical-align:1.6em;margin-right:4px}
-.precos .pl-p.sm{font:400 40px/1 var(--serif);letter-spacing:-.01em}
-.precos .pl-m{font-size:14px;color:var(--amber-ink)}
-.precos .pl-d{font-size:15px;color:var(--ink2);margin:10px 0 6px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.precos .pl ul{font-size:14px;color:var(--ink2);display:grid;gap:6px;margin-bottom:20px}
-.precos .pl ul li::before{content:"— "}
-.precos .pl .link{margin-top:auto;align-self:flex-start}
-.precos .pl-n{margin-top:20px;font-size:13px;color:var(--muted);max-width:70ch}
-@media (max-width:1100px){.precos .pl-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:600px){.precos .pl-g{grid-template-columns:1fr}}
-</style>
-<div class="pl-h"><h2 class="serif h2" id="precos-t">Investimento</h2><p>Valores de partida, pagos uma vez, mais a mensalidade de hospedagem, domínio e suporte.</p></div>
-<ul class="pl-g"><li class="pl"><p class="eyebrow">Lançamento</p><p class="pl-p"><span>R$</span>397</p><p class="pl-m">+ R$ 49/mês</p><p class="pl-d">Landing page de uma página, com contato direto pelo WhatsApp.</p><ul><li>1 página</li><li>2 rodadas de ajuste</li><li>Hospedagem, domínio e suporte</li></ul><a class="link" href="https://wa.me/5511915367166?text=Ol%C3%A1%21%20Quero%20saber%20mais%20sobre%20o%20plano%20Lan%C3%A7amento%20%28R%24%20397%29." target="_blank" rel="noopener">Quero este plano <span aria-hidden="true">→</span></a></li><li class="pl pl-hi"><p class="eyebrow">Essential</p><p class="pl-p"><span>R$</span>697</p><p class="pl-m">+ R$ 79/mês</p><p class="pl-d">Site de até 5 páginas, para apresentar serviços, fotos e equipe.</p><ul><li>Até 5 páginas</li><li>2 rodadas de ajuste</li><li>Hospedagem, domínio e suporte</li></ul><a class="link" href="https://wa.me/5511915367166?text=Ol%C3%A1%21%20Quero%20saber%20mais%20sobre%20o%20plano%20Essential%20%28R%24%20697%29." target="_blank" rel="noopener">Quero este plano <span aria-hidden="true">→</span></a></li><li class="pl"><p class="eyebrow">Complete</p><p class="pl-p"><span>R$</span>999</p><p class="pl-m">+ R$ 109/mês</p><p class="pl-d">Site com agendamento ou pedidos e um painel simples para a equipe.</p><ul><li>Site + painel</li><li>3 rodadas de ajuste</li><li>Hospedagem, domínio e suporte</li></ul><a class="link" href="https://wa.me/5511915367166?text=Ol%C3%A1%21%20Quero%20saber%20mais%20sobre%20o%20plano%20Complete%20%28R%24%20999%29." target="_blank" rel="noopener">Quero este plano <span aria-hidden="true">→</span></a></li><li class="pl"><p class="eyebrow">Sistemas</p><p class="pl-p sm">Sob consulta</p><p class="pl-m">valor a partir das telas necessárias</p><p class="pl-d">Painéis, agendas, cadastros e relatórios feitos para a sua rotina.</p><a class="link" href="https://wa.me/5511915367166?text=Ol%C3%A1%21%20Quero%20um%20or%C3%A7amento%20de%20sistema%20sob%20medida." target="_blank" rel="noopener">Pedir orçamento <span aria-hidden="true">→</span></a></li></ul>
-<p class="pl-n">Textos e fotos são enviados pelo cliente. Horas de suporte acima do plano são combinadas antes. Proposta, prazo e condições vão por escrito antes de começar.</p>
-</div></section>
+<section class="sec demos" id="demonstracoes" aria-labelledby="demos-t">
+  <div class="wrap">
+    <p class="eyebrow"><span class="n">03</span>Feitiva Playground</p>
+    <div class="sec-head"><h2 class="h2" id="demos-t">Teste antes de <em>pedir.</em></h2><p>Aplicações para situações reais do dia a dia. Abra o lado do cliente e o painel da empresa, sem cadastro. Tudo com dados fictícios.</p></div>
+    <ul class="demo-grid">
+      <li class="demo" style="--c:#1d1b19;--a:#c9a25b"><p class="mono">Barbearia</p><h3>Barbearia Navalha</h3><p>Agendamento por serviço e barbeiro, com agenda do dia no painel.</p><div class="demo-acts"><a href="/portfolio/barbearia/" target="_blank" rel="noopener">Lado do cliente <span aria-hidden="true">↗</span></a><a href="/portfolio/barbearia/painel/" target="_blank" rel="noopener">Painel <span aria-hidden="true">↗</span></a></div></li>
+      <li class="demo" style="--c:#f2c230;--a:#1b1c1e"><p class="mono">Hamburgueria</p><h3>Na Chapa Burger</h3><p>Cardápio com carrinho; o pedido chega no painel da loja e no WhatsApp.</p><div class="demo-acts"><a href="/portfolio/hamburgueria/" target="_blank" rel="noopener">Lado do cliente <span aria-hidden="true">↗</span></a><a href="/portfolio/hamburgueria/painel/" target="_blank" rel="noopener">Painel <span aria-hidden="true">↗</span></a></div></li>
+      <li class="demo" style="--c:#ffd23f;--a:#e8352a"><p class="mono">Hamburgueria</p><h3>Bocão Burger</h3><p>Visual cartoon com mascote animado, cardápio com sacola e pedido no WhatsApp.</p><div class="demo-acts"><a href="/portfolio/bocao/" target="_blank" rel="noopener">Abrir demonstração <span aria-hidden="true">↗</span></a></div></li>
+      <li class="demo" style="--c:#0e0d0c;--a:#e8572a"><p class="mono">Hamburgueria premium</p><h3>Brasa Negra</h3><p>O hambúrguer se monta camada por camada enquanto a pessoa rola a página.</p><div class="demo-acts"><a href="/portfolio/brasa-negra/" target="_blank" rel="noopener">Abrir demonstração <span aria-hidden="true">↗</span></a></div></li>
+      <li class="demo" style="--c:#141110;--a:#ff5a1f"><p class="mono">Hamburgueria</p><h3>Brasa Smash</h3><p>Cardápio de smash com combos, sacola, taxa de entrega e pedido mínimo.</p><div class="demo-acts"><a href="/portfolio/smash/" target="_blank" rel="noopener">Abrir demonstração <span aria-hidden="true">↗</span></a></div></li>
+      <li class="demo" style="--c:#f4ebdd;--a:#a3301f"><p class="mono">Restaurante</p><h3>Cantina Nonna Lia</h3><p>Reserva de mesa e pedido para viagem, os dois direto no WhatsApp.</p><div class="demo-acts"><a href="/portfolio/cantina/" target="_blank" rel="noopener">Abrir demonstração <span aria-hidden="true">↗</span></a></div></li>
+      <li class="demo" style="--c:#fff7e8;--a:#2f7d32"><p class="mono">Marmitaria</p><h3>Tempero de Casa</h3><p>Cardápio do dia com tamanhos P, M e G e entrega no almoço.</p><div class="demo-acts"><a href="/portfolio/marmitaria/" target="_blank" rel="noopener">Abrir demonstração <span aria-hidden="true">↗</span></a></div></li>
+      <li class="demo" style="--c:#f7edea;--a:#b5475e"><p class="mono">Confeitaria</p><h3>Maison Rosé</h3><p>Bolos por encomenda com tamanho e data de retirada.</p><div class="demo-acts"><a href="/portfolio/confeitaria/" target="_blank" rel="noopener">Abrir demonstração <span aria-hidden="true">↗</span></a></div></li>
+      <li class="demo" style="--c:#eef3f6;--a:#1f5f8b"><p class="mono">Odontologia</p><h3>Clara Odontologia</h3><p>Agendamento online e painel do dentista com odontograma e financeiro.</p><div class="demo-acts"><a href="https://clara.feitiva.com.br/" target="_blank" rel="noopener">Abrir demonstração <span aria-hidden="true">↗</span></a></div></li>
+      <li class="demo" style="--c:#2f4a3f;--a:#e7d9b8"><p class="mono">Neuropsicologia</p><h3>Consultório</h3><p>Pedidos de consulta, agenda por período e relatórios por paciente.</p><div class="demo-acts"><a href="https://demo-psi.feitiva.com.br/site/" target="_blank" rel="noopener">Lado do cliente <span aria-hidden="true">↗</span></a><a href="https://demo-psi.feitiva.com.br/" target="_blank" rel="noopener">Painel <span aria-hidden="true">↗</span></a></div></li>
+      <li class="demo" style="--c:#f6e4e6;--a:#9c3d55"><p class="mono">Nail studio</p><h3>Rosé Nail Studio</h3><p>Serviços com preço, galeria e agendamento por dia e período.</p><div class="demo-acts"><a href="/portfolio/unhas/" target="_blank" rel="noopener">Abrir demonstração <span aria-hidden="true">↗</span></a></div></li>
+      <li class="demo" style="--c:#cfe3a8;--a:#1b1c1e"><p class="mono">Bebidas</p><h3>Kōri</h3><p>Cardápio por cor, sacola de pedidos e lojas com horário.</p><div class="demo-acts"><a href="/demos/kori/" target="_blank" rel="noopener">Abrir demonstração <span aria-hidden="true">↗</span></a></div></li>
+    </ul>
+    <p class="demo-foot"><span class="mono">Ambiente demonstrativo</span> Nenhum pedido feito nas demonstrações chega a uma empresa real. <a href="#orcamento">Quero um assim <span aria-hidden="true">→</span></a></p>
+  </div>
+</section>
 
-<section class="sec proc" id="processo" aria-labelledby="proc-t"><div class="wrap">
-<div class="grid proc-h"><h2 class="serif h2" id="proc-t">Como trabalhamos</h2><p>Cinco etapas, com uma entrega clara em cada uma. Você aprova o desenho antes do código e acompanha tudo por um link de teste.</p></div>
-<ol class="proc-l"><li><span class="num">01</span><h3>Conversa</h3><p>Entendemos o negócio, quem vai usar e o que precisa ser resolvido.</p><p class="pr-out"><span class="sr">Resultado: </span>Escopo, prazo e valor por escrito</p></li><li><span class="num">02</span><h3>Layout</h3><p>Você vê o desenho das telas antes de qualquer linha de código e aprova.</p><p class="pr-out"><span class="sr">Resultado: </span>Telas aprovadas</p></li><li><span class="num">03</span><h3>Construção</h3><p>Desenvolvemos e mostramos o andamento num link de teste.</p><p class="pr-out"><span class="sr">Resultado: </span>Link de prévia</p></li><li><span class="num">04</span><h3>Ajustes e publicação</h3><p>Rodadas de ajuste combinadas e publicação no seu domínio.</p><p class="pr-out"><span class="sr">Resultado: </span>Projeto no ar</p></li><li><span class="num">05</span><h3>Acompanhamento</h3><p>Depois de publicado, o site ou sistema continua com quem fez.</p><p class="pr-out"><span class="sr">Resultado: </span>Pequenas alterações e suporte pelo WhatsApp</p></li></ol>
-<div class="proc-cta"><a class="btn" href="https://wa.me/5511915367166?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Feitiva." target="_blank" rel="noopener">Começar pela conversa</a><a class="link" href="#contato">Ou escreva pelo formulário</a></div>
-</div></section>
-<section class="sec" id="contato"><div class="wrap grid cta">
-<div class="cta-h"><h2 class="serif">Tem um projeto em <em>mente</em><span class="dot">?</span></h2>
-<p>Conte o que você precisa. Respondemos com os próximos passos e um orçamento claro.</p>
-<p class="cta-direct"><a class="link" href="https://wa.me/5511915367166?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Feitiva." target="_blank" rel="noopener">WhatsApp (11) 91536-7166</a><a class="link" href="mailto:contact.feitiva@gmail.com">contact.feitiva@gmail.com</a></p></div>
-<p class="cform-nojs">O formulário precisa de JavaScript. Fale com a gente pelo WhatsApp ou pelo e-mail ao lado.</p>
-<form class="cform" data-contact-form novalidate>
-<div class="field"><label for="cf-name">Nome</label><input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120"><p class="field-error" id="cf-name-error"></p></div>
-<div class="field"><label for="cf-company">Empresa</label><input id="cf-company" name="company" type="text" autocomplete="organization" required maxlength="120"><p class="field-error" id="cf-company-error"></p></div>
-<div class="field"><label for="cf-email">E-mail</label><input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="160"><p class="field-error" id="cf-email-error"></p></div>
-<div class="field"><label for="cf-type">Tipo de projeto</label><select id="cf-type" name="projectType" required><option value="">Selecione</option><option>Website ou landing page</option><option>Sistema ou painel administrativo</option><option>Site integrado a um sistema</option><option>Automação de processos</option><option>Feitiva Clinic</option><option>Ainda não sei</option></select><p class="field-error" id="cf-type-error"></p></div>
-<div class="field wide"><label for="cf-message">O que você precisa</label><textarea id="cf-message" name="message" rows="5" required maxlength="2000" placeholder="O que você quer resolver, quem vai usar e se existe algum prazo."></textarea><p class="field-error" id="cf-message-error"></p></div>
-<div class="hp" aria-hidden="true"><label for="cf-website">Deixe este campo em branco</label><input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-<div class="wide cform-foot"><button class="btn" type="submit" data-submit>Enviar mensagem</button><p class="form-status" data-form-status role="status" aria-live="polite"></p></div>
-</form>
-</div></section>
+<section class="sec work" id="projetos" aria-labelledby="work-t">
+  <div class="wrap">
+    <p class="eyebrow"><span class="n">04</span>Portfólio</p>
+    <div class="sec-head"><h2 class="h2" id="work-t">Cada projeto com <em>a própria cara.</em></h2><a class="arrow-link" href="/projetos/">Ver todos os projetos <span aria-hidden="true">→</span></a></div>
+    <div class="work-list">
+      <a class="wk wk-neuro" href="/projetos/consultorio-neuropsicologia/"><div class="wk-art"><p class="wk-big">Agenda, pacientes e relatórios num lugar só.</p><span class="mono">Site público · Painel privado</span></div><div class="wk-cap"><h3>Consultório de neuropsicologia</h3><p class="mono"><span class="tag tag-cli">● Projeto de cliente</span> · Saúde · Site + sistema</p></div></a>
+      <a class="wk wk-chapa" href="/projetos/na-chapa-burger/"><div class="wk-art"><img src="/assets/img/hamburgueria-site.webp?v=2" alt="Site da Na Chapa Burger, em amarelo, com o hambúrguer em destaque." width="1600" height="1000" loading="lazy" decoding="async"></div><div class="wk-cap"><h3>Na Chapa Burger</h3><p class="mono"><span class="tag">○ Conceito</span> · Alimentação · Pedidos + painel</p></div></a>
+      <a class="wk wk-clara" href="https://clara.feitiva.com.br/"><div class="wk-art"><p class="wk-big">Clara<br><em>Odontologia</em></p><ul class="tooth" aria-hidden="true"><li></li><li></li><li class="on"></li><li></li><li></li><li></li><li class="on"></li><li></li></ul><span class="mono">Agenda · Odontograma · Financeiro</span></div><div class="wk-cap"><h3>Clara Odontologia</h3><p class="mono"><span class="tag">○ Conceito</span> · Saúde · Site + sistema</p></div></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec sol" id="solucoes" aria-labelledby="sol-t">
+  <div class="wrap">
+    <p class="eyebrow"><span class="n">05</span>Soluções e investimento</p>
+    <div class="sec-head"><h2 class="h2" id="sol-t">O que <em>contratar.</em></h2><p>Três caminhos. Todos com design próprio, pensados primeiro para o celular e publicados no seu domínio.</p></div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Comparação das soluções">
+      <table class="matrix">
+        <thead><tr><th scope="col"><span class="sr">Recurso</span></th><th scope="col">Websites</th><th scope="col">Sistemas</th><th scope="col">Soluções integradas</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Site público</th><td class="y">Incluído</td><td class="o">Opcional</td><td class="y">Incluído</td></tr>
+          <tr><th scope="row">Versão para celular</th><td class="y">Incluído</td><td class="y">Incluído</td><td class="y">Incluído</td></tr>
+          <tr><th scope="row">Contato pelo WhatsApp</th><td class="y">Incluído</td><td class="o">Opcional</td><td class="y">Incluído</td></tr>
+          <tr><th scope="row">Painel administrativo</th><td>—</td><td class="y">Incluído</td><td class="y">Incluído</td></tr>
+          <tr><th scope="row">Banco de dados e cadastro de clientes</th><td>—</td><td class="y">Incluído</td><td class="y">Incluído</td></tr>
+          <tr><th scope="row">Agendamento ou pedidos</th><td class="o">Opcional</td><td class="s">Conforme escopo</td><td class="y">Incluído</td></tr>
+          <tr><th scope="row">Relatórios</th><td>—</td><td class="s">Conforme escopo</td><td class="s">Conforme escopo</td></tr>
+          <tr><th scope="row">Automações</th><td>—</td><td class="s">Conforme escopo</td><td class="s">Conforme escopo</td></tr>
+          <tr><th scope="row">Suporte mensal</th><td class="y">Incluído</td><td class="y">Incluído</td><td class="y">Incluído</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="legend mono"><span>● Incluído</span><span>○ Opcional</span><span>◐ Conforme escopo</span><span>— Não se aplica</span></p>
+    <ul class="plans">
+      <li><p class="mono">Lançamento</p><p class="price"><span>R$</span>397</p><p class="month">+ R$ 49/mês</p><p>Landing page de uma página, com contato direto pelo WhatsApp.</p><ul class="inc"><li>1 página</li><li>2 rodadas de ajuste</li><li>Hospedagem, domínio e suporte</li></ul></li>
+      <li class="hi"><p class="mono">Essential</p><p class="price"><span>R$</span>697</p><p class="month">+ R$ 79/mês</p><p>Site de até 5 páginas, para apresentar serviços, fotos e equipe.</p><ul class="inc"><li>Até 5 páginas</li><li>2 rodadas de ajuste</li><li>Hospedagem, domínio e suporte</li></ul></li>
+      <li><p class="mono">Complete</p><p class="price"><span>R$</span>997</p><p class="month">+ R$ 109/mês</p><p>Site com agendamento ou pedidos e um painel simples para a equipe.</p><ul class="inc"><li>Site + painel</li><li>3 rodadas de ajuste</li><li>Hospedagem, domínio e suporte</li></ul></li>
+      <li class="sys"><p class="mono">Sistemas</p><p class="price sm">Sob consulta</p><p class="month">valor a partir das telas necessárias</p><p>Painéis, agendas, cadastros e relatórios feitos para a sua rotina.</p><a class="arrow-link" href="#orcamento">Pedir orçamento <span aria-hidden="true">→</span></a></li>
+    </ul>
+    <p class="fine">Valores de partida. Textos e fotos são enviados pelo cliente. Horas de suporte acima do plano são combinadas antes. Proposta, prazo e condições vão por escrito antes de começar.</p>
+  </div>
+</section>
+
+<section class="sec studio" id="estudio" aria-labelledby="studio-t">
+  <div class="wrap studio-grid">
+    <p class="eyebrow"><span class="n">06</span>Estúdio</p>
+    <h2 class="h2" id="studio-t">Quem cria é <em>quem atende.</em></h2>
+    <div class="studio-txt">
+      <p class="big">Somos um estúdio digital independente que desenvolve sites e sistemas personalizados para empresas brasileiras.</p>
+      <p>Trabalhamos diretamente com cada cliente, entendendo a rotina e criando ferramentas que se encaixam na maneira como o negócio funciona. Da primeira conversa ao acompanhamento depois da publicação, você fala com quem desenvolve o seu projeto.</p>
+      <dl class="facts"><div><dt class="mono">Base</dt><dd>Grande São Paulo, atendimento em todo o Brasil</dd></div><div><dt class="mono">Atendimento</dt><dd>WhatsApp, direto com quem desenvolve</dd></div><div><dt class="mono">Entrega</dt><dd>Link de prévia em cada etapa</dd></div></dl>
+    </div>
+  </div>
+</section>
+
+<section class="sec proc" id="processo" aria-labelledby="proc-t">
+  <div class="wrap">
+    <p class="eyebrow"><span class="n">07</span>Processo</p>
+    <h2 class="h2" id="proc-t">Cinco etapas, <em>uma entrega em cada.</em></h2>
+    <div class="proc" data-proc>
+      <ol class="proc-steps" role="tablist" aria-label="Etapas do processo">
+        <li role="presentation"><button role="tab" aria-selected="true" aria-controls="proc-panel" data-i="0"><span class="mono">01</span>Descoberta</button></li>
+        <li role="presentation"><button role="tab" aria-selected="false" aria-controls="proc-panel" data-i="1" tabindex="-1"><span class="mono">02</span>Proposta</button></li>
+        <li role="presentation"><button role="tab" aria-selected="false" aria-controls="proc-panel" data-i="2" tabindex="-1"><span class="mono">03</span>Design</button></li>
+        <li role="presentation"><button role="tab" aria-selected="false" aria-controls="proc-panel" data-i="3" tabindex="-1"><span class="mono">04</span>Desenvolvimento</button></li>
+        <li role="presentation"><button role="tab" aria-selected="false" aria-controls="proc-panel" data-i="4" tabindex="-1"><span class="mono">05</span>Publicação</button></li>
+      </ol>
+      <div class="proc-bar" aria-hidden="true"><i data-proc-bar></i></div>
+      <div class="proc-panel" id="proc-panel" role="tabpanel" aria-live="polite">
+        <div class="pp-txt"><h3 data-p="t">Descoberta</h3><p data-p="d">Uma conversa para entender o negócio, quem vai usar e o que precisa ser resolvido. Saímos com o escopo definido.</p></div>
+        <div class="pp-doc" aria-hidden="true"><p class="mono" data-p="k">Entregável</p><p class="pp-doc-t" data-p="e">Escopo do projeto</p><ul data-p="l"><li>Objetivo</li><li>Páginas e telas</li><li>Funcionalidades</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec faq" id="faq" aria-labelledby="faq-t">
+  <div class="wrap faq-grid">
+    <div><p class="eyebrow"><span class="n">08</span>Perguntas frequentes</p><h2 class="h2" id="faq-t">Antes de <em>começar.</em></h2></div>
+    <div class="faq-list">
+      <details><summary>Quanto tempo leva?</summary><p>Uma landing page fica pronta em 7 a 14 dias depois de recebermos fotos e textos. Sites maiores e sistemas têm prazo definido na proposta, antes de começar.</p></details>
+      <details><summary>Quantas alterações posso pedir?</summary><p>Cada plano tem rodadas de ajuste incluídas (2 no Lançamento e no Essential, 3 no Complete). Depois de publicado, pequenas alterações entram no suporte mensal.</p></details>
+      <details><summary>O que a mensalidade cobre?</summary><p>Hospedagem, domínio, suporte e pequenas alterações dentro das horas do plano. Mudanças maiores são orçadas à parte, sempre antes.</p></details>
+      <details><summary>Preciso entender de tecnologia?</summary><p>Não. Você aprova o desenho das telas, acompanha por um link de prévia e recebe orientação para usar o painel.</p></details>
+      <details><summary>Quem escreve os textos e tira as fotos?</summary><p>Os textos e as fotos são enviados por você. Ajudamos a organizar o conteúdo; produção de fotos ou redação completa é combinada à parte.</p></details>
+      <details><summary>Os dados dos meus clientes ficam seguros?</summary><p>Os sistemas têm login por pessoa e regras de acesso no próprio banco de dados, para cada empresa ver só os próprios dados.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec quote" id="orcamento" aria-labelledby="quote-t">
+  <div class="wrap quote-grid">
+    <div class="quote-h">
+      <p class="eyebrow on-dark"><span class="n">09</span>Orçamento</p>
+      <h2 class="h2" id="quote-t">Conte o que você <em>precisa.</em></h2>
+      <p>Respondemos pelo canal que você informar, com os próximos passos e um orçamento claro.</p>
+      <a class="btn btn-ghost" href="https://wa.me/5511915367166?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Feitiva." target="_blank" rel="noopener" data-wa-link>Prefiro conversar no WhatsApp <span aria-hidden="true">↗</span></a>
+    </div>
+    <form class="qform" data-qform novalidate>
+      <div class="f"><label for="q-name">Nome <span aria-hidden="true">*</span></label><input id="q-name" name="name" autocomplete="name" required maxlength="120" aria-describedby="q-name-e"><p class="err" id="q-name-e"></p></div>
+      <div class="f"><label for="q-company">Empresa</label><input id="q-company" name="company" autocomplete="organization" maxlength="120"></div>
+      <div class="f"><label for="q-phone">WhatsApp</label><input id="q-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000" maxlength="16" aria-describedby="q-contact-e"></div>
+      <div class="f"><label for="q-email">E-mail</label><input id="q-email" name="email" type="email" autocomplete="email" maxlength="160" aria-describedby="q-contact-e"></div>
+      <p class="err wide" id="q-contact-e"></p>
+      <div class="f"><label for="q-seg">Segmento</label><select id="q-seg" name="segment"><option value="">Selecione</option><option>Barbearia ou salão</option><option>Restaurante ou delivery</option><option>Clínica ou consultório</option><option>Estética</option><option>Loja</option><option>Serviços</option><option>Outro</option></select></div>
+      <div class="f"><label for="q-type">Tipo de projeto</label><select id="q-type" name="projectType"><option value="">Selecione</option><option>Website ou landing page</option><option>Sistema ou painel</option><option>Site integrado a um sistema</option><option>Automação</option><option>Ainda não sei</option></select></div>
+      <div class="f"><label for="q-budget">Faixa de investimento</label><select id="q-budget" name="budget"><option value="">Prefiro não dizer</option><option>Até R$ 1.000</option><option>R$ 1.000 a R$ 3.000</option><option>R$ 3.000 a R$ 8.000</option><option>Acima de R$ 8.000</option></select></div>
+      <div class="f"><label for="q-deadline">Prazo</label><select id="q-deadline" name="deadline"><option value="">Sem pressa definida</option><option>Este mês</option><option>Em 1 a 3 meses</option><option>Ainda pesquisando</option></select></div>
+      <div class="f wide"><label for="q-msg">O que você precisa</label><textarea id="q-msg" name="message" rows="4" maxlength="2000" placeholder="O que quer resolver, quem vai usar e se existe algum prazo."></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="q-web">Deixe em branco</label><input id="q-web" name="website" tabindex="-1" autocomplete="off"></div>
+      <div class="wide qf-foot"><button class="btn btn-amber" type="submit" data-q-submit>Enviar solicitação <span aria-hidden="true">↗</span></button><p class="privacy">Usamos seus dados só para responder a esta solicitação.</p></div>
+      <p class="qstatus wide" data-q-status role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
 </main>
-<footer class="ftr"><div class="wrap">
-<div style="display:flex;flex-direction:column;gap:10px"><span class="mono">F<span class="dot">.</span></span><span style="letter-spacing:.32em;color:#f3f2ee">FEITIVA</span><span>Sites e sistemas sob medida</span></div>
-<nav aria-label="Rodapé"><a href="/projetos/">Projetos</a><a href="/#solucoes">Soluções</a><a href="https://wa.me/5511915367166?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Feitiva." target="_blank" rel="noopener">WhatsApp</a><a href="https://instagram.com/feitiva.br" target="_blank" rel="noopener">Instagram</a><a href="mailto:contact.feitiva@gmail.com">contact.feitiva@gmail.com</a></nav>
-<p style="align-self:flex-end">© 2026 Feitiva</p>
-</div></footer>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-cta"><h2>Vamos criar algo <em>juntos?</em></h2><a class="btn btn-amber" href="#orcamento">Conversar sobre meu projeto <span aria-hidden="true">↗</span></a></div>
+    <div class="ftr-cols">
+      <div><p class="mono">Feitiva</p><a href="#estudio">Estúdio</a><a href="#processo">Processo</a><a href="#faq">FAQ</a></div>
+      <div><p class="mono">Soluções</p><a href="#solucoes">Websites</a><a href="#solucoes">Sistemas</a><a href="#solucoes">Soluções integradas</a></div>
+      <div><p class="mono">Projetos</p><a href="/projetos/">Portfólio</a><a href="#demonstracoes">Demonstrações</a></div>
+      <div><p class="mono">Contato</p><a href="https://wa.me/5511915367166" target="_blank" rel="noopener">WhatsApp (11) 91536-7166</a><a href="https://instagram.com/feitiva.br" target="_blank" rel="noopener">Instagram @feitiva.br</a><a data-mail hidden></a></div>
+    </div>
+    <p class="ftr-word" aria-hidden="true" data-w="FEITIVA"><span>.</span></p>
+    <p class="ftr-legal mono">© 2026 Feitiva · Sites e sistemas sob medida</p>
+  </div>
+</footer>
+
+<a class="btn btn-dark mcta" href="#orcamento" data-mcta>Solicitar orçamento <span aria-hidden="true">↗</span></a>
 <script src="/assets/js/config.js" defer></script>
-<script src="/assets/site.js" defer></script>
+<script src="/redesign/assets/hero.js" defer></script>
+<script src="/redesign/assets/home.js" defer></script>
 </body>
 </html>
