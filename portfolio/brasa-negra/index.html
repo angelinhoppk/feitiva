@@ -228,7 +228,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-pick
  function draw(f){
   var im=near(f);if(!im)return;var s,x,y,mob=W<900||W<H;
   if(mob){s=Math.min(.84*W/545,(H*.52-150)/465);x=W/2-712*s;y=H*.52-640*s}
-  else{s=Math.min(.64*H/465,.46*W/545);x=W*.68-712*s;y=H*.94-640*s}
+  else{s=Math.min(.58*H/465,.42*W/545);x=W*.69-712*s;y=H*.93-640*s}
   var fw=1280*s,fh=720*s;cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#0E0D0C';cx.fillRect(0,0,W,H);cx.drawImage(im,x,y,fw,fh);
   /* bordas do quadro somem no fundo */
   function fade(x0,y0,x1,y1,rx,ry,rw,rh){var g=cx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(14,13,12,1)');g.addColorStop(1,'rgba(14,13,12,0)');cx.fillStyle=g;cx.fillRect(rx,ry,rw,rh)}
