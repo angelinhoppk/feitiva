@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Bocão Burger · peça pelo site (demonstração da Feitiva)</title>
+<meta name="description" content="Bocão Burger: hambúrguer de bairro, gordo e feliz. Monte a sacola e mande o pedido pelo WhatsApp.">
+<meta property="og:image" content="img/mascote-chapa.jpg">
+<meta name="theme-color" content="#FFC83D">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="stylesheet" href="/portfolio/assets/pedido.css">
+<style>
+@font-face{font-family:"Bowlby One";src:url(/portfolio/assets/fonts/bowlby-one-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Bricolage";src:url(/portfolio/assets/fonts/bricolage-grotesque-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Bricolage";src:url(/portfolio/assets/fonts/bricolage-grotesque-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Bricolage";src:url(/portfolio/assets/fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{--bg:#FFF4DD;--fg:#1A1410;--muted:#5A4A3C;--line:#1A1410;--accent:#D0301A;--accent-fg:#FFF4DD;--radius:999px;--fb:"Bricolage",system-ui,sans-serif;--fd:"Bowlby One",Impact,sans-serif;
+ --cat-font:400 40px/1 var(--fd);--item-font:400 24px/1.05 var(--fd);--price-font:400 26px/1 var(--fd);--sheet:#FFF4DD;--err:#B3261E;--focus:#1A1410;
+ --mostarda:#FFC83D;--picles:#3BB273;--pao:#F29A3A;--ink:#1A1410;--bd:3px solid var(--ink);--sh:5px 5px 0 var(--ink)}
+.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
+.logo{display:flex;align-items:center;gap:10px;font:400 30px/1 var(--fd);text-decoration:none}
+.logo i{display:grid;place-items:center;width:44px;height:44px;border:var(--bd);border-radius:50%;background:var(--mostarda);box-shadow:3px 3px 0 var(--ink);font:400 22px/1 var(--fd);font-style:normal}
+.nav{display:flex;flex-wrap:wrap;gap:4px}.nav a{font-weight:800;text-decoration:none;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover{text-decoration:underline;text-decoration-thickness:3px}
+.btn{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;border:var(--bd);border-radius:999px;font-weight:800;font-size:18px;text-decoration:none;background:var(--mostarda);box-shadow:var(--sh);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.btn.alt{background:var(--bg);box-shadow:none}
+.pill{display:inline-flex;align-items:center;gap:8px;margin:0 0 20px;padding:8px 16px;background:var(--picles);border:var(--bd);border-radius:999px;font-weight:800;transform:rotate(-3deg);box-shadow:3px 3px 0 var(--ink)}
+.pill i{width:10px;height:10px;border-radius:50%;background:var(--ink)}
+
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding:16px 0 72px}
+.hero h1{margin:0;font:400 clamp(58px,8vw,116px)/.9 var(--fd);letter-spacing:-.01em}
+.hero h1 span{color:var(--accent);-webkit-text-stroke:3px var(--ink);display:inline-block}
+.lead{margin:24px 0 0;font-size:20px;line-height:1.5;max-width:30ch}
+.go{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
+.stage{position:relative;display:grid;place-items:center;min-height:500px}
+.sun{position:absolute;width:min(500px,100%);aspect-ratio:1;border-radius:50%;border:var(--bd);background:repeating-conic-gradient(var(--mostarda) 0 12deg,#FFE08A 12deg 24deg);animation:gira 16s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.plate{position:relative;width:min(380px,78%);aspect-ratio:1;border-radius:50%;border:5px solid var(--ink);overflow:hidden;box-shadow:10px 10px 0 var(--ink);animation:boing 2.6s ease-in-out infinite}
+.plate img{width:100%;height:100%;object-fit:cover;transform:scale(1.15)}
+@keyframes boing{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-16px) rotate(2deg)}}
+.mascot{position:absolute;left:2%;bottom:4%;width:clamp(110px,14vw,170px);animation:boing 2.6s ease-in-out .4s infinite}
+.price{position:absolute;right:4%;top:8%;display:grid;place-items:center;width:96px;height:96px;border:var(--bd);border-radius:50%;background:var(--accent);color:var(--accent-fg);font:400 22px/1 var(--fd);text-align:center;transform:rotate(12deg);box-shadow:4px 4px 0 var(--ink)}
+
+.strip{background:var(--ink);color:var(--mostarda);overflow:hidden;transform:rotate(-1.5deg);margin:0 -20px}
+.strip p{display:flex;width:max-content;margin:0;padding:14px 0;font:400 26px/1 var(--fd);white-space:nowrap;animation:corre 24s linear infinite}
+.strip span{padding-right:40px}
+@keyframes corre{to{transform:translateX(-50%)}}
+
+.reel{padding:88px 0 24px}
+.reel-box{position:relative;border:4px solid var(--ink);border-radius:28px;overflow:hidden;box-shadow:8px 8px 0 var(--ink);aspect-ratio:16/7;background:var(--pao)}
+.reel-box video,.reel-box img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:block;background:#FFC83D url(img/mascote-pulo.jpg) 50% 38%/cover}
+.reel-box b{position:absolute;left:24px;bottom:24px;padding:10px 18px;background:var(--bg);border:var(--bd);border-radius:999px;font:400 20px/1 var(--fd);transform:rotate(-2deg)}
+
+.sec{padding:64px 0}
+.sec>h2,.sec-h h2{margin:0;font:400 clamp(40px,5.4vw,72px)/1 var(--fd)}
+.sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:28px}
+.sub{margin:8px 0 0;color:var(--muted)}
+.stars{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.star{display:flex;flex-direction:column;gap:12px;padding:18px;background:#fff;border:var(--bd);border-radius:24px;box-shadow:6px 6px 0 var(--ink);transition:transform .2s}
+.star:nth-child(1){transform:rotate(-1.2deg)}.star:nth-child(2){transform:rotate(1deg)}.star:nth-child(3){transform:rotate(-.6deg)}
+.star:hover{transform:rotate(0) translateY(-6px)}
+.star figure{margin:0;aspect-ratio:4/3;border:var(--bd);border-radius:16px;overflow:hidden;background:var(--mostarda)}
+.star img{width:100%;height:100%;object-fit:cover;transition:transform .4s}.star:hover img{transform:scale(1.06)}
+.star h3{margin:0;font:400 28px/1 var(--fd)}.star p{margin:0;line-height:1.45}
+.star-ft{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.star-ft b{font:400 28px/1 var(--fd);font-weight:400}
+.plus{width:56px;height:56px;border-radius:50%;border:var(--bd);background:var(--accent);color:var(--accent-fg);font:800 30px/1 var(--fb);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.plus:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+/* Cardápio completo: o motor de pedido com a cara do Bocão */
+.cats a{border:var(--bd);font-weight:800;background:var(--bg)}
+.cats a:hover{background:var(--mostarda)}
+.item{border-bottom:3px dashed var(--ink)}
+.add{border:var(--bd);background:var(--bg);font-weight:800}
+.add:hover{background:var(--ink);color:var(--mostarda)}
+.tag{border:2px solid var(--ink)}
+.bag-fab{border:var(--bd);box-shadow:var(--sh)}
+.bag-in{border-left:4px solid var(--ink)}
+.bag-send{border:var(--bd)}
+
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.steps li{padding:24px;border:var(--bd);border-radius:24px;box-shadow:var(--sh)}
+.steps li:nth-child(1){background:var(--mostarda)}.steps li:nth-child(2){background:var(--picles)}.steps li:nth-child(3){background:var(--pao)}
+.steps b{font:400 44px/1 var(--fd)}.steps p{margin:8px 0 0;font-size:18px;font-weight:800}
+
+.ft{background:var(--ink);color:var(--bg);margin-top:56px;padding:56px 0 120px}
+.ft .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px}
+.ft .logo{color:var(--mostarda)}
+.ft p{margin:8px 0 0;line-height:1.6}
+.ft small{display:block;max-width:44ch;color:#D8CFBF;font-size:13px;line-height:1.6}
+.ft .btn{background:var(--picles);color:var(--ink);border-color:var(--bg);box-shadow:none;align-self:center}
+
+@media (max-width:900px){
+ .hero{grid-template-columns:1fr;padding-bottom:48px}.stage{min-height:380px;order:-1}
+ .stars,.steps{grid-template-columns:1fr}.reel-box{aspect-ratio:4/3}.nav{display:none}
+}
+@media (prefers-reduced-motion:reduce){.sun,.plate,.mascot,.strip p{animation:none}}
+</style>
+</head>
+<body>
+<div class="demo-bar"><span>Demonstração da Feitiva · Bocão Burger é uma marca fictícia. Nenhum pedido chega a uma loja real.</span><a href="https://feitiva.com.br/#contato">Quero um site assim</a></div>
+<div class="wrap">
+<header class="hd"><a class="logo" href="./"><i aria-hidden="true">B</i>BOCÃO</a>
+<nav class="nav" aria-label="Principal"><a href="#destaques">Destaques</a><a href="#cardapio">Cardápio</a><a href="#como">Como pedir</a></nav>
+<a class="btn" href="#cardapio" style="min-height:48px;font-size:16px">Pedir agora</a></header>
+
+<section class="hero">
+<div>
+<p class="pill"><i aria-hidden="true"></i>Aberto hoje · 18h às 23h30</p>
+<h1>MORDE<br>QUE É<br><span>BOCÃO.</span></h1>
+<p class="lead">Hambúrguer de bairro, gordo e feliz. Você monta a sacola aqui e o pedido chega pronto no WhatsApp da cozinha.</p>
+<div class="go"><a class="btn" href="#destaques">Montar meu pedido</a><a class="btn alt" href="#cardapio">Ver o cardápio</a></div>
+</div>
+<div class="stage">
+<div class="sun" aria-hidden="true"></div>
+<div class="plate"><img src="https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?auto=format&fit=crop&w=800&q=75" srcset="https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?auto=format&fit=crop&w=500&q=75 500w,https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?auto=format&fit=crop&w=800&q=75 800w" sizes="(max-width:900px) 78vw, 380px" width="800" height="800" alt="Bocão Duplo: dois smash com cheddar derretido" fetchpriority="high"></div>
+<svg class="mascot" viewBox="0 0 160 150" aria-hidden="true"><path d="M14 72 Q14 12 80 12 Q146 12 146 72 Z" fill="#F29A3A" stroke="#1A1410" stroke-width="5" stroke-linejoin="round"/><g fill="#FFF4DD" stroke="#1A1410" stroke-width="2.5"><ellipse cx="52" cy="32" rx="6" ry="3.5" transform="rotate(-20 52 32)"/><ellipse cx="82" cy="24" rx="6" ry="3.5"/><ellipse cx="112" cy="32" rx="6" ry="3.5" transform="rotate(20 112 32)"/></g><circle cx="62" cy="52" r="8" fill="#1A1410"/><circle cx="98" cy="52" r="8" fill="#1A1410"/><circle cx="65" cy="49" r="3" fill="#FFF4DD"/><circle cx="101" cy="49" r="3" fill="#FFF4DD"/><path d="M8 76 Q26 64 44 78 Q62 64 80 78 Q98 64 116 78 Q134 64 152 76 L152 86 L8 86Z" fill="#3BB273" stroke="#1A1410" stroke-width="4" stroke-linejoin="round"/><path d="M10 86 H150 V96 H120 L110 116 L100 96 H50 L42 110 L34 96 H10Z" fill="#FFC83D" stroke="#1A1410" stroke-width="4" stroke-linejoin="round"/><rect x="8" y="96" width="144" height="22" rx="11" fill="#7A3B1E" stroke="#1A1410" stroke-width="5"/><path d="M14 118 H146 Q146 144 80 144 Q14 144 14 118Z" fill="#F29A3A" stroke="#1A1410" stroke-width="5" stroke-linejoin="round"/></svg>
+<p class="price">R$<br>29</p>
+</div>
+</section>
+</div>
+
+<div class="strip" aria-hidden="true"><p><span>SMASH NA CHAPA ★ CHEDDAR DE VERDADE ★ BATATA CROCANTE ★ ENTREGA NO BAIRRO ★ PEDIDO PELO WHATSAPP ★</span><span>SMASH NA CHAPA ★ CHEDDAR DE VERDADE ★ BATATA CROCANTE ★ ENTREGA NO BAIRRO ★ PEDIDO PELO WHATSAPP ★</span></p></div>
+
+<div class="wrap">
+<section class="reel" aria-label="Da chapa para você">
+<div class="reel-box">
+<!-- Vídeo de abertura gerado no Google Flow: baixe do projeto no Flow e salve em ./video/abertura.mp4. Enquanto o arquivo não existir, aparece o pôster (mascote, também do Flow). -->
+<video autoplay muted loop playsinline preload="metadata" poster="img/mascote-pulo.jpg" aria-label="Mascote do Bocão pulando da chapa"><source src="video/abertura.mp4" type="video/mp4"></video>
+<b>Saiu da chapa agora</b>
+</div>
+</section>
+
+<section class="sec" id="destaques" aria-labelledby="dest-t">
+<div class="sec-h"><div><h2 id="dest-t">OS QUERIDINHOS</h2><p class="sub">Toque no + e o lanche vai direto para a sacola.</p></div></div>
+<ul class="stars">
+<li class="star"><figure><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=75" width="700" height="525" alt="O Bocão: smash com cheddar, alface e tomate" loading="lazy"></figure>
+<h3>O Bocão</h3><p>Smash de 120 g, cheddar, picles e molho da casa no pão de batata.</p>
+<div class="star-ft"><b>R$ 29</b><button type="button" class="plus" data-pick="h1" aria-label="Adicionar O Bocão à sacola">+</button></div></li>
+<li class="star"><figure><img src="https://images.unsplash.com/photo-1607013251379-e6eecfffe234?auto=format&fit=crop&w=700&q=75" width="700" height="525" alt="Bocão Duplo: dois smash com picles e cheddar" loading="lazy"></figure>
+<h3>Bocão Duplo</h3><p>Dois smash, cheddar em dobro, cebola na chapa e bacon crocante.</p>
+<div class="star-ft"><b>R$ 38</b><button type="button" class="plus" data-pick="h2" aria-label="Adicionar Bocão Duplo à sacola">+</button></div></li>
+<li class="star"><figure><img src="https://images.unsplash.com/photo-1530554764233-e79e16c91d08?auto=format&fit=crop&w=700&q=75" width="700" height="525" alt="Bocão Monstro: as camadas do lanche flutuando" loading="lazy"></figure>
+<h3>Bocão Monstro</h3><p>Três smash, três cheddar e coragem. Vem com guardanapo extra.</p>
+<div class="star-ft"><b>R$ 46</b><button type="button" class="plus" data-pick="h3" aria-label="Adicionar Bocão Monstro à sacola">+</button></div></li>
+</ul>
+</section>
+
+<section class="sec" id="cardapio" aria-labelledby="menu-t">
+<div class="sec-h"><div><h2 id="menu-t">O CARDÁPIO</h2><p class="sub">Entrega R$ 6 · pedido mínimo R$ 30 · retirada sem taxa.</p></div></div>
+<nav class="cats" data-cats aria-label="Categorias"></nav><div data-menu></div>
+</section>
+
+<section class="sec" id="como" aria-labelledby="como-t">
+<h2 id="como-t" style="margin-bottom:28px">PEDIR É FÁCIL</h2>
+<ol class="steps">
+<li><b>1</b><p>Escolhe os lanches e põe na sacola.</p></li>
+<li><b>2</b><p>Toca em Enviar e o pedido abre pronto no WhatsApp.</p></li>
+<li><b>3</b><p>A cozinha confirma e o Bocão chega quente.</p></li>
+</ol>
+</section>
+</div>
+
+<button type="button" class="bag-fab" data-bag-open hidden>Sacola <b data-bag-count>0</b></button>
+<div class="bag" data-bag hidden role="dialog" aria-modal="true" aria-labelledby="bag-t"><div class="bag-in">
+<div class="bag-h"><h2 id="bag-t">Sua sacola</h2><button type="button" class="bag-x" data-bag-close aria-label="Fechar">×</button></div>
+<ul class="bag-list" data-bag-list></ul><div class="bag-tot" data-bag-total></div>
+<form data-bag-form novalidate><div class="seg" role="radiogroup" aria-label="Como receber"><label><input type="radio" name="modo" value="retirada" checked><span>Retirar</span></label><label><input type="radio" name="modo" value="entrega"><span>Entrega</span></label></div><div class="fld" data-addr hidden><label for="b-end">Endereço</label><input id="b-end" name="endereco" autocomplete="street-address"></div><p class="bag-err" data-bag-min hidden>Pedido mínimo para entrega não atingido.</p>
+<div class="fld"><label for="b-nome">Seu nome</label><input id="b-nome" name="nome" autocomplete="name" required></div>
+<div class="fld"><label for="b-obs">Observação</label><textarea id="b-obs" name="obs" rows="2" placeholder="Sem cebola, ponto da carne…"></textarea></div>
+<p class="bag-err" data-bag-err role="alert"></p>
+<button class="bag-send" type="submit">Enviar pedido pelo WhatsApp</button>
+<p class="bag-note">Demonstração: a mensagem vai para a Feitiva, nenhuma loja real recebe o pedido.</p>
+<p class="bag-ok" data-bag-ok hidden>Abrimos o WhatsApp com o pedido pronto. É só tocar em enviar.</p></form>
+</div></div><p class="sr" aria-live="polite" data-cart-live></p>
+
+<footer class="ft"><div class="wrap">
+<div><a class="logo" href="./">BOCÃO</a><p>Rua [ENDEREÇO DA LOJA]<br>Terça a domingo, 18h às 23h30</p></div>
+<a class="btn" href="#cardapio">Fazer meu pedido</a>
+<div><small>Marca fictícia. Site feito pela <a href="https://feitiva.com.br/">Feitiva</a>, sites e sistemas sob medida.</small>
+<small>Fotos: Unsplash (amirali mirhashemian, Eiliv Aceron, Pablo Merchán Montes, Jonathan Borba). Mascote e vídeo: gerados no Google Flow.</small></div>
+</div></footer>
+
+<script>window.LOJA={"nome":"Bocão Burger","whatsapp":"5511915367166","entrega":{"taxa":6,"minimo":30},"itens":[
+{"id":"h1","cat":"Burgers","nome":"O Bocão","desc":"Smash de 120 g, cheddar, picles e molho da casa no pão de batata.","preco":29,"tag":"o clássico"},
+{"id":"h2","cat":"Burgers","nome":"Bocão Duplo","desc":"Dois smash, cheddar em dobro, cebola na chapa e bacon crocante.","preco":38,"tag":"mais pedido"},
+{"id":"h3","cat":"Burgers","nome":"Bocão Monstro","desc":"Três smash, três cheddar e coragem. Vem com guardanapo extra.","preco":46},
+{"id":"h4","cat":"Burgers","nome":"Bocão Verde","desc":"Burger de grão-de-bico na chapa, queijo, tomate e maionese de ervas.","preco":31},
+{"id":"c1","cat":"Combos","nome":"Combo Bocão","desc":"O Bocão + batata média + refri lata.","preco":42},
+{"id":"c2","cat":"Combos","nome":"Combo Dupla Dinâmica","desc":"2 Bocão Duplo + batata grande + 2 refris.","preco":92},
+{"id":"a1","cat":"Acompanhamentos","nome":"Batata crocante","desc":"Corte palito, sal e páprica.","variantes":[{"nome":"Média","preco":14},{"nome":"Grande","preco":19}]},
+{"id":"a2","cat":"Acompanhamentos","nome":"Onion rings","desc":"Anéis de cebola empanados com molho barbecue.","preco":18},
+{"id":"b1","cat":"Bebidas","nome":"Refrigerante lata","desc":"350 ml.","preco":7},
+{"id":"b2","cat":"Bebidas","nome":"Milk-shake","desc":"Baunilha, chocolate ou doce de leite. 400 ml.","preco":19}]};</script>
+<script src="/portfolio/assets/pedido.js" defer></script>
+<script>
+/* Os destaques usam o mesmo motor: o + aperta o botão Adicionar do item no cardápio. */
+document.addEventListener('click',function(e){var b=e.target.closest('[data-pick]');if(!b)return;var a=document.querySelector('[data-menu] [data-add="'+b.dataset.pick+'"]');if(a)a.click();b.animate&&b.animate([{transform:'scale(1)'},{transform:'scale(1.25) rotate(-10deg)'},{transform:'scale(1)'}],{duration:350});});
+</script>
+</body>
+</html>
