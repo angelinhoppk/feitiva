@@ -230,5 +230,5 @@ Manter nome, posicionamento, identidade editorial, off-white, grafite e âmbar. 
 ## Decisões pendentes (precisam de resposta antes das fases indicadas)
 - [ ] Preços R$ 497/890/1.490 e mensalidades ainda valem? Plano Lançamento ainda ativo? (antes da fase 11)
   - Regra definida em 2026-12-12: preço = **2× o custo** (lucro de 100%), com teto de **3× o custo** (lucro de 200%). Nunca abaixo do custo. Ex.: custo R$ 5 → preço R$ 10, no máximo R$ 15. Proposta calculada em `precos.md`: criação R$ 497 / 890 / 1.490 (mantidos) e mensalidade R$ 49 / 79 / 109. Confirmar antes de publicar.
-- [ ] Fontes gratuitas ou licenciar as comerciais? (antes da fase 04)
+- [x] Fontes gratuitas ou licenciar as comerciais? → **gratuitas** (Manrope, Instrument Serif, Inter, IBM Plex Mono), sem custo; ver `design-system.md`.
 - [ ] Cliente de neuropsicologia autorizou case e depoimento? (antes da fase 08/09)
