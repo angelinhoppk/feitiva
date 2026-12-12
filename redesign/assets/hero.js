@@ -8,7 +8,7 @@
   var mcta = d.querySelector('[data-mcta]'), acts = d.querySelector('.hero .acts');
   var onScroll = function () {
     hdr.classList.toggle('is-scrolled', window.scrollY > 8);
-    if (mcta && acts) mcta.classList.toggle('is-on', acts.getBoundingClientRect().bottom < 0);
+    if (mcta) mcta.classList.toggle('is-on', acts ? acts.getBoundingClientRect().bottom < 0 : window.scrollY > 400);
   };
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
