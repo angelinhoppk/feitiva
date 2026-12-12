@@ -106,7 +106,8 @@
 
     if (endpoint) {
       btn.disabled = true; say('Enviando…');
-      fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      var hd = { 'Content-Type': 'application/json' }; if (cfg.form.apiKey) { hd.apikey = cfg.form.apiKey; hd.Prefer = 'return=minimal'; }
+      fetch(endpoint, { method: 'POST', headers: hd, body: JSON.stringify(data) })
         .then(function (r) { if (!r.ok) throw new Error(r.status); done(); })
         .catch(function () { say('Não foi possível enviar agora. Tente de novo ou chame no WhatsApp.', 'bad'); })
         .then(function () { btn.disabled = false; });

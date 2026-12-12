@@ -4,3 +4,4 @@ RedirectMatch 404 ^/(README\.md|\.vercelignore)$
 # O site novo saiu de /redesign/ para a raiz
 RedirectMatch 301 ^/redesign/?$ /
 RedirectMatch 301 ^/redesign/projetos/?$ /projetos/
+RedirectMatch 301 ^/portfolio/(smash|cantina|marmitaria|confeitaria)(/.*)?$ /projetos/
