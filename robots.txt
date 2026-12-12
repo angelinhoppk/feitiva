@@ -1,5 +1,4 @@
 User-agent: *
 Disallow: /novo/
-Disallow: /redesign/
 
 Sitemap: https://feitiva.com.br/sitemap.xml

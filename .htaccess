@@ -1,3 +1,6 @@
 # Arquivos internos do repositório não são públicos
 RedirectMatch 404 ^/(\.git|docs|tools)(/|$)
 RedirectMatch 404 ^/(README\.md|\.vercelignore)$
+# O site novo saiu de /redesign/ para a raiz
+RedirectMatch 301 ^/redesign/?$ /
+RedirectMatch 301 ^/redesign/projetos/?$ /projetos/
