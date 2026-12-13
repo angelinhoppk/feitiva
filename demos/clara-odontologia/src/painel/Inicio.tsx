@@ -104,8 +104,8 @@ export function Inicio() {
                   <div style={{ fontSize: 13, color: '#52605D' }}>{c.procedimento}</div>
                 </div>
                 <span style={{ fontSize: 13, fontWeight: 600, color: cor, border: `1px solid ${cor}`, borderRadius: 999, padding: '4px 12px' }}>{texto}</span>
-                {proximo && <button type="button" style={botaoPri} disabled={estado === 'salvando'} onClick={() => avancar(c.id, proximo[1])}>{proximo[0]}</button>}
-                <Link to={`/painel/pacientes/${c.pacienteId}`} style={{ ...botaoSec, fontWeight: 600, color: '#155B54', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Abrir ficha</Link>
+                {proximo && <button type="button" style={botaoPri} disabled={estado === 'salvando'} onClick={() => avancar(c.id, proximo[1])} aria-label={`${proximo[0]}: ${c.nome}, ${c.hora}`}>{proximo[0]}</button>}
+                <Link to={`/painel/pacientes/${c.pacienteId}`} style={{ ...botaoSec, fontWeight: 600, color: '#155B54', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }} aria-label={`Abrir ficha de ${c.nome}, consulta das ${c.hora}`}>Abrir ficha</Link>
               </li>
             )
           })}
@@ -124,7 +124,7 @@ export function Inicio() {
                   <span style={{ fontSize: 13, color: '#52605D' }}>{formatarData(p.dia)} · {PERIODO[p.periodo] ?? p.periodo}</span>
                 </div>
                 <div style={{ fontSize: 13, color: '#52605D' }}>{p.tratamento}{p.origem && ` · ${p.origem}`}</div>
-                <div><Link to={`/painel/agenda?dia=${p.dia}`} style={{ ...botaoPri, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Confirmar horário</Link></div>
+                <div><Link to={`/painel/agenda?dia=${p.dia}`} style={{ ...botaoPri, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }} aria-label={`Confirmar horário do pedido de ${p.nome}, ${formatarData(p.dia)}`}>Confirmar horário</Link></div>
               </div>
             ))}
           </section>
@@ -140,7 +140,7 @@ export function Inicio() {
                   <div style={{ fontSize: 13, color: '#52605D' }}>{r.motivo}</div>
                 </div>
                 <a href={linkWhatsApp(r.telefone, `Olá, ${r.nome}! Está na hora do seu retorno na Clara Odontologia. Quer agendar?`)} target="_blank" rel="noopener"
-                  style={{ ...botaoSec, border: 0, fontWeight: 600, color: '#155B54', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Chamar</a>
+                  style={{ ...botaoSec, border: 0, fontWeight: 600, color: '#155B54', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }} aria-label={`Chamar ${r.nome} no WhatsApp (abre em nova aba)`}>Chamar</a>
               </li>
             ))}
             </ul>

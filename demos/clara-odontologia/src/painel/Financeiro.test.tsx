@@ -47,13 +47,15 @@ describe('Relatorios', () => {
   it('zero aparece como "0" e fonte vazia como "Sem dados no período"', async () => {
     vi.mocked(carregarRelatorio).mockResolvedValue(base)
     render(<MemoryRouter><Relatorios /></MemoryRouter>)
-    const valor = async (titulo: string) => (await screen.findByText(titulo)).nextSibling?.textContent
+    const valor = async (titulo: string) => (await screen.findByText(titulo)).closest('section')?.lastElementChild?.textContent
     expect(await valor('Faltas')).toBe('0')
     expect(screen.getByText('Todos os períodos')).toBeTruthy()
     expect(screen.getByText('Situação de hoje')).toBeTruthy()
     expect(screen.getByText('0 de 0')).toBeTruthy()
     expect(screen.getByText('Itens de orçamento aprovados')).toBeTruthy()
-    expect(await valor('Origem dos pedidos do mês')).toBe('Sem dados no período')
+    expect(await valor('Origem dos pedidos')).toBe('Sem dados no período')
+    // cartões do mês dizem o período (revisão 2026-12-12)
+    expect(screen.getAllByText(/^Mês: /)).toHaveLength(2)
   })
 
   it('lista pacientes sem retorno com link e navega de mês', async () => {
@@ -66,6 +68,6 @@ describe('Relatorios', () => {
     expect(await screen.findByRole('link', { name: 'Ana' })).toBeTruthy()
     expect(screen.getByText('1 de 2')).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Mês anterior' }))
-    expect((await screen.findByText('Faltas')).nextSibling?.textContent).toBe('Sem dados no período')
+    expect((await screen.findByText('Faltas')).closest('section')?.lastElementChild?.textContent).toBe('Sem dados no período')
   })
 })

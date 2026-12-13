@@ -91,6 +91,8 @@ export function Agenda() {
 
   return (
     <>
+      {/* abaixo de 560 px a célula só mostra o dia e os marcadores; "N consultas" e "Fechado" ficam no nome acessível e na legenda */}
+      <style>{'@media (max-width:559px){.cl-cel{min-height:72px!important;padding:6px 4px!important}.cl-cel-det{display:none!important}}'}</style>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <button type="button" aria-label="Mês anterior" onClick={() => mudarMes(-1)} style={seta}>‹</button>
@@ -122,7 +124,7 @@ export function Agenda() {
             {gradeDoMes(ano, mes).map(({ iso, doMes }) => {
               const n = Number(iso.slice(8))
               if (!doMes) return (
-                <div key={iso} style={{ minHeight: 118, padding: 10, boxSizing: 'border-box', borderRight: '1px solid #EDF1EF', borderBottom: '1px solid #EDF1EF', background: '#FAFBF9', color: '#9AA5A2', fontSize: 15, fontWeight: 600 }}>{n}</div>
+                <div key={iso} className="cl-cel" style={{ minHeight: 118, padding: 10, boxSizing: 'border-box', borderRight: '1px solid #EDF1EF', borderBottom: '1px solid #EDF1EF', background: '#FAFBF9', color: '#9AA5A2', fontSize: 15, fontWeight: 600 }}>{n}</div>
               )
               const ativas = doDia(iso).filter(c => !INATIVO.includes(c.status))
               const conf = ativas.filter(c => c.status === 'confirmado').length
@@ -131,17 +133,17 @@ export function Agenda() {
               const escolhido = iso === sel
               return (
                 <button key={iso} type="button" onClick={() => { setSel(iso); setAberto(null); setAviso(null); setWhatsapp(null) }}
-                  aria-label={`${n} de ${MESES[mes - 1]}, ${ativas.length} ${ativas.length === 1 ? 'consulta' : 'consultas'}`}
+                  aria-label={`${n} de ${MESES[mes - 1]}, ${ativas.length} ${ativas.length === 1 ? 'consulta' : 'consultas'}${fechado ? `, fechado${fechado !== 'Fechado' ? ` (${fechado})` : ''}` : ''}`} className="cl-cel"
                   style={{ font: 'inherit', textAlign: 'left', cursor: 'pointer', minHeight: 118, padding: 10, border: 0, borderRight: '1px solid #EDF1EF', borderBottom: '1px solid #EDF1EF', background: escolhido ? '#E3F1ED' : fechado ? '#F3F4F2' : '#FFFFFF', boxShadow: escolhido ? 'inset 0 0 0 2px #155B54' : 'none', display: 'flex', flexDirection: 'column', gap: 6, color: escolhido || iso === hoje ? '#155B54' : '#1B1C1E' }}>
                   <span style={{ fontSize: 15, fontWeight: 600 }}>{n}</span>
-                  {ativas.length > 0 && <span style={{ fontSize: 12, color: '#52605D' }}>{ativas.length} {ativas.length === 1 ? 'consulta' : 'consultas'}</span>}
+                  {ativas.length > 0 && <span className="cl-cel-det" style={{ fontSize: 12, color: '#52605D' }}>{ativas.length} {ativas.length === 1 ? 'consulta' : 'consultas'}</span>}
                   {(conf > 0 || pend > 0) && (
                     <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                       {conf > 0 && <span style={{ fontSize: 11, fontWeight: 600, color: '#246547', background: '#EAF3EE', borderRadius: 6, padding: '2px 6px' }}>✓ {conf}</span>}
                       {pend > 0 && <span style={{ fontSize: 11, fontWeight: 600, color: '#285B84', background: '#EAF0F6', borderRadius: 6, padding: '2px 6px' }}>● {pend}</span>}
                     </span>
                   )}
-                  {fechado && <span style={{ fontSize: 12, color: '#58615F' }}>{fechado}</span>}
+                  {fechado && <span className="cl-cel-det" style={{ fontSize: 12, color: '#58615F' }}>{fechado}</span>}
                 </button>
               )
             })}
@@ -169,10 +171,10 @@ export function Agenda() {
                   <div><div style={{ fontWeight: 500 }}>{c.nome}</div><div style={{ fontSize: 13, color: '#52605D' }}>{c.procedimento}</div></div>
                   {c.status !== 'finalizado' && (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                      {!INATIVO.includes(c.status) && <button type="button" style={botaoPri} onClick={() => acao(() => marcarStatus(c.id, 'confirmado'))}>Confirmar</button>}
-                      <button type="button" style={botao} onClick={() => abrir(`r:${c.id}`, { data: sel })}>Remarcar</button>
-                      {!INATIVO.includes(c.status) && <button type="button" style={botao} onClick={() => acao(() => marcarStatus(c.id, 'faltou'))}>Faltou</button>}
-                      {!INATIVO.includes(c.status) && <button type="button" style={{ ...botao, color: '#A52D35' }} onClick={() => acao(() => marcarStatus(c.id, 'cancelado'))}>Cancelar</button>}
+                      {!INATIVO.includes(c.status) && <button type="button" style={botaoPri} onClick={() => acao(() => marcarStatus(c.id, 'confirmado'))} aria-label={`Confirmar consulta de ${c.nome}, ${horaSP(c.inicio)}`}>Confirmar</button>}
+                      <button type="button" style={botao} onClick={() => abrir(`r:${c.id}`, { data: sel })} aria-expanded={aberto === `r:${c.id}`} aria-label={`Remarcar consulta de ${c.nome}, ${horaSP(c.inicio)}`}>Remarcar</button>
+                      {!INATIVO.includes(c.status) && <button type="button" style={botao} onClick={() => acao(() => marcarStatus(c.id, 'faltou'))} aria-label={`Marcar falta de ${c.nome}, ${horaSP(c.inicio)}`}>Faltou</button>}
+                      {!INATIVO.includes(c.status) && <button type="button" style={{ ...botao, color: '#A52D35' }} onClick={() => acao(() => marcarStatus(c.id, 'cancelado'))} aria-label={`Cancelar consulta de ${c.nome}, ${horaSP(c.inicio)}`}>Cancelar</button>}
                     </div>
                   )}
                   {aberto === `r:${c.id}` && (
@@ -213,7 +215,7 @@ export function Agenda() {
                     {bloqueio && <span role="alert" style={{ width: '100%', color: '#A52D35' }}>{ERROS_DIA[bloqueio]}</span>}
                   </div>
                 ) : (
-                  <div><button type="button" style={botaoPri} onClick={() => abrir(`p:${p.id}`, { data: p.dia, hora: PERIODO[p.periodo]?.[1] ?? '' })}>Confirmar horário</button></div>
+                  <div><button type="button" style={botaoPri} onClick={() => abrir(`p:${p.id}`, { data: p.dia, hora: PERIODO[p.periodo]?.[1] ?? '' })} aria-label={`Confirmar horário do pedido de ${p.nome}`}>Confirmar horário</button></div>
                 )}
               </li>
               )

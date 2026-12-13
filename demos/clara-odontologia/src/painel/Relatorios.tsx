@@ -47,6 +47,7 @@ export function Relatorios() {
   if (!dados) return <p style={{ color: '#52605D' }}>Carregando…</p>
 
   const chave = `${ano}-${String(mes).padStart(2, '0')}`
+  const periodo = `${MESES[mes - 1]} de ${ano}`
   const r = relatorioMes(dados.consultas, dados.pedidos, dados.itens, dados.pacientes, hojeSP(), chave)
   const origens = Object.entries(r.porOrigem).sort((a, b) => b[1] - a[1])
   const maxOrigem = origens[0]?.[1] ?? 1
@@ -55,14 +56,14 @@ export function Relatorios() {
     <>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
         <h1 style={{ margin: 0, fontSize: 28, fontWeight: 600 }}>Relatórios</h1>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
           <button type="button" onClick={() => mover(-1)} style={botaoSec}>Mês anterior</button>
-          <span style={{ minWidth: 130, textAlign: 'center', fontWeight: 500 }}>{MESES[mes - 1]} de {ano}</span>
+          <span aria-live="polite" style={{ minWidth: 130, textAlign: 'center', fontWeight: 500 }}>{periodo}</span>
           <button type="button" onClick={() => mover(1)} style={botaoSec}>Próximo mês</button>
         </div>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
-        <Card titulo="Faltas">
+        <Card titulo="Faltas" escopo={`Mês: ${periodo}`}>
           {dados.consultas.some(c => mesDe(c.inicio) === chave) ? <Numero>{r.faltas}</Numero> : SEM_DADO}
         </Card>
         <Card titulo="Itens de orçamento aprovados" escopo="Todos os períodos">
@@ -74,7 +75,7 @@ export function Relatorios() {
             <Link key={p.id} to={`/painel/pacientes/${p.id}`} style={{ color: '#155B54', fontWeight: 500, fontSize: 14 }}>{p.nome}</Link>
           ))}
         </Card>
-        <Card titulo="Origem dos pedidos do mês">
+        <Card titulo="Origem dos pedidos" escopo={`Mês: ${periodo}`}>
           {origens.length === 0 && SEM_DADO}
           {origens.map(([origem, n]) => (
             <div key={origem} style={{ fontSize: 14 }}>

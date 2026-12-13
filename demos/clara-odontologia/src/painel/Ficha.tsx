@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useParams } from 'react-router-dom'
 import { formatarData, formatarMoeda, hojeSP, idadeEm } from '../lib/datas'
 import { carregarFicha, salvarDente, type Dente, type Ficha as FichaDados, type Paciente } from './dadosPacientes'
@@ -6,6 +6,7 @@ import { IndicadorSalvamento } from './IndicadorSalvamento'
 import { Odontograma, PainelDente } from './Odontograma'
 import { Orcamento } from './Orcamento'
 import { useSalvamento } from './useSalvamento'
+import { useTitulo } from './titulo'
 
 const ABAS = ['Resumo', 'Odontograma', 'Orçamento', 'Histórico', 'Financeiro'] as const
 type Aba = (typeof ABAS)[number]
@@ -53,6 +54,8 @@ export function Ficha() {
   const [sel, setSel] = useState(36)
   const [aba, setAba] = useState<Aba>('Odontograma')
   const { estado, executar } = useSalvamento()
+  const abasRef = useRef<(HTMLButtonElement | null)[]>([])
+  useTitulo(ficha ? `${ficha.paciente.nome} · Ficha` : null)
 
   const carregar = useCallback(() => {
     setErro(false)
@@ -73,6 +76,16 @@ export function Ficha() {
   if (!ficha) return <p style={{ color: '#52605D' }}>Carregando…</p>
 
   const { paciente: p } = ficha
+  // abas no padrão WAI-ARIA: setas, Home e End trocam de aba e levam o foco junto
+  const teclaAba = (e: KeyboardEvent, i: number) => {
+    const n = ABAS.length
+    const alvo = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1
+    if (alvo < 0) return
+    e.preventDefault()
+    setAba(ABAS[alvo])
+    abasRef.current[alvo]?.focus()
+  }
+  const idAba = (a: string) => `aba-${ABAS.indexOf(a as Aba)}`
   const marcar = (novo: 'realizado' | 'planejado') =>
     executar(() => salvarDente(p.id, sel, novo)).then(
       () => setDentes(d => ({ ...d, [sel]: { numero: sel, estado: novo, nota: d[sel]?.nota ?? null } })),
@@ -102,12 +115,15 @@ export function Ficha() {
         </div>
       </section>
 
-      <nav role="tablist" style={{ display: 'flex', flexWrap: 'wrap', gap: 4, borderBottom: '1px solid #D6DEDA' }}>
-        {ABAS.map(a2 => (
-          <button key={a2} type="button" role="tab" aria-selected={aba === a2} onClick={() => setAba(a2)}
+      <div role="tablist" aria-label={`Ficha de ${p.nome}`} style={{ display: 'flex', flexWrap: 'wrap', gap: 4, borderBottom: '1px solid #D6DEDA' }}>
+        {ABAS.map((a2, i) => (
+          <button key={a2} ref={el => { abasRef.current[i] = el }} id={idAba(a2)} type="button" role="tab" aria-selected={aba === a2} aria-controls="aba-painel"
+            tabIndex={aba === a2 ? 0 : -1} onClick={() => setAba(a2)} onKeyDown={e => teclaAba(e, i)}
             style={{ font: 'inherit', fontSize: 15, padding: '12px 16px', background: 'none', border: 0, cursor: 'pointer', borderBottom: aba === a2 ? '2px solid #155B54' : '2px solid transparent', color: aba === a2 ? '#155B54' : '#1B1C1E', fontWeight: aba === a2 ? 600 : 400 }}>{a2}</button>
         ))}
-      </nav>
+      </div>
+
+      <div role="tabpanel" id="aba-painel" aria-labelledby={idAba(aba)} tabIndex={0} style={{ outlineOffset: 4 }}>
 
       {aba === 'Odontograma' && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'flex-start' }}>
@@ -145,6 +161,7 @@ export function Ficha() {
           ))}
         </section>
       )}
+      </div>
     </>
   )
 }

@@ -84,7 +84,7 @@ describe('Inicio', () => {
     ]
     for (const [nome, botao, status] of passos) {
       const chamadas = vi.mocked(carregarInicio).mock.calls.length
-      await userEvent.click(within(linha(nome)).getByRole('button', { name: botao }))
+      await userEvent.click(within(linha(nome)).getByRole('button', { name: new RegExp(`^${botao}: ${nome}, `) }))
       expect(marcarStatus).toHaveBeenLastCalledWith(expect.any(String), status)
       await screen.findByText('Rafael Costa')
       expect(vi.mocked(carregarInicio).mock.calls.length).toBeGreaterThan(chamadas)
@@ -96,9 +96,9 @@ describe('Inicio', () => {
     vi.mocked(carregarInicio).mockResolvedValue(dados)
     renderizar()
     await screen.findByText('João Pedro Lima')
-    expect(within(linha('João Pedro Lima')).getByRole('link', { name: 'Abrir ficha' }).getAttribute('href')).toBe('/painel/pacientes/pa1')
-    expect(screen.getByRole('link', { name: 'Confirmar horário' }).getAttribute('href')).toBe('/painel/agenda?dia=2026-12-09')
-    const chamar = within(linha('Carlos Eduardo')).getByRole('link', { name: 'Chamar' })
+    expect(within(linha('João Pedro Lima')).getByRole('link', { name: 'Abrir ficha de João Pedro Lima, consulta das 09:00' }).getAttribute('href')).toBe('/painel/pacientes/pa1')
+    expect(screen.getByRole('link', { name: /^Confirmar horário do pedido de/ }).getAttribute('href')).toBe('/painel/agenda?dia=2026-12-09')
+    const chamar = within(linha('Carlos Eduardo')).getByRole('link', { name: 'Chamar Carlos Eduardo no WhatsApp (abre em nova aba)' })
     expect(chamar.getAttribute('target')).toBe('_blank')
     expect(chamar.getAttribute('rel')).toBe('noopener')
     expect(chamar.getAttribute('href')).toBe('https://wa.me/5511900000009?text=' + encodeURIComponent('Olá, Carlos Eduardo! Está na hora do seu retorno na Clara Odontologia. Quer agendar?'))

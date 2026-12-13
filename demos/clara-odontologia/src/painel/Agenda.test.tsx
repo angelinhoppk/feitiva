@@ -66,7 +66,7 @@ test('clicar_num_dia_lista_consultas_ordenadas_por_hora', async () => {
 })
 
 const confirmarHorario = async (lado: HTMLElement, data?: string) => {
-  await userEvent.click(within(lado).getByRole('button', { name: 'Confirmar horário' }))
+  await userEvent.click(within(lado).getByRole('button', { name: /^Confirmar horário do pedido de/ }))
   if (data) {
     const campo = within(lado).getByLabelText('Data')
     await userEvent.clear(campo)
@@ -121,7 +121,7 @@ test('remarcar_pede_data_e_hora_e_mantem_duracao', async () => {
   vi.mocked(remarcar).mockResolvedValue({ ok: true, consultaId: 'c9' })
   const lado = await abrirDia8()
   const joao = within(lado).getByText('João Pedro Lima').closest('li')!
-  await userEvent.click(within(joao).getByRole('button', { name: 'Remarcar' }))
+  await userEvent.click(within(joao).getByRole('button', { name: /^Remarcar consulta de/ }))
   const data = within(joao).getByLabelText('Nova data') as HTMLInputElement
   expect(data.value).toBe('2026-12-08')
   await userEvent.clear(data)
@@ -136,11 +136,11 @@ test('faltou_e_cancelar_atualizam_status', async () => {
   vi.mocked(marcarStatus).mockResolvedValue(undefined)
   const lado = await abrirDia8()
   const bia = within(lado).getByText('Beatriz Souza').closest('li')!
-  await userEvent.click(within(bia).getByRole('button', { name: 'Faltou' }))
+  await userEvent.click(within(bia).getByRole('button', { name: /^Marcar falta de/ }))
   expect(marcarStatus).toHaveBeenCalledWith('c2', 'faltou')
-  await userEvent.click(within(bia).getByRole('button', { name: 'Cancelar' }))
+  await userEvent.click(within(bia).getByRole('button', { name: /^Cancelar consulta de/ }))
   expect(marcarStatus).toHaveBeenCalledWith('c2', 'cancelado')
-  await userEvent.click(within(bia).getByRole('button', { name: 'Confirmar' }))
+  await userEvent.click(within(bia).getByRole('button', { name: /^Confirmar consulta de/ }))
   expect(marcarStatus).toHaveBeenCalledWith('c2', 'confirmado')
 })
 
@@ -169,7 +169,7 @@ test('dia_na_url_seleciona_o_dia_e_o_mes', async () => {
 test('confirmar_pedido_em_outro_dia', async () => {
   vi.mocked(confirmarPedido).mockResolvedValue({ ok: true, whatsapp: 'https://wa.me/55?text=x' })
   const lado = await abrirDia8()
-  await userEvent.click(within(lado).getByRole('button', { name: 'Confirmar horário' }))
+  await userEvent.click(within(lado).getByRole('button', { name: /^Confirmar horário do pedido de/ }))
   const data = within(lado).getByLabelText('Data') as HTMLInputElement
   expect(data.value).toBe('2026-12-08')
   expect(data.min).toBe('2026-12-07')

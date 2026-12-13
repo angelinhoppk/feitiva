@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { tituloDaTela, useTitulo } from './titulo'
 
 const ITENS = [
   ['/painel', 'Início'],
@@ -29,33 +30,88 @@ function useSaidaPorInatividade() {
   }, [])
 }
 
+// Abaixo de 768 px a barra lateral vira uma barra compacta: marca, aviso fictício e botão Menu.
+// O menu abre abaixo da barra (não é modal), fecha com Escape ou ao trocar de tela e devolve o foco ao botão.
+const CSS = `
+.cl-shell{font-family:Inter,system-ui,sans-serif;color:#1B1C1E;background:#F6F7F4;display:flex;min-height:100vh}
+.cl-aside{flex:0 0 240px;background:#FFFFFF;border-right:1px solid #D6DEDA;padding:24px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.cl-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px 24px}
+.cl-marca{display:flex;align-items:baseline;gap:6px;text-decoration:none;color:#1B1C1E}
+.cl-menu-btn{display:none}
+.cl-aviso-curto{display:none}
+.cl-menu{display:flex;flex-direction:column;gap:4px;flex:1}
+.cl-nav{display:flex;flex-direction:column;gap:4px}
+.cl-nav a{text-decoration:none;padding:12px;border-radius:10px;font-size:15px;color:#1B1C1E}
+.cl-nav a[aria-current="page"]{background:#E3F1ED;color:#155B54;font-weight:600}
+.cl-rodape{margin-top:auto;padding:16px 12px 0;border-top:1px solid #D6DEDA;font-size:13px;color:#52605D;line-height:1.7}
+.cl-rodape a{color:#155B54;font-weight:600}
+.cl-main{flex:1 1 auto;min-width:0;padding:32px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}
+@media (max-width:767px){
+  .cl-shell{flex-direction:column}
+  .cl-aside{flex:none;border-right:0;border-bottom:1px solid #D6DEDA;padding:10px 16px;position:sticky;top:0;z-index:20}
+  .cl-barra{padding:0}
+  .cl-menu-btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:600;color:#155B54;background:#FFFFFF;border:1px solid #155B54;border-radius:10px;padding:0 14px;min-height:44px;cursor:pointer}
+  .cl-aviso-curto{display:block;font-size:12px;color:#52605D;margin:2px 0 0}
+  .cl-menu{display:none;padding-top:8px}
+  .cl-menu.aberto{display:flex}
+  .cl-nav a{padding:12px 10px}
+  .cl-rodape{margin-top:8px;padding:12px 10px 4px}
+  .cl-main{padding:20px 16px}
+}
+@media (prefers-reduced-motion:no-preference){.cl-nav a{transition:background .15s}}
+`
+
 export function Layout() {
   useSaidaPorInatividade()
+  const { pathname } = useLocation()
+  const [aberto, setAberto] = useState(false)
+  const botao = useRef<HTMLButtonElement>(null)
+  useTitulo(tituloDaTela(pathname))
+
+  // trocar de tela fecha o menu compacto
+  useEffect(() => { setAberto(false) }, [pathname])
+  useEffect(() => {
+    if (!aberto) return
+    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') { setAberto(false); botao.current?.focus() } }
+    document.addEventListener('keydown', tecla)
+    return () => document.removeEventListener('keydown', tecla)
+  }, [aberto])
+
   return (
-    <div style={{ fontFamily: 'Inter, system-ui, sans-serif', color: '#1B1C1E', background: '#F6F7F4', display: 'flex', flexWrap: 'wrap', minHeight: '100vh' }}>
-      <aside style={{ flex: '1 1 220px', maxWidth: 260, background: '#FFFFFF', borderRight: '1px solid #D6DEDA', padding: '24px 16px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <div style={{ padding: '0 12px 24px', display: 'flex', alignItems: 'baseline', gap: 6 }}>
-          <span style={{ fontFamily: 'Fraunces, serif', fontSize: 22, fontWeight: 600 }}>Clara</span>
-          <span style={{ fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#52605D' }}>Painel</span>
+    <div className="cl-shell">
+      <style>{CSS}</style>
+      <aside className="cl-aside" aria-label="Menu do painel">
+        <div className="cl-barra">
+          <div>
+            <Link to="/painel" className="cl-marca" aria-label="Painel da Clara, início">
+              <span style={{ fontFamily: 'Fraunces, serif', fontSize: 22, fontWeight: 600 }}>Clara</span>
+              <span style={{ fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#52605D' }}>Painel</span>
+            </Link>
+            {DEMO_ABERTA && <p className="cl-aviso-curto">Demonstração · dados fictícios</p>}
+          </div>
+          <button ref={botao} type="button" className="cl-menu-btn" aria-expanded={aberto} aria-controls="cl-menu" onClick={() => setAberto(a => !a)}>
+            <span aria-hidden="true">{aberto ? '✕' : '☰'}</span>{aberto ? 'Fechar' : 'Menu'}
+          </button>
         </div>
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {ITENS.map(([to, rotulo]) => (
-            <NavLink key={to} to={to} end={to === '/painel'}
-              style={({ isActive }) => ({ textDecoration: 'none', padding: 12, borderRadius: 10, fontSize: 15, background: isActive ? '#E3F1ED' : 'transparent', color: isActive ? '#155B54' : '#1B1C1E', fontWeight: isActive ? 600 : 400 })}>
-              {rotulo}
-            </NavLink>
-          ))}
-        </nav>
-        <div style={{ marginTop: 'auto', padding: '16px 12px 0', borderTop: '1px solid #D6DEDA', fontSize: 13, color: '#52605D' }}>
-          Dra. Clara Ribeiro<br />
-          Feito por <span style={{ color: '#E0891F', fontWeight: 600 }}>F.</span> Feitiva<br />
-          {DEMO_ABERTA ? <span>Demonstração · dados fictícios</span> : (
-            <button type="button" onClick={() => supabase.auth.signOut()}
-              style={{ font: 'inherit', marginTop: 8, background: 'none', border: 0, padding: 0, color: '#155B54', fontWeight: 600, cursor: 'pointer' }}>Sair</button>
-          )}
+        <div id="cl-menu" className={`cl-menu${aberto ? ' aberto' : ''}`}>
+          <nav className="cl-nav" aria-label="Telas do painel">
+            {ITENS.map(([to, rotulo]) => (
+              <NavLink key={to} to={to} end={to === '/painel'}>{rotulo}</NavLink>
+            ))}
+          </nav>
+          <div className="cl-rodape">
+            Dra. Clara Ribeiro (fictícia)<br />
+            {DEMO_ABERTA && <>Demonstração · dados fictícios<br /></>}
+            <Link to="/">Ver o site da clínica</Link><br />
+            Feito por <a href="https://feitiva.com.br/"><span aria-hidden="true" style={{ color: '#B5651A' }}>F. </span>Feitiva</a>
+            {!DEMO_ABERTA && (
+              <><br /><button type="button" onClick={() => supabase.auth.signOut()}
+                style={{ font: 'inherit', marginTop: 8, background: 'none', border: 0, padding: 0, color: '#155B54', fontWeight: 600, cursor: 'pointer', minHeight: 24 }}>Sair</button></>
+            )}
+          </div>
         </div>
       </aside>
-      <main style={{ flex: '999 1 560px', minWidth: 0, padding: 32, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <main className="cl-main">
         <Outlet />
       </main>
     </div>
