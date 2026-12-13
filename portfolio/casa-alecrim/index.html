@@ -8,6 +8,7 @@
 <meta name="description" content="Casa Alecrim: menu curto que muda com a feira, ingredientes de pequenos produtores e reserva de mesa pelo WhatsApp.">
 <meta property="og:image" content="https://images.unsplash.com/photo-1633964913295-ceb43826e7c9?auto=format&fit=crop&w=1200&q=75">
 <meta name="theme-color" content="#F4EFE6">
+<script>document.documentElement.className+=" js"</script>
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://images.unsplash.com">
 <style>
@@ -103,8 +104,8 @@ fieldset{grid-column:1/-1;border:0;margin:0;padding:0}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding-top:32px;padding-bottom:32px;font-size:14px;color:var(--mut)}
 footer .logo{font-size:22px;color:var(--ink)}
 /* reveal */
-.rv{opacity:0;transform:translateY(28px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
-.rv.in{opacity:1;transform:none}
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.js .rv.in{opacity:1;transform:none}
 @media (max-width:900px){
   .hd nav{display:none}
   .hero,.casa,.res .wrap{grid-template-columns:1fr;gap:40px}
