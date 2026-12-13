@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { idadeEm } from '../lib/datas'
 import { Ficha } from './Ficha'
 import { Pacientes } from './Pacientes'
-import { saldoPaciente } from './financeiro'
+import { saldoPaciente } from './calculosFinanceiro'
 import { buscarPacientes, carregarFicha, salvarDente, type Ficha as FichaDados } from './dadosPacientes'
 
 vi.mock('./dadosPacientes', () => ({ buscarPacientes: vi.fn(), carregarFicha: vi.fn(), salvarDente: vi.fn() }))

@@ -1,5 +1,5 @@
 import { formatarMoeda } from '../lib/datas'
-import { contaNoOrcamento, saldoPaciente } from './financeiro'
+import { contaNoOrcamento, saldoPaciente } from './calculosFinanceiro'
 import type { ItemOrcamento, Pagamento, SituacaoItem } from './dadosPacientes'
 
 const SITUACAO: Record<SituacaoItem, [string, string]> = {

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { hojeSP } from '../lib/datas'
 import { carregarRelatorio, type DadosRelatorio } from './dadosFinanceiro'
-import { mesDe, relatorioMes } from './financeiro'
+import { mesDe, relatorioMes } from './calculosFinanceiro'
 
 const cartao = { background: '#FFFFFF', border: '1px solid #D6DEDA', borderRadius: 16, padding: 20 } as const
 const botaoSec = { font: 'inherit', fontSize: 13, background: '#FFFFFF', border: '1px solid #D6DEDA', borderRadius: 8, padding: '0 14px', minHeight: 36 } as const

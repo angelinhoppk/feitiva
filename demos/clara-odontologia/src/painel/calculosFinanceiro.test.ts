@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { relatorioMes, saldoPaciente } from './financeiro'
+import { relatorioMes, saldoPaciente } from './calculosFinanceiro'
 
 const item = (valor_centavos: number, situacao: string) => ({ valor_centavos, situacao }) as never
 

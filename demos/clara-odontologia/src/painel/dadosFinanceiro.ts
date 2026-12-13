@@ -1,6 +1,6 @@
 import { hojeSP } from '../lib/datas'
 import { supabase } from '../lib/supabase'
-import { mesDe, saldoPaciente, type ConsultaRel, type PacienteRel, type PedidoRel } from './financeiro'
+import { mesDe, saldoPaciente, type ConsultaRel, type PacienteRel, type PedidoRel } from './calculosFinanceiro'
 
 export type Forma = 'pix' | 'cartao' | 'dinheiro'
 export interface PagamentoMes { id: string; pacienteId: string; nome: string; forma: Forma; valor_centavos: number; pago_em: string }
