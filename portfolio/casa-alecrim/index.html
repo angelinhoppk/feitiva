@@ -39,7 +39,7 @@ a{color:inherit}
 .btn:hover{transform:translateY(-2px)}
 .btn-ink{background:var(--ink);color:var(--bg)}
 /* hero */
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:end;padding:64px 0 88px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:end;padding-top:64px;padding-bottom:88px}
 .hero h1{margin:20px 0 0;font-size:clamp(56px,7.6vw,120px);line-height:.95;letter-spacing:-.02em}
 .ln{display:block;overflow:hidden;padding-bottom:.06em}
 .ln>span{display:block;transform:translateY(105%);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
@@ -62,7 +62,7 @@ a{color:inherit}
 .mq span{margin:0 28px}.mq i{color:var(--rust)}
 @keyframes mq{to{transform:translateX(-50%)}}
 /* menu */
-.menu{padding:88px 0}
+.menu{padding-top:88px;padding-bottom:88px}
 .menu-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:40px}
 h2{margin:0;font-size:clamp(44px,5vw,76px);line-height:1}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:36px}
@@ -78,7 +78,7 @@ h2{margin:0;font-size:clamp(44px,5vw,76px);line-height:1}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
 .menu-note{margin:28px 0 0;font-size:14px;color:var(--mut)}
 /* casa */
-.casa{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:center;padding:24px 0 104px}
+.casa{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:center;padding-top:24px;padding-bottom:104px}
 .casa .ph{aspect-ratio:4/5;overflow:hidden;background:var(--sand)}
 .casa img{width:100%;height:112%;object-fit:cover;display:block}
 blockquote{margin:0;font-size:clamp(30px,3.2vw,46px);line-height:1.22}
@@ -110,7 +110,7 @@ footer .logo{font-size:22px;color:var(--ink)}
 @media (max-width:900px){
   .hd nav{display:none}
   .hero,.casa,.res .wrap{grid-template-columns:1fr;gap:40px}
-  .hero{padding:40px 0 64px}
+  .hero{padding-top:40px;padding-bottom:64px}
   .arch{max-width:440px;margin:0 auto;width:100%}
   .tag{left:-8px}.stamp{right:-6px;width:96px;height:96px}
   .dishes{grid-template-columns:1fr}
