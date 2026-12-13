@@ -32,10 +32,10 @@ beforeEach(() => {
 })
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 
-describe('FormAgendamento', () => {
+describe('FormAgendamento (envio real, contrato da Edge Function preservado)', () => {
   it('botao_trava_apos_clique', async () => {
     fetchMock.mockReturnValue(new Promise(() => {}))
-    render(<MemoryRouter><FormAgendamento /></MemoryRouter>)
+    render(<MemoryRouter><FormAgendamento envioReal /></MemoryRouter>)
     await preencher()
     await userEvent.dblClick(enviar())
     expect(fetchMock).toHaveBeenCalledTimes(1)
@@ -50,7 +50,7 @@ describe('FormAgendamento', () => {
 
   it('retry reusa a mesma chave', async () => {
     fetchMock.mockRejectedValueOnce(new Error('rede')).mockReturnValueOnce(resposta({ ok: true }))
-    render(<MemoryRouter><FormAgendamento /></MemoryRouter>)
+    render(<MemoryRouter><FormAgendamento envioReal /></MemoryRouter>)
     await preencher()
     await userEvent.click(enviar())
     expect(await screen.findByText('Não foi possível enviar agora. Tente de novo.')).toBeInTheDocument()
@@ -65,7 +65,7 @@ describe('FormAgendamento', () => {
   })
 
   it('CPF inválido não envia', async () => {
-    render(<MemoryRouter><FormAgendamento /></MemoryRouter>)
+    render(<MemoryRouter><FormAgendamento envioReal /></MemoryRouter>)
     await preencher({ cpf: '111.111.111-11' })
     await userEvent.click(enviar())
     expect(screen.getByText('CPF inválido')).toBeInTheDocument()
@@ -73,13 +73,13 @@ describe('FormAgendamento', () => {
   })
 
   it('sem consentimento o botão fica desabilitado', async () => {
-    render(<MemoryRouter><FormAgendamento /></MemoryRouter>)
+    render(<MemoryRouter><FormAgendamento envioReal /></MemoryRouter>)
     await preencher({ consentir: false })
     expect(enviar()).toBeDisabled()
   })
 
   it('domingo é recusado', async () => {
-    render(<MemoryRouter><FormAgendamento /></MemoryRouter>)
+    render(<MemoryRouter><FormAgendamento envioReal /></MemoryRouter>)
     await preencher({ dia: '2027-03-07' })
     await userEvent.click(enviar())
     expect(screen.getByText('Não atendemos aos domingos')).toBeInTheDocument()
@@ -88,7 +88,7 @@ describe('FormAgendamento', () => {
 
   it('pedido_aberto', async () => {
     fetchMock.mockReturnValue(resposta({ ok: false, motivo: 'pedido_aberto' }))
-    render(<MemoryRouter><FormAgendamento /></MemoryRouter>)
+    render(<MemoryRouter><FormAgendamento envioReal /></MemoryRouter>)
     await preencher()
     await userEvent.click(enviar())
     expect(await screen.findByText('Você já tem um pedido aguardando confirmação. Vamos te chamar no WhatsApp.')).toBeInTheDocument()
@@ -96,7 +96,7 @@ describe('FormAgendamento', () => {
 
   it('HTTP 500 mostra erro genérico e reabilita', async () => {
     fetchMock.mockReturnValue(resposta({}, 500))
-    render(<MemoryRouter><FormAgendamento /></MemoryRouter>)
+    render(<MemoryRouter><FormAgendamento envioReal /></MemoryRouter>)
     await preencher()
     await userEvent.click(enviar())
     expect(await screen.findByText('Não foi possível enviar agora. Tente de novo.')).toBeInTheDocument()
@@ -111,14 +111,14 @@ describe('FormAgendamento', () => {
     ['captcha_invalido', 'Não conseguimos confirmar que você não é um robô. Recarregue a página.'],
   ])('motivo %s', async (motivo, texto) => {
     fetchMock.mockReturnValue(resposta({ ok: false, motivo }))
-    render(<MemoryRouter><FormAgendamento /></MemoryRouter>)
+    render(<MemoryRouter><FormAgendamento envioReal /></MemoryRouter>)
     await preencher()
     await userEvent.click(enviar())
     expect(await screen.findByText(texto)).toBeInTheDocument()
   })
 
   it('erros na cor da paleta (#A52D35)', async () => {
-    render(<MemoryRouter><FormAgendamento /></MemoryRouter>)
+    render(<MemoryRouter><FormAgendamento envioReal /></MemoryRouter>)
     await preencher({ cpf: '111.111.111-11' })
     await userEvent.click(enviar())
     expect(screen.getByText('CPF inválido')).toHaveStyle({ color: '#A52D35' })
@@ -129,8 +129,8 @@ describe('FormAgendamento', () => {
     vi.stubEnv('PROD', true)
     vi.stubEnv('VITE_FUNCTIONS_URL', '')
     vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'chave')
-    const { rerender } = render(<MemoryRouter><FormAgendamento /></MemoryRouter>)
-    rerender(<MemoryRouter><FormAgendamento /></MemoryRouter>)
+    const { rerender } = render(<MemoryRouter><FormAgendamento envioReal /></MemoryRouter>)
+    rerender(<MemoryRouter><FormAgendamento envioReal /></MemoryRouter>)
     expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível enviar agora. Tente de novo.')
     await preencher()
     await userEvent.click(enviar())
@@ -144,7 +144,7 @@ describe('demo aberta', () => {
   afterEach(() => vi.unstubAllEnvs())
   it('avisa para usar dados fictícios', async () => {
     vi.stubEnv('VITE_DEMO_ABERTA', 'true')
-    render(<MemoryRouter><FormAgendamento /></MemoryRouter>)
+    render(<MemoryRouter><FormAgendamento envioReal /></MemoryRouter>)
     expect(await screen.findByText(/use dados fictícios/)).toBeTruthy()
   })
 })

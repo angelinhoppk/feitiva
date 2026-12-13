@@ -9,21 +9,18 @@ vi.mock('../site/Turnstile', () => ({ Turnstile: () => null }))
 const abrir = (rota: string) => render(<MemoryRouter initialEntries={[rota]}><App /></MemoryRouter>)
 
 describe('Vitrine /planos', () => {
-  it('mostra os 3 cards com demo, preços e mensalidade só no painel', () => {
+  it('mostra os 2 cards com demo, sem preço de modelo ([PREÇO]) e com aviso de demonstração', () => {
     expect(import.meta.env.VITE_SUPABASE_URL).toBeUndefined()
-    abrir('/planos')
+    const { container } = abrir('/planos')
     expect(screen.getByRole('heading', { level: 1, name: 'Escolha o site da sua clínica' })).toBeInTheDocument()
-    const esperado: [string, string][] = [['Landing', '/landing'], ['Institucional', '/'], ['Site com painel', '/painel']]
+    const esperado: [string, string][] = [['Site', '/'], ['Site com painel', '/painel']]
     for (const [nome, href] of esperado) {
       const card = screen.getByRole('heading', { name: nome }).closest('article') as HTMLElement
       expect(within(card).getByRole('link', { name: 'Ver demo' })).toHaveAttribute('href', href)
-      expect(within(card).getByText('[PREÇO]')).toBeInTheDocument()
-      expect(within(card).queryByText(/\[MENSALIDADE\]/) !== null).toBe(nome === 'Site com painel')
     }
-    expect(screen.getAllByText('[PREÇO]')).toHaveLength(3)
-    expect(screen.getAllByText(/\[MENSALIDADE\]/)).toHaveLength(1)
+    expect(container.textContent).not.toMatch(/\[[^\]]*\]/)
     expect(screen.getByText('Mais completo')).toBeInTheDocument()
-    expect(screen.getByText('Login de demonstração fornecido na apresentação.')).toBeInTheDocument()
+    expect(screen.getByText('Painel aberto, sem login, com pacientes fictícios.')).toBeInTheDocument()
   })
 
   it('/landing tem o formulário de agendamento e não carrega o painel', () => {

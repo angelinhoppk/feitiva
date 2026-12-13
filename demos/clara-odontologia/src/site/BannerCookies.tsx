@@ -37,18 +37,18 @@ export function BannerCookies() {
 
   const categorias = [
     { id: 'necessarios', nome: 'Necessários', desc: 'Fazem o site funcionar. Sempre ativos.' },
-    { id: 'estatistica', nome: 'Estatística', desc: 'Contam visitas de forma anônima.' },
-    { id: 'marketing', nome: 'Marketing', desc: 'Ajudam a medir anúncios.' },
+    { id: 'estatistica', nome: 'Estatística', desc: 'Contariam visitas de forma anônima. Nenhum script instalado nesta demonstração.' },
+    { id: 'marketing', nome: 'Marketing', desc: 'Mediriam anúncios. Nenhum script instalado nesta demonstração.' },
   ] as const
 
   return (
     <div
-      role="dialog"
-      aria-label="Cookies"
-      style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 1000, background: '#FFFFFF', borderTop: '1px solid #D6DEDA', color: '#1B1C1E', padding: 16, font: 'inherit' }}
+      role="region"
+      aria-label="Aviso de cookies"
+      style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 1000, background: '#FFFFFF', borderTop: '1px solid #D6DEDA', color: '#1B1C1E', padding: 16, fontFamily: 'Inter, system-ui, sans-serif', fontSize: 15, lineHeight: 1.5 }}
     >
       <p style={{ margin: '0 0 12px' }}>
-        Usamos cookies para o site funcionar e, se você permitir, para entender as visitas e melhorar nossos anúncios.{' '}
+        Esta demonstração não usa cookies de estatística nem de marketing; guarda só a sua escolha neste navegador. O aviso mostra como funcionaria no site de uma clínica.{' '}
         <Link to="/cookies" style={{ color: '#155B54' }}>Política de Cookies</Link>
       </p>
       {personalizando && (
