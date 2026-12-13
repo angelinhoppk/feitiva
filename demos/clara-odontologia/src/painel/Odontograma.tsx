@@ -97,7 +97,7 @@ function Arcadas({dentes,selecionado,onSelecionar}:Props){
   const nomes=infantil ? ['Incisivo central','Incisivo lateral','Canino','Primeiro molar','Segundo molar'] : permanentes
   const atual=VISUAL[dentes[selecionado]?.estado ?? 'saudavel']
   return <div className="arcadas">
-    <img className="gengiva" src={infantil?'/infantil.png':'/arcadas.png'} width="1024" height="1536" alt="" draggable={false}/>
+    <img className="gengiva" src={infantil?'/infantil.webp':'/arcadas.webp'} width="1024" height="1536" alt="" draggable={false}/>
     <div className="arc-centro">
       <small>Superior</small>
       <div className="arc-info">
