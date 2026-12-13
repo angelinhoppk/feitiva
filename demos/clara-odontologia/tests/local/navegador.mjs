@@ -2,6 +2,7 @@
 // Pré-requisito: build apontando para o mock:
 //   VITE_SUPABASE_URL=http://127.0.0.1:54399 VITE_SUPABASE_ANON_KEY=chave-falsa-local VITE_DEMO_ABERTA=true npx vite build --outDir dist-local
 // Uso: node tests/local/navegador.mjs   (sobe o mock, testa 320/390/768/1024/1440 e sai com 1 se algo falhar)
+import { writeFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -47,6 +48,10 @@ try {
 
     // ---- site público
     await ir('/')
+    if (process.env.CLARA_QA && [320,1440].includes(w)) {
+      const shot = await s.send('Page.captureScreenshot', {format:'jpeg',quality:80})
+      writeFileSync(`../work/site-${w}.jpg`, Buffer.from(shot.data,'base64'))
+    }
     let e = await ev(`(()=>{const t=document.body.innerText;const f=document.querySelector('form');const av=f&&f.querySelector('#aviso-form');const tr=f&&f.querySelector('select[name=tratamento]');
       return {sw:document.documentElement.scrollWidth,placeholders:(t.match(/\\[[^\\]]*\\]/g)||[]),wa:document.querySelectorAll('a[href*="wa.me"]').length,
         cro:/CRO|Convênio|depoimento|Antes e depois/i.test(t),cpf:!!(f&&f.querySelector('[name=cpf]')),avisoAntes:!!(av&&tr&&(av.compareDocumentPosition(tr)&4)),
@@ -99,6 +104,10 @@ try {
 
     // ---- Início: links "Abrir ficha" com nome e horário diferentes
     await ir('/painel')
+    if (process.env.CLARA_QA && [320,1440].includes(w)) {
+      const shot = await s.send('Page.captureScreenshot', {format:'jpeg',quality:80})
+      writeFileSync(`../work/painel-${w}.jpg`, Buffer.from(shot.data,'base64'))
+    }
     e = await ev(`[...document.querySelectorAll('a')].filter(a=>a.textContent==='Abrir ficha').map(a=>a.getAttribute('aria-label'))`)
     conf(e.length >= 3 && new Set(e).size === e.length && e.every(l => /^Abrir ficha de .+, consulta das \d\d:\d\d$/.test(l)), `${w} início: ${e.length} links "Abrir ficha" com nomes distintos (${e[0]})`)
 
@@ -125,7 +134,7 @@ try {
       await ev(`(async()=>{const b=[...document.querySelectorAll('button')].find(b=>/^${dia.slice(8).replace(/^0/, '')} de /.test(b.getAttribute('aria-label')||''));b&&b.click();await new Promise(r=>setTimeout(r,300));
         const c=[...document.querySelectorAll('button')].find(b=>/^Confirmar horário do pedido de/.test(b.getAttribute('aria-label')||''));c.click();await new Promise(r=>setTimeout(r,300))})()`)
       await ev(`(async()=>{const h=document.querySelector('aside input[type=time]');const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;set.call(h,'10:00');h.dispatchEvent(new Event('input',{bubbles:true}));
-        await new Promise(r=>setTimeout(r,200));[...document.querySelectorAll('button')].find(b=>b.textContent==='Confirmar e enviar WhatsApp').click();await new Promise(r=>setTimeout(r,900))})()`)
+        await new Promise(r=>setTimeout(r,200));[...document.querySelectorAll('button')].find(b=>b.textContent==='Confirmar na demonstração').click();await new Promise(r=>setTimeout(r,900))})()`)
       e = await ev(`(async()=>({ok:/Consulta confirmada/.test(document.body.innerText),escritas:await fetch('${BASE}/__escritas').then(r=>r.json())}))()`)
       conf(e.ok && e.escritas.some(x => x.rpc === 'confirmar_pedido'), `${w} agenda: confirmar pedido no mock (rpc confirmar_pedido) e aviso de consulta confirmada`)
     }

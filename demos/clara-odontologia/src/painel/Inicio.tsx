@@ -67,17 +67,17 @@ export function Inicio() {
           <p style={{ margin: 0, color: '#52605D', fontSize: 14 }}>{formatarData(hoje)}</p>
           <h1 style={{ margin: '4px 0 0', fontSize: 28, fontWeight: 600 }}>{saudacao()}, Dra. Clara</h1>
         </div>
-        <form onSubmit={buscar} style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+        <form className="patient-search" onSubmit={buscar} style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
           <IndicadorSalvamento estado={estado} />
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#FFFFFF', border: '1px solid #D6DEDA', borderRadius: 10, padding: '0 14px', minHeight: 44, fontSize: 14, color: '#52605D' }}>
             Buscar<input type="search" value={termo} onChange={e => setTermo(e.target.value)} placeholder="Paciente ou telefone" style={{ font: 'inherit', border: 0, outline: 'none', width: 180, color: '#1B1C1E' }} />
-          </label>
+          </label><button type="submit" style={botaoPri}>Pesquisar</button>
         </form>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
+      <div className="metrics" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
         {numeros.map(([rotulo, valor, acao, to]) => (
-          <Link key={rotulo} to={to} style={{ ...cartao, borderRadius: 14, textDecoration: 'none', color: '#1B1C1E', padding: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <Link className="metric" key={rotulo} to={to} style={{ ...cartao, borderRadius: 14, textDecoration: 'none', color: '#1B1C1E', padding: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
             <span style={{ fontSize: 13, color: '#52605D' }}>{rotulo}</span>
             <span style={{ fontSize: 30, fontWeight: 600 }}>{valor}</span>
             <span style={{ fontSize: 13, color: '#155B54', fontWeight: 500 }}>{acao}</span>
@@ -97,7 +97,7 @@ export function Inicio() {
             const [texto, cor] = STATUS[c.status]
             const proximo = PROXIMO[c.status]
             return (
-              <li key={c.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16, padding: '14px 20px', borderBottom: '1px solid #EDF1EF', background: c.status === 'atendimento' ? '#F4F1F8' : '#FFFFFF' }}>
+              <li className="appointment" key={c.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16, padding: '14px 20px', borderBottom: '1px solid #EDF1EF', background: c.status === 'atendimento' ? '#F4F1F8' : '#FFFFFF' }}>
                 <span style={{ width: 52, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{c.hora}</span>
                 <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                   <div style={{ fontWeight: 500 }}>{c.nome}</div>
@@ -139,8 +139,8 @@ export function Inicio() {
                   <div style={{ fontWeight: 500, fontSize: 14 }}>{r.nome}</div>
                   <div style={{ fontSize: 13, color: '#52605D' }}>{r.motivo}</div>
                 </div>
-                <a href={linkWhatsApp(r.telefone, `Olá, ${r.nome}! Está na hora do seu retorno na Clara Odontologia. Quer agendar?`)} target="_blank" rel="noopener"
-                  style={{ ...botaoSec, border: 0, fontWeight: 600, color: '#155B54', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }} aria-label={`Chamar ${r.nome} no WhatsApp (abre em nova aba)`}>Chamar</a>
+                 {import.meta.env.VITE_DEMO_ABERTA === 'true' ? <Link to={`/painel/pacientes/${r.pacienteId}`} aria-label={`Ver retorno de ${r.nome}`}>Ver ficha</Link> : <a href={linkWhatsApp(r.telefone, `Olá, ${r.nome}! Está na hora do seu retorno na Clara Odontologia. Quer agendar?`)} target="_blank" rel="noopener"
+                  style={{ ...botaoSec, border: 0, fontWeight: 600, color: '#155B54', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }} aria-label={`Chamar ${r.nome} no WhatsApp (abre em nova aba)`}>Chamar</a>}
               </li>
             ))}
             </ul>

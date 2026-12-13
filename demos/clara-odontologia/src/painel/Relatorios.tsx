@@ -56,24 +56,16 @@ export function Relatorios() {
     <>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
         <h1 style={{ margin: 0, fontSize: 28, fontWeight: 600 }}>Relatórios</h1>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+        <div className="period">
           <button type="button" onClick={() => mover(-1)} style={botaoSec}>Mês anterior</button>
           <span aria-live="polite" style={{ minWidth: 130, textAlign: 'center', fontWeight: 500 }}>{periodo}</span>
           <button type="button" onClick={() => mover(1)} style={botaoSec}>Próximo mês</button>
         </div>
       </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+      <h2 className="group-label">No mês selecionado</h2>
+      <div className="reports">
         <Card titulo="Faltas" escopo={`Mês: ${periodo}`}>
           {dados.consultas.some(c => mesDe(c.inicio) === chave) ? <Numero>{r.faltas}</Numero> : SEM_DADO}
-        </Card>
-        <Card titulo="Itens de orçamento aprovados" escopo="Todos os períodos">
-          <Numero>{r.orcamentosAprovados} de {r.orcamentosApresentados}</Numero>
-        </Card>
-        <Card titulo="Pacientes sem retorno" escopo="Situação de hoje">
-          {dados.consultas.length === 0 ? SEM_DADO : <Numero>{r.semRetorno.length}</Numero>}
-          {r.semRetorno.map(p => (
-            <Link key={p.id} to={`/painel/pacientes/${p.id}`} style={{ color: '#155B54', fontWeight: 500, fontSize: 14 }}>{p.nome}</Link>
-          ))}
         </Card>
         <Card titulo="Origem dos pedidos" escopo={`Mês: ${periodo}`}>
           {origens.length === 0 && SEM_DADO}
@@ -86,6 +78,19 @@ export function Relatorios() {
             </div>
           ))}
         </Card>
+      </div>
+      <h2 className="group-label">Visão geral da clínica</h2>
+      <div className="reports general">
+        <Card titulo="Itens de orçamento aprovados" escopo="Todos os períodos">
+          <Numero>{r.orcamentosAprovados} de {r.orcamentosApresentados}</Numero>
+        </Card>
+        <Card titulo="Pacientes sem retorno" escopo="Situação de hoje">
+          {dados.consultas.length === 0 ? SEM_DADO : <Numero>{r.semRetorno.length}</Numero>}
+          {r.semRetorno.map(p => (
+            <Link key={p.id} to={`/painel/pacientes/${p.id}`} style={{ color: '#155B54', fontWeight: 500, fontSize: 14 }}>{p.nome}</Link>
+          ))}
+        </Card>
+
       </div>
     </>
   )

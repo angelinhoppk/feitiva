@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { formatarData, formatarMoeda, hojeSP, idadeEm } from '../lib/datas'
 import { carregarFicha, salvarDente, type Dente, type Ficha as FichaDados, type Paciente } from './dadosPacientes'
 import { IndicadorSalvamento } from './IndicadorSalvamento'
@@ -55,7 +55,7 @@ export function Ficha() {
   const [aba, setAba] = useState<Aba>('Odontograma')
   const { estado, executar } = useSalvamento()
   const abasRef = useRef<(HTMLButtonElement | null)[]>([])
-  useTitulo(ficha ? `${ficha.paciente.nome} · Ficha` : null)
+  useTitulo('Ficha do paciente')
 
   const carregar = useCallback(() => {
     setErro(false)
@@ -86,7 +86,7 @@ export function Ficha() {
     abasRef.current[alvo]?.focus()
   }
   const idAba = (a: string) => `aba-${ABAS.indexOf(a as Aba)}`
-  const marcar = (novo: 'realizado' | 'planejado') =>
+  const marcar = (novo: 'realizado' | 'planejado' | 'saudavel') =>
     executar(() => salvarDente(p.id, sel, novo)).then(
       () => setDentes(d => ({ ...d, [sel]: { numero: sel, estado: novo, nota: d[sel]?.nota ?? null } })),
       () => {},
@@ -101,7 +101,8 @@ export function Ficha() {
 
   return (
     <>
-      <section style={{ background: '#FFFFFF', border: '1px solid #D6DEDA', borderRadius: 16, padding: '20px 24px', display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center', justifyContent: 'space-between' }}>
+      <Link to="/painel/pacientes" className="back-list">← Pacientes</Link>
+      <section className="record-header" style={{ background: '#FFFFFF', border: '1px solid #D6DEDA', borderRadius: 16, padding: '20px 24px', display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <div aria-hidden="true" style={{ width: 56, height: 56, borderRadius: '50%', background: '#E3F1ED', color: '#155B54', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: 20 }}>{iniciais(p.nome)}</div>
           <div>

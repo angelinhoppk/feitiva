@@ -16,3 +16,6 @@ Os créditos aparecem no rodapé do site, com link para a página de cada foto e
 **Sem foto (bloco tipográfico):** Limpeza e Canal. Antes havia blocos com "Foto ilustrativa: …"; foram trocados porque não havia foto conferida.
 
 **Removidos** porque seriam pessoas ou resultados inventados: "Antes e depois", o retrato da dentista e os depoimentos-modelo.
+
+O odontograma usa a ilustração sintética arcadas.png gerada para a demonstração da Clara. Não representa a dentição de um paciente.
+A imagem infantil.png é uma ilustração sintética dos 20 dentes de leite.

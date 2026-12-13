@@ -137,8 +137,16 @@ test('faltou_e_cancelar_atualizam_status', async () => {
   const lado = await abrirDia8()
   const bia = within(lado).getByText('Beatriz Souza').closest('li')!
   await userEvent.click(within(bia).getByRole('button', { name: /^Marcar falta de/ }))
+  await userEvent.click(within(bia).getByRole('button', { name: 'Voltar' }))
+  expect(within(bia).queryByText('Confirmar alteração')).toBeNull()
+  await userEvent.click(within(bia).getByRole('button', { name: /^Marcar falta de/ }))
+  await userEvent.click(within(bia).getByRole('button', { name: 'Confirmar alteração' }))
   expect(marcarStatus).toHaveBeenCalledWith('c2', 'faltou')
   await userEvent.click(within(bia).getByRole('button', { name: /^Cancelar consulta de/ }))
+  await userEvent.click(within(bia).getByRole('button', { name: 'Voltar' }))
+  expect(within(bia).queryByText('Confirmar alteração')).toBeNull()
+  await userEvent.click(within(bia).getByRole('button', { name: /^Cancelar consulta de/ }))
+  await userEvent.click(within(bia).getByRole('button', { name: 'Confirmar alteração' }))
   expect(marcarStatus).toHaveBeenCalledWith('c2', 'cancelado')
   await userEvent.click(within(bia).getByRole('button', { name: /^Confirmar consulta de/ }))
   expect(marcarStatus).toHaveBeenCalledWith('c2', 'confirmado')
@@ -184,4 +192,21 @@ test('confirmar_pedido_em_outro_dia', async () => {
   await userEvent.type(data, '2026-12-14')
   await userEvent.click(within(lado).getByRole('button', { name: 'Confirmar e enviar WhatsApp' }))
   expect(confirmarPedido).toHaveBeenCalledWith('p1', '2026-12-14T09:00:00-03:00', '2026-12-14T13:00:00.000Z')
+})
+
+test('ignora dia impossível sem quebrar o calendário',async()=>{
+  renderizar('/painel/agenda?dia=2026-13-40')
+  expect(await screen.findByRole('heading',{name:'Dezembro 2026'})).toBeTruthy()
+})
+test('remarcação impede domingo e permite voltar sem gravar',async()=>{
+  const lado=await abrirDia8()
+  const linha=within(lado).getByText('João Pedro Lima').closest('li')!
+  expect(within(linha).queryByRole('button',{name:/^Confirmar consulta/})).toBeNull()
+  await userEvent.click(within(linha).getByRole('button',{name:/^Remarcar consulta/}))
+  const data=within(linha).getByLabelText('Nova data')
+  await userEvent.clear(data)
+  await userEvent.type(data,'2026-12-13')
+  expect((within(linha).getByRole('button',{name:'Salvar'}) as HTMLButtonElement).disabled).toBe(true)
+  await userEvent.click(within(linha).getByRole('button',{name:'Voltar'}))
+  expect(within(linha).queryByLabelText('Nova data')).toBeNull()
 })

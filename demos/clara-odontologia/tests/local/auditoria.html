@@ -1,0 +1,34 @@
+<!doctype html><meta charset=utf-8><title>Clara • QA local</title><p id=s>Verificando</p><iframe style="height:800px;border:0"></iframe><script type=module>
+if(location.origin!=='http://127.0.0.1:54431')throw Error()
+localStorage.setItem('clara_consent', JSON.stringify({versao:'2026-12-06',escolhas:{necessarios:true,estatistica:false,marketing:false},em:new Date().toISOString()}))
+const f=document.querySelector('iframe'),s=document.querySelector('p'),sleep=t=>new Promise(r=>setTimeout(r,t)),rows=[],checks=[],save=()=>fetch('http://127.0.0.1:54432/',{method:'POST',mode:'no-cors',body:JSON.stringify({rows,checks})})
+let d,path
+const all=q=>[...d.querySelectorAll(q)],check=(name,v)=>checks.push([path,name,!!v]),click=async e=>{e.click();await sleep(55)}
+async function measure(name){
+for(let w of [320,390,768,1024,1440]){
+s.textContent=name+' '+w;f.width=w;await sleep(240);await d.fonts.ready
+let m=f.contentWindow.medir({})
+rows.push({name,w,...m})
+}await save()}
+for(path of ['/painel','/painel/agenda','/painel/pacientes','/painel/financeiro','/painel/relatorios','/painel/pacientes/pa1','/','/landing','/planos','/cookies','/privacidade']){
+try{
+f.width=390;await new Promise(r=>{f.onload=r;f.src=path});d=f.contentDocument
+let t=d.createElement('script');t.src='/medir.js';await new Promise(r=>{t.onload=r;d.body.append(t)})
+await sleep(1100);check('Título',d.querySelector('h1'))
+if(path.endsWith('pa1')){
+for(let e of all('[role=tab]')){await click(e);check(e.innerText,e.ariaSelected==='true');await measure(e.innerText)}
+let tab=all('[role=tab]').find(e=>e.innerText==='Odontograma');await click(tab)
+let teeth=all('button[aria-label^="Dente "]');check('32 dentes',teeth.length===32)
+for(let e of teeth){await click(e);check(e.ariaLabel,e.ariaPressed==='true')}
+for(let label of ['Planejar tratamento','Marcar como realizado']){let e=all('button').find(b=>b.textContent===label);if(e){await click(e);await sleep(300)}check(label,teeth.at(-1)?.ariaLabel?.toLowerCase().includes(label.startsWith('P')?'planejado':'realizado'))}
+}else await measure(path)
+for(let e of all('.filters button')){await click(e);check(e.innerText,e.ariaPressed==='true')}
+if(/agenda|relatorios/.test(path)){
+for(let label of ['Próximo mês','Mês anterior','Hoje']){let e=all('button').find(b=>(b.ariaLabel||b.innerText)===label);if(!e)continue;let old=d.body.innerText;await click(e);await sleep(320);check(label,d.body.innerText!==old||!!d.querySelector('[aria-current=date][aria-pressed=true]'))}
+for(let e of all('.calendar button[aria-label]')){await click(e);check(e.ariaLabel,e.ariaPressed==='true'||e.ariaSelected==='true')}}
+if(path.endsWith('pacientes')){let i=d.querySelector('input');Object.getOwnPropertyDescriptor(f.contentWindow.HTMLInputElement.prototype,'value').set.call(i,'zzzzzz');i.dispatchEvent(new Event('input',{bubbles:true}));await sleep(650);await click(all('button').find(e=>e.innerText==='Limpar busca'));check('Limpar busca',i.value==='')}
+}catch(e){check(String(e),false)}
+await save()}
+s.textContent='Fim '+rows.length+' telas '+checks.length+' verificações'
+</script>
+

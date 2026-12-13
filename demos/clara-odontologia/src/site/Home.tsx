@@ -12,79 +12,69 @@ const MAX: CSSProperties = { maxWidth: 1200, margin: '0 auto', padding: '72px 24
 const titulo = (size: number): CSSProperties => ({ margin: 0, fontFamily: 'Fraunces, serif', fontWeight: 400, fontSize: `clamp(${Math.round(size * 0.65)}px, 6vw, ${size}px)` })
 const linkRodape: CSSProperties = { color: '#D6DEDA', fontSize: 14, background: 'none', border: 0, padding: 0, font: 'inherit', cursor: 'pointer', textDecoration: 'underline', minHeight: 24 }
 
-function Img({ foto, alt, style }: { foto: Foto; alt: string; style: CSSProperties }) {
-  return <img src={foto.url} alt={alt} loading="lazy" style={{ ...style, objectFit: 'cover', display: 'block' }} />
-}
-
-// Sem foto conferida para o tratamento: bloco tipográfico (decorativo; o nome já está no título do cartão)
-function Tipografico({ nome }: { nome: string }) {
-  return (
-    <div aria-hidden="true" style={{ height: 140, background: '#E3F1ED', display: 'flex', alignItems: 'flex-end', padding: '0 18px 10px', boxSizing: 'border-box', overflow: 'hidden' }}>
-      <span style={{ fontFamily: 'Fraunces, serif', fontSize: 56, lineHeight: 1, color: '#155B54' }}>{nome}</span>
-    </div>
-  )
-}
-
 export const TRATAMENTOS_CARTOES: { nome: string; texto: string; alt: string; foto?: Foto }[] = [
   { nome: 'Limpeza', texto: 'Remoção de tártaro e orientação para o dia a dia.', alt: '' },
   { nome: 'Clareamento', texto: 'Em consultório ou caseiro, acompanhado pela dentista.', alt: 'Close do sorriso de uma mulher com dentes brancos', foto: fotos.clareamento },
   { nome: 'Implante', texto: 'Reposição de dentes com planejamento por etapas.', alt: 'Modelo de implante dentário com dentes', foto: fotos.implante },
   { nome: 'Alinhadores', texto: 'Aparelho transparente, com consultas de acompanhamento.', alt: 'Pessoa colocando um alinhador dental transparente', foto: fotos.alinhadores },
-  { nome: 'Canal', texto: 'Tratamento para salvar o dente e acabar com a dor.', alt: '' },
+  { nome: 'Canal', texto: 'Cuidado da parte interna do dente para preservar sua estrutura.', alt: '' },
 ]
 
-const navLink: CSSProperties = { color: '#1B1C1E', textDecoration: 'none', padding: '8px 0' }
-const botaoCheio: CSSProperties = { background: '#155B54', color: '#FFFFFF', textDecoration: 'none', fontWeight: 600 }
 
-// Faixa de demonstração no topo: deixa claro que a clínica é fictícia e liga o site ao painel e à Feitiva
 export function FaixaDemo() {
-  const link: CSSProperties = { color: '#FFFFFF', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 3, padding: '4px 0', display: 'inline-block' }
-  return (
-    <div role="region" aria-label="Aviso de demonstração" style={{ background: '#1B1C1E', color: '#F6F7F4', fontSize: 14 }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '8px 24px', display: 'flex', flexWrap: 'wrap', gap: '4px 20px', alignItems: 'center', justifyContent: 'space-between' }}>
-        <p style={{ margin: 0 }}>Clínica fictícia criada pela Feitiva para demonstração. Nada do que você digitar é enviado.</p>
-        <p style={{ margin: 0, display: 'flex', flexWrap: 'wrap', gap: 16 }}>
-          <Link to="/painel" style={link}>Testar o painel da clínica</Link>
-          <a href={FEITIVA} style={link}>Voltar à Feitiva</a>
-        </p>
-      </div>
-    </div>
-  )
+  return <div className="notice" role="region" aria-label="Aviso de demonstração">
+    <div className="wrap"><span>Clínica fictícia criada pela Feitiva<span className="long"> · Demonstração sem envio de dados</span></span>
+    <Link to="/painel">Testar o painel da clínica ↗</Link></div>
+  </div>
 }
 
-export function Cabecalho() {
-  return (
-    <header style={{ background: '#FFFFFF', borderBottom: '1px solid #D6DEDA' }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '16px 24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
-        <Link to="/" aria-label="Clara Odontologia, início" style={{ textDecoration: 'none', color: '#1B1C1E', display: 'flex', alignItems: 'baseline', gap: 6 }}>
-          <span style={{ fontFamily: 'Fraunces, serif', fontSize: 26, fontWeight: 600 }}>Clara</span>
-          <span style={{ fontSize: 13, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#52605D' }}>Odontologia</span>
-        </Link>
-        <nav aria-label="Principal" style={{ display: 'flex', flexWrap: 'wrap', gap: 24, fontSize: 15 }}>
-          <a href="#tratamentos" style={navLink}>Tratamentos</a>
-          <Link to="/painel" style={navLink}>Painel da clínica</Link>
-        </nav>
-        <a href="#agendar" onClick={(e) => { e.preventDefault(); escolherTratamento() }} style={{ ...botaoCheio, padding: '12px 20px', borderRadius: 10, fontSize: 15 }}>Agendar avaliação</a>
-      </div>
-    </header>
-  )
+function Marca(){
+  return <Link className="brand" to="/" aria-label="Clara Odontologia, início">
+    <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      {[0,60,120,180,240,300].map(a=><ellipse key={a} cx="24" cy="14" rx="7" ry="12" transform={`rotate(${a} 24 24)`}/>)}
+    </svg><span>Clara<small>Odontologia</small></span>
+  </Link>
 }
 
-export function Hero() {
-  return (
-    <section style={{ ...MAX, display: 'flex', flexWrap: 'wrap', gap: 48, alignItems: 'center' }}>
-      <div style={{ flex: '1 1 460px', minWidth: 0 }}>
-        <p style={{ margin: '0 0 16px', fontSize: 14, fontWeight: 600, color: '#155B54', letterSpacing: '0.08em', textTransform: 'uppercase' }}>Odontologia geral e estética</p>
-        <h1 style={{ ...titulo(60), lineHeight: 1.05 }}>Seu sorriso cuidado com calma e sem pressa.</h1>
-        <p style={{ margin: '20px 0 32px', fontSize: 18, lineHeight: 1.6, color: '#52605D', maxWidth: 520 }}>Da limpeza ao implante, com uma dentista só acompanhando você do começo ao fim. Agende a sua avaliação pelo site em um minuto.</p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-          <a href="#agendar" onClick={(e) => { e.preventDefault(); escolherTratamento() }} style={{ ...botaoCheio, padding: '16px 28px', borderRadius: 12, fontSize: 16 }}>Agendar avaliação</a>
-          <Link to="/painel" style={{ background: '#FFFFFF', color: '#155B54', textDecoration: 'none', padding: '16px 28px', borderRadius: 12, fontWeight: 600, fontSize: 16, border: '1px solid #D6DEDA' }}>Ver o painel da clínica</Link>
-        </div>
-      </div>
-      <Img foto={fotos.consultorio} alt="Consultório odontológico claro, com cadeira e equipamentos" style={{ flex: '1 1 440px', minWidth: 0, width: '100%', maxWidth: 560, height: 'clamp(240px, 60vw, 480px)', borderRadius: 24 }} />
-    </section>
-  )
+export function Cabecalho(){
+  return <header className="wrap mast"><Marca/>
+    <nav aria-label="Principal"><a href="#tratamentos">Tratamentos</a><a href="#visita">Primeira consulta</a><a href="#duvidas">Dúvidas</a></nav>
+    <a className="action" href="#agendar" onClick={e=>{e.preventDefault();escolherTratamento()}}>Agendar avaliação <span aria-hidden="true">↗</span></a>
+  </header>
+}
+
+export function Hero(){
+  return <section className="wrap hero">
+    <div><p className="eyebrow">Odontologia geral e estética</p>
+    <h1>Seu sorriso,<br/><em>no seu tempo.</em></h1>
+    <p className="lead">Da primeira avaliação ao acompanhamento, você entende cada etapa e decide com a dentista como cuidar do seu sorriso.</p>
+    <div className="actions"><a className="action" href="#agendar" onClick={e=>{e.preventDefault();escolherTratamento()}}>Agendar avaliação <span aria-hidden="true">↗</span></a>
+    <a href="#tratamentos">Ver tratamentos ↓</a></div></div>
+    <figure><img width={fotos.clareamento.width} height={fotos.clareamento.height} src={fotos.clareamento.url} alt="Detalhe de um sorriso, em fotografia ilustrativa" fetchPriority="high"/>
+    <svg className="seal" viewBox="0 0 120 120" aria-hidden="true">
+      <defs><path id="seal-circle" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1 -88 0"/></defs>
+      <text><textPath href="#seal-circle" textLength="274">CLARA • ODONTOLOGIA • CLARA • ODONTOLOGIA • </textPath></text>
+      <path d="M35 55 Q60 88 85 55 M70 44h16M78 36v16" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
+    </svg></figure>
+  </section>
+}
+
+function Visita(){
+  return <section id="visita" className="wrap visit">
+    <img loading="lazy" width={fotos.consultorio.width} height={fotos.consultorio.height} src={fotos.consultorio.url} alt="Consultório ilustrativo com cadeira odontológica e iluminação natural"/>
+    <div><p className="eyebrow">Primeira consulta</p><h2>Antes de tudo,<br/><em>uma conversa.</em></h2>
+    <ol>{['Conte o que trouxe você até aqui e tire suas dúvidas.','A dentista examina o seu sorriso e explica o que encontrou.','Vocês comparam as opções, os custos e os próximos passos.'].map((t,i)=><li key={i}>{t}</li>)}</ol>
+    <a href="#agendar">Escolher um dia ↓</a></div>
+  </section>
+}
+function Duvidas(){
+  return <section className="wrap questions" id="duvidas"><h2>Dúvidas frequentes</h2><div>
+  {[
+    ['Preciso saber qual tratamento escolher?', 'Não. Escolha “Avaliação” para começar por uma conversa com a dentista.'],
+    ['O horário fica reservado?', 'Esta é uma simulação. A data e o período escolhidos servem para demonstrar o pedido, sem marcar uma consulta real.'],
+    ['Como posso conhecer o painel?', 'Abra o painel da clínica para explorar a agenda, o odontograma e os relatórios com dados fictícios. O pedido desta página fica apenas na tela.']
+  ].map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+  <Link to="/painel">Conhecer o painel da clínica ↗</Link></div></section>
 }
 
 export function Agendar() {
@@ -93,7 +83,7 @@ export function Agendar() {
       <div style={{ ...MAX, display: 'flex', flexWrap: 'wrap', gap: 48 }}>
         <div style={{ flex: '1 1 360px', minWidth: 0 }}>
           <h2 id="agendar-t" style={{ ...titulo(44), marginBottom: 12 }}>Agende sua avaliação</h2>
-          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: '#52605D' }}>Você escolhe o tratamento e o dia. Numa clínica de verdade, o pedido chega ao painel e a confirmação do horário sai pelo WhatsApp.</p>
+          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: '#52605D' }}>Escolha o tratamento, o dia e o período de sua preferência. Use os dados de exemplo para testar o pedido sem enviar informações pessoais.</p>
         </div>
         <FormAgendamento />
       </div>
@@ -127,42 +117,28 @@ export function Rodape() {
 
 export const estiloPagina: CSSProperties = { fontFamily: 'Inter, system-ui, sans-serif', color: '#1B1C1E', background: '#F6F7F4' }
 
-export function Tratamentos() {
-  return (
-    <section id="tratamentos" aria-labelledby="tratamentos-t" style={{ background: '#FFFFFF', borderTop: '1px solid #D6DEDA', borderBottom: '1px solid #D6DEDA' }}>
-      <div style={MAX}>
-        <h2 id="tratamentos-t" style={{ ...titulo(40), marginBottom: 8 }}>Tratamentos</h2>
-        <p style={{ margin: '0 0 36px', color: '#52605D', fontSize: 17 }}>Escolha um e já marque a avaliação.</p>
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
-          {TRATAMENTOS_CARTOES.map((t) => (
-            <li key={t.nome} style={{ border: '1px solid #D6DEDA', borderRadius: 16, overflow: 'hidden', background: '#F6F7F4', display: 'flex', flexDirection: 'column' }}>
-              {t.foto ? <Img foto={t.foto} alt={t.alt} style={{ width: '100%', height: 140 }} /> : <Tipografico nome={t.nome} />}
-              <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 6, flexGrow: 1 }}>
-                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{t.nome}</h3>
-                <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: '#52605D', flexGrow: 1 }}>{t.texto}</p>
-                <a href="#agendar" data-tratamento={t.nome} onClick={(e) => { e.preventDefault(); escolherTratamento(t.nome) }}
-                  style={{ marginTop: 8, fontSize: 14, fontWeight: 600, padding: '6px 0', alignSelf: 'flex-start' }}>
-                  Agendar {t.nome.toLowerCase()} <span aria-hidden="true">→</span>
-                </a>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )
+
+export function Tratamentos(){
+  return <section id="tratamentos" aria-labelledby="tratamentos-t"><div className="wrap treatments">
+    <div><p className="eyebrow">Cuidados para o seu sorriso</p><h2 id="tratamentos-t">Tratamentos</h2>
+    <div className="photos">{[fotos.implante,fotos.alinhadores].map(f=><img key={f.autor} width={f.width} height={f.height} src={f.url} alt="" loading="lazy"/>)}</div></div>
+    <ul>{TRATAMENTOS_CARTOES.map((t,i)=><li key={t.nome}>
+      <a href="#agendar" aria-label={`Agendar ${t.nome.toLowerCase()}`} data-tratamento={t.nome} onClick={e=>{e.preventDefault();escolherTratamento(t.nome)}}>
+      <span aria-hidden="true">0{i+1}</span><div><h3>{t.nome}</h3><p>{t.texto}</p></div><b aria-hidden="true">↗</b></a>
+    </li>)}</ul>
+  </div></section>
 }
 
 function Pagina() {
   useTitulo('Clara Odontologia', 'demonstração da Feitiva')
   return (
-    <div style={estiloPagina}>
-      <FaixaDemo />
+    <div className="clara">
+      <a className="skip" href="#principal">Pular para o conteúdo</a><FaixaDemo />
       <Cabecalho />
-      <main>
+      <main id="principal">
         <Hero />
         <Tratamentos />
-        <Agendar />
+        <Visita /><Agendar /><Duvidas />
       </main>
       <Rodape />
     </div>
@@ -172,3 +148,4 @@ function Pagina() {
 // /landing é mantida para os links antigos; sem as seções de modelo, as duas versões ficaram iguais
 export const Home = Pagina
 export const Landing = Pagina
+

@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase'
 
-export type EstadoDente = 'existente' | 'planejado' | 'realizado' | 'ausente'
+export type EstadoDente = 'saudavel' | 'existente' | 'planejado' | 'realizado' | 'ausente'
 export type SituacaoItem = 'aprovado' | 'recusado' | 'realizado' | 'pendente'
 
 export interface Paciente {

@@ -84,7 +84,7 @@ function ordenar(linhas, order) {
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS', 'access-control-expose-headers': 'content-range' }
 function json(res, corpo, status = 200) { res.writeHead(status, { 'content-type': 'application/json', ...cors }); res.end(JSON.stringify(corpo)) }
 
-const tipos = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' }
+const tipos = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' }
 function servirDist(req, res) {
   const url = new URL(req.url, 'http://x')
   let arq = path.join(dist, decodeURIComponent(url.pathname))

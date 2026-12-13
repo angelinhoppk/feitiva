@@ -16,7 +16,7 @@ export default function App() {
         <Route path="/planos" element={<Vitrine />} />
         <Route path="/privacidade" element={<Privacidade />} />
         <Route path="/cookies" element={<Cookies />} />
-        <Route path="/painel/*" element={<Suspense fallback={null}><Painel /></Suspense>} />
+        <Route path="/painel/*" element={<Suspense fallback={<p role="status">Carregando painel…</p>}><Painel /></Suspense>} />
       </Routes>
       <BannerCookies />
     </>

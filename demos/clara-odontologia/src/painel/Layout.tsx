@@ -61,6 +61,13 @@ const CSS = `
 @media (prefers-reduced-motion:no-preference){.cl-nav a{transition:background .15s}}
 `
 
+const icons = [
+  'M3 10L12 3l9 7v11H3z M9 21v-8h6v8',
+  'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h2 M14 14h2 M8 17h2',
+  'M16 21v-2a6 6 0 0 0-12 0v2 M10 3a4 4 0 1 0 .01 0 M17 4q6 4 0 8 M18 15q4 1 4 6',
+  'M3 5h18v15H3z M3 10h18 M7 15h4',
+  'M3 21h18 M6 17v-6 M12 17V4 M18 17V8'
+]
 export function Layout() {
   useSaidaPorInatividade()
   const { pathname } = useLocation()
@@ -95,8 +102,8 @@ export function Layout() {
         </div>
         <div id="cl-menu" className={`cl-menu${aberto ? ' aberto' : ''}`}>
           <nav className="cl-nav" aria-label="Telas do painel">
-            {ITENS.map(([to, rotulo]) => (
-              <NavLink key={to} to={to} end={to === '/painel'}>{rotulo}</NavLink>
+            {ITENS.map(([to, rotulo],i) => (
+              <NavLink key={to} to={to} end={to === '/painel'}><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6"><path d={icons[i]}/></svg>{rotulo}</NavLink>
             ))}
           </nav>
           <div className="cl-rodape">

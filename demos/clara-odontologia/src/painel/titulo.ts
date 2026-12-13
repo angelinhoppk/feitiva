@@ -8,7 +8,7 @@ const TELAS: [string, string][] = [
   ['/painel', 'Início'],
 ]
 
-// Título da aba por tela (a ficha troca pelo nome do paciente quando carrega)
+// Título da aba por tela sem dados pessoais
 export function tituloDaTela(pathname: string): string {
   if (/^\/painel\/pacientes\/[^/]+/.test(pathname)) return 'Ficha do paciente'
   const t = TELAS.find(([to]) => pathname === to || pathname.startsWith(to + '/'))

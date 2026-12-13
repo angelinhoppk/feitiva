@@ -25,7 +25,7 @@ export function Vitrine() {
             </article>
           ))}
         </div>
-        <p style={{ margin: '56px 0 0', textAlign: 'center', fontSize: 14, color: '#52605D' }}>Feito por <a href="https://feitiva.com.br/" style={{ color: '#52605D' }}><span aria-hidden="true" style={{ color: '#B5651A', fontWeight: 700 }}>F. </span>Feitiva</a></p>
+        <p style={{ margin: '56px 0 0', textAlign: 'center', fontSize: 14, color: '#52605D' }}>Feito por <a href="https://feitiva.com.br/" style={{ color: '#52605D' }}><span aria-hidden="true" style={{ color: '#904912', fontWeight: 700 }}>F. </span>Feitiva</a></p>
       </div>
     </main>
   )

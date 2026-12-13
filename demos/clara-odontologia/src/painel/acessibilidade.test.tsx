@@ -76,7 +76,7 @@ describe('abas da ficha', () => {
     } as never)
   })
 
-  it('setas, Home e End trocam de aba; painel ligado à aba; título com o nome', async () => {
+  it('setas, Home e End trocam de aba; painel ligado à aba; título sem o nome', async () => {
     const { Ficha } = await import('./Ficha')
     render(<MemoryRouter initialEntries={['/painel/pacientes/p1']}><Routes><Route path="/painel/pacientes/:id" element={<Ficha />} /></Routes></MemoryRouter>)
     const lista = await screen.findByRole('tablist', { name: 'Ficha de Paciente Teste' })
@@ -95,6 +95,6 @@ describe('abas da ficha', () => {
     expect(screen.getByRole('tab', { name: 'Resumo' })).toHaveFocus()
     await userEvent.keyboard('{ArrowLeft}')
     expect(screen.getByRole('tab', { name: 'Financeiro' })).toHaveAttribute('aria-selected', 'true')
-    expect(document.title).toBe('Paciente Teste · Ficha · Painel da Clara (demonstração)')
+    expect(document.title).toBe('Ficha do paciente · Painel da Clara (demonstração)')
   })
 })
