@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel — Início</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F4}
+a{color:#155B54}a:hover{color:#0F433E}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1B1C1E; background: #F6F7F4; display: flex; flex-wrap: wrap; min-height: 900px">
+
+<aside style="flex: 1 1 220px; max-width: 260px; background: #FFFFFF; border-right: 1px solid #D6DEDA; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+<div style="padding: 0 12px 24px; display: flex; align-items: baseline; gap: 6px"><span style="font-family: Fraunces, serif; font-size: 22px; font-weight: 600">Clara</span><span style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #52605D">Painel</span></div>
+<a href="Painel-Inicio.dc.html" style="text-decoration: none; padding: 12px; border-radius: 10px; background: #E3F1ED; color: #155B54; font-weight: 600; font-size: 15px">Início</a>
+<a href="Painel-Agenda.dc.html" style="text-decoration: none; padding: 12px; border-radius: 10px; color: #1B1C1E; font-size: 15px">Agenda</a>
+<a href="Painel-Ficha.dc.html" style="text-decoration: none; padding: 12px; border-radius: 10px; color: #1B1C1E; font-size: 15px">Pacientes</a>
+<a href="#" style="text-decoration: none; padding: 12px; border-radius: 10px; color: #1B1C1E; font-size: 15px">Orçamentos</a>
+<a href="#" style="text-decoration: none; padding: 12px; border-radius: 10px; color: #1B1C1E; font-size: 15px">Financeiro</a>
+<a href="#" style="text-decoration: none; padding: 12px; border-radius: 10px; color: #1B1C1E; font-size: 15px">Relatórios</a>
+<div style="margin-top: auto; padding: 16px 12px 0; border-top: 1px solid #D6DEDA; font-size: 13px; color: #52605D">Dra. Clara Ribeiro<br>Feito por <span style="color: #E0891F; font-weight: 600">F.</span> Feitiva</div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div>
+<p style="margin: 0; color: #52605D; font-size: 14px">Segunda-feira, 7 de dezembro</p>
+<h1 style="margin: 4px 0 0; font-size: 28px; font-weight: 600">Bom dia, Dra. Clara</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<label style="display: flex; align-items: center; gap: 8px; background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 10px; padding: 0 14px; min-height: 44px; font-size: 14px; color: #52605D">Buscar<input type="search" placeholder="Paciente ou telefone" style="font: inherit; border: 0; outline: none; width: 180px; color: #1B1C1E"></label>
+<button type="button" style="font: inherit; font-weight: 600; font-size: 14px; background: #155B54; color: #FFFFFF; border: 0; border-radius: 10px; padding: 0 18px; min-height: 44px">+ Novo agendamento</button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px">
+<sc-for list="{{numeros}}" as="n" hint-placeholder-count="4">
+<a href="#" style="text-decoration: none; color: #1B1C1E; background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #52605D">{{n.rotulo}}</span>
+<span style="font-size: 30px; font-weight: 600">{{n.valor}}</span>
+<span style="font-size: 13px; color: #155B54; font-weight: 500">{{n.acao}}</span>
+</a>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 2 1 480px; min-width: 0; background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 16px; overflow: hidden">
+<div style="padding: 18px 20px; border-bottom: 1px solid #D6DEDA; display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Hoje</h2><a href="Painel-Agenda.dc.html" style="font-size: 14px; font-weight: 500">Ver agenda do mês</a></div>
+<sc-for list="{{hoje}}" as="c" hint-placeholder-count="6">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid #EDF1EF; background: {{c.fundo}}">
+<span style="width: 52px; font-weight: 600; font-variant-numeric: tabular-nums">{{c.hora}}</span>
+<div style="flex: 1 1 200px; min-width: 0"><div style="font-weight: 500">{{c.nome}}</div><div style="font-size: 13px; color: #52605D">{{c.proc}}</div></div>
+<span style="font-size: 13px; font-weight: 600; color: {{c.cor}}; border: 1px solid {{c.cor}}; border-radius: 999px; padding: 4px 12px">{{c.status}}</span>
+<button type="button" style="font: inherit; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #155B54; border: 1px solid #D6DEDA; border-radius: 8px; padding: 0 14px; min-height: 36px">{{c.botao}}</button>
+</div>
+</sc-for>
+</section>
+
+<div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<section style="background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 16px; padding: 20px">
+<h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Pedidos do site</h2>
+<p style="margin: 0 0 16px; font-size: 13px; color: #52605D">Esperando você confirmar o horário</p>
+<sc-for list="{{pedidos}}" as="p" hint-placeholder-count="3">
+<div style="padding: 12px 0; border-top: 1px solid #EDF1EF; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><span style="font-weight: 500">{{p.nome}}</span><span style="font-size: 13px; color: #52605D">{{p.quando}}</span></div>
+<div style="font-size: 13px; color: #52605D">{{p.proc}}</div>
+<div style="display: flex; gap: 8px"><button type="button" style="font: inherit; font-size: 13px; font-weight: 600; background: #155B54; color: #FFFFFF; border: 0; border-radius: 8px; padding: 0 14px; min-height: 36px">Confirmar e enviar WhatsApp</button><button type="button" style="font: inherit; font-size: 13px; background: #FFFFFF; color: #1B1C1E; border: 1px solid #D6DEDA; border-radius: 8px; padding: 0 12px; min-height: 36px">Outro horário</button></div>
+</div>
+</sc-for>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 16px; padding: 20px">
+<h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Retornos pendentes</h2>
+<p style="margin: 0 0 12px; font-size: 13px; color: #52605D">Saíram sem marcar o retorno pedido</p>
+<sc-for list="{{retornos}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid #EDF1EF"><div><div style="font-weight: 500; font-size: 14px">{{r.nome}}</div><div style="font-size: 13px; color: #52605D">{{r.motivo}}</div></div><a href="#" style="font-size: 13px; font-weight: 600">Chamar</a></div>
+</sc-for>
+</section>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = {
+agendado: ['Agendado', '#285B84'], confirmado: ['Confirmado', '#246547'], aguardando: ['Chegou · aguardando', '#805500'],
+atendimento: ['Em atendimento', '#634A86'], cancelado: ['Cancelado', '#58615F']
+};
+const c = (hora, nome, proc, s, botao) => ({ hora, nome, proc, status: st[s][0], cor: st[s][1], botao, fundo: s === 'atendimento' ? '#F4F1F8' : '#FFFFFF' });
+return {
+numeros: [
+{ rotulo: 'Consultas hoje', valor: '8', acao: 'Ver lista' },
+{ rotulo: 'Pedidos do site', valor: '3', acao: 'Confirmar agora' },
+{ rotulo: 'Recebido hoje', valor: 'R$ 1.240', acao: 'Abrir financeiro' },
+{ rotulo: 'Retornos pendentes', valor: '5', acao: 'Ver pacientes' }
+],
+hoje: [
+c('08:30', 'Mariana Alves', 'Limpeza', 'cancelado', 'Remarcar'),
+c('09:00', 'João Pedro Lima', 'Canal · dente 36 · sessão 2', 'atendimento', 'Abrir ficha'),
+c('10:00', 'Beatriz Souza', 'Avaliação · primeira consulta', 'aguardando', 'Chamar'),
+c('11:00', 'Rafael Costa', 'Clareamento · sessão 1', 'confirmado', 'Check-in'),
+c('14:00', 'Helena Martins (8 anos)', 'Prevenção · resp.: Camila', 'confirmado', 'Check-in'),
+c('15:30', 'Lucas Ferreira', 'Implante · avaliação', 'agendado', 'Confirmar')
+],
+pedidos: [
+{ nome: 'Ana Paula Rocha', quando: 'qua, 9/12 · manhã', proc: 'Avaliação · veio pelo Instagram' },
+{ nome: 'Diego Nunes', quando: 'qui, 10/12 · tarde', proc: 'Clareamento · veio pelo Google' },
+{ nome: 'Sofia Mendes', quando: 'sex, 11/12 · noite', proc: 'Alinhadores · indicação' }
+],
+retornos: [
+{ nome: 'Carlos Eduardo', motivo: 'Revisão do implante em 30 dias' },
+{ nome: 'Patrícia Gomes', motivo: 'Manutenção dos alinhadores' },
+{ nome: 'Fernanda Dias', motivo: 'Limpeza a cada 6 meses' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# SPA: toda rota que não é arquivo/pasta cai no index.html
+RewriteEngine On
+RewriteBase /
+RewriteRule ^index\.html$ - [L]
+# assets com hash: nunca cair no index.html (arquivo faltando vira 404, não HTML)
+RewriteRule ^assets/ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.html [L]
+
+# index.html sempre revalidado, para um deploy novo aparecer na hora
+<IfModule mod_headers.c>
+  <Files "index.html">
+    Header set Cache-Control "no-cache"
+  </Files>
+</IfModule>

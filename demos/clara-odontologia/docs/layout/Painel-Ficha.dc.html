@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel — Ficha e odontograma</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F4}
+a{color:#155B54}a:hover{color:#0F433E}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1B1C1E; background: #F6F7F4; display: flex; flex-wrap: wrap; min-height: 1000px">
+
+<aside style="flex: 1 1 220px; max-width: 260px; background: #FFFFFF; border-right: 1px solid #D6DEDA; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+<div style="padding: 0 12px 24px; display: flex; align-items: baseline; gap: 6px"><span style="font-family: Fraunces, serif; font-size: 22px; font-weight: 600">Clara</span><span style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #52605D">Painel</span></div>
+<a href="Painel-Inicio.dc.html" style="text-decoration: none; padding: 12px; border-radius: 10px; color: #1B1C1E; font-size: 15px">Início</a>
+<a href="Painel-Agenda.dc.html" style="text-decoration: none; padding: 12px; border-radius: 10px; color: #1B1C1E; font-size: 15px">Agenda</a>
+<a href="Painel-Ficha.dc.html" style="text-decoration: none; padding: 12px; border-radius: 10px; background: #E3F1ED; color: #155B54; font-weight: 600; font-size: 15px">Pacientes</a>
+<a href="#" style="text-decoration: none; padding: 12px; border-radius: 10px; color: #1B1C1E; font-size: 15px">Orçamentos</a>
+<a href="#" style="text-decoration: none; padding: 12px; border-radius: 10px; color: #1B1C1E; font-size: 15px">Financeiro</a>
+<a href="#" style="text-decoration: none; padding: 12px; border-radius: 10px; color: #1B1C1E; font-size: 15px">Relatórios</a>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+
+<section style="background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 16px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between">
+<div style="display: flex; align-items: center; gap: 16px">
+<div aria-hidden="true" style="width: 56px; height: 56px; border-radius: 50%; background: #E3F1ED; color: #155B54; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 20px">JP</div>
+<div>
+<h1 style="margin: 0; font-size: 24px; font-weight: 600">João Pedro Lima</h1>
+<p style="margin: 4px 0 0; font-size: 14px; color: #52605D">34 anos · nasc. 12/03/1992 · prontuário nº 0187 · (11) 98123-4567</p>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<span style="font-size: 13px; font-weight: 600; color: #A52D35; background: #FBEDEE; border: 1px solid #E9C3C6; border-radius: 999px; padding: 6px 12px">Alergia: penicilina · informada em 02/2026</span>
+<span style="font-size: 13px; font-weight: 600; color: #634A86; border: 1px solid #634A86; border-radius: 999px; padding: 6px 12px">Em atendimento</span>
+<button type="button" style="font: inherit; font-size: 14px; font-weight: 600; background: #155B54; color: #FFFFFF; border: 0; border-radius: 10px; padding: 0 16px; min-height: 44px">Finalizar atendimento</button>
+</div>
+</section>
+
+<nav style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #D6DEDA">
+<a href="#" style="text-decoration: none; padding: 12px 16px; font-size: 15px; color: #1B1C1E">Resumo</a>
+<a href="#" style="text-decoration: none; padding: 12px 16px; font-size: 15px; font-weight: 600; color: #155B54; border-bottom: 2px solid #155B54">Odontograma</a>
+<a href="#" style="text-decoration: none; padding: 12px 16px; font-size: 15px; color: #1B1C1E">Orçamento</a>
+<a href="#" style="text-decoration: none; padding: 12px 16px; font-size: 15px; color: #1B1C1E">Histórico</a>
+<a href="#" style="text-decoration: none; padding: 12px 16px; font-size: 15px; color: #1B1C1E">Anamnese</a>
+<a href="#" style="text-decoration: none; padding: 12px 16px; font-size: 15px; color: #1B1C1E">Financeiro</a>
+</nav>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section style="flex: 3 1 600px; min-width: 0; background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Odontograma · dentição permanente (FDI)</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #52605D">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 18px; border-radius: 5px; background: #E9ECEA; border: 1px solid #58615F; font-size: 11px; display: flex; align-items: center; justify-content: center; color: #1B1C1E">■</span>Existente</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 18px; border-radius: 5px; background: #FFFFFF; border: 2px dashed #285B84; font-size: 11px; display: flex; align-items: center; justify-content: center; color: #285B84; box-sizing: border-box">○</span>Planejado</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 18px; border-radius: 5px; background: #246547; font-size: 11px; display: flex; align-items: center; justify-content: center; color: #FFFFFF">✓</span>Realizado</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 18px; border-radius: 5px; background: #FFFFFF; border: 1px solid #D6DEDA; font-size: 11px; display: flex; align-items: center; justify-content: center; color: #9AA5A2">×</span>Ausente</span>
+</div>
+</div>
+
+<sc-for list="{{arcadas}}" as="arc" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #52605D; text-transform: uppercase; letter-spacing: 0.06em">{{arc.nome}}</span>
+<div style="display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{arc.dentes}}" as="t" hint-placeholder-count="16">
+<button type="button" onClick="{{t.pick}}" aria-label="{{t.label}}" style="font: inherit; cursor: pointer; min-height: 64px; border-radius: 10px; background: {{t.fundo}}; border: {{t.borda}}; box-shadow: {{t.anel}}; color: {{t.cor}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px; margin-left: {{t.gap}}">
+<span style="font-size: 16px; line-height: 1">{{t.simbolo}}</span>
+<span style="font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums">{{t.num}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 13px; color: #52605D">Clique num dente para ver e lançar o que foi feito. O que é marcado como planejado entra no orçamento.</p>
+</section>
+
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<section style="background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 13px; color: #52605D">Dente selecionado</p>
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">{{sel.titulo}}</h2>
+<span style="align-self: flex-start; font-size: 13px; font-weight: 600; color: {{sel.corStatus}}; border: 1px solid {{sel.corStatus}}; border-radius: 999px; padding: 4px 12px">{{sel.status}}</span>
+<p style="margin: 0; font-size: 14px; line-height: 1.5">{{sel.nota}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="font: inherit; font-size: 13px; font-weight: 600; background: #155B54; color: #FFFFFF; border: 0; border-radius: 8px; padding: 0 14px; min-height: 40px">Marcar como realizado</button>
+<button type="button" style="font: inherit; font-size: 13px; background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 8px; padding: 0 14px; min-height: 40px">Planejar tratamento</button>
+</div>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 16px; padding: 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Orçamento aprovado</h2><span style="font-size: 13px; color: #52605D">4 de 5 itens</span></div>
+<sc-for list="{{orcamento}}" as="o" hint-placeholder-count="5">
+<div style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #EDF1EF; font-size: 14px"><span>{{o.item}}</span><span style="color: {{o.cor}}; font-weight: 500; white-space: nowrap">{{o.situacao}}</span></div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid #D6DEDA; font-size: 14px"><span style="color: #52605D">Pago R$ 900 de R$ 2.150</span><a href="#" style="font-weight: 600">Receber</a></div>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 16px; padding: 20px">
+<h2 style="margin: 0 0 12px; font-size: 17px; font-weight: 600">Histórico</h2>
+<sc-for list="{{historico}}" as="h" hint-placeholder-count="3">
+<div style="padding: 8px 0; border-top: 1px solid #EDF1EF"><div style="font-size: 13px; color: #52605D">{{h.data}}</div><div style="font-size: 14px">{{h.texto}}</div></div>
+</sc-for>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+const sel = (this.state && this.state.sel) || 36;
+const estado = { 16: 'e', 26: 'e', 36: 'p', 46: 'r', 14: 'p', 24: 'r', 38: 'a', 48: 'a' };
+const notas = {
+36: ['Planejado', 'Tratamento de canal · sessão 2 de 3 hoje. Depois: coroa (no orçamento, aprovada).'],
+14: ['Planejado', 'Restauração em resina, face oclusal. Agendada para 18/12.'],
+46: ['Realizado', 'Restauração concluída em 10/2026 pela Dra. Clara.'],
+24: ['Realizado', 'Restauração concluída em 11/2026.'],
+16: ['Existente', 'Restauração antiga, anterior ao primeiro atendimento.'], 26: ['Existente', 'Restauração antiga, anterior ao primeiro atendimento.'],
+38: ['Ausente', 'Dente extraído antes do primeiro atendimento.'], 48: ['Ausente', 'Dente extraído antes do primeiro atendimento.']
+};
+const look = {
+e: ['■', '#E9ECEA', '1px solid #58615F', '#1B1C1E'], p: ['○', '#FFFFFF', '2px dashed #285B84', '#285B84'],
+r: ['✓', '#246547', '1px solid #246547', '#FFFFFF'], a: ['×', '#FFFFFF', '1px solid #D6DEDA', '#9AA5A2'], h: ['', '#FFFFFF', '1px solid #D6DEDA', '#1B1C1E']
+};
+const nomes = { e: 'existente', p: 'planejado', r: 'realizado', a: 'ausente', h: 'saudável' };
+const mk = (num, i) => {
+const s = estado[num] || 'h'; const l = look[s];
+return { num: String(num), simbolo: l[0] || '·', fundo: l[1], borda: l[2], cor: l[3],
+anel: num === sel ? '0 0 0 3px #155B54' : 'none', gap: i === 8 ? '10px' : '0',
+label: 'Dente ' + num + ', ' + nomes[s], pick: () => this.setState({ sel: num }) };
+};
+const sup = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
+const inf = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
+const n = notas[sel] || ['Saudável', 'Nada registrado neste dente.'];
+const corS = { Planejado: '#285B84', Realizado: '#246547', Existente: '#58615F', Ausente: '#58615F', 'Saudável': '#52605D' }[n[0]];
+return {
+arcadas: [{ nome: 'Superior', dentes: sup.map(mk) }, { nome: 'Inferior', dentes: inf.map(mk) }],
+sel: { titulo: 'Dente ' + sel, status: n[0], nota: n[1], corStatus: corS },
+orcamento: [
+{ item: 'Canal · dente 36', situacao: 'Em andamento', cor: '#634A86' },
+{ item: 'Coroa · dente 36', situacao: 'A agendar', cor: '#805500' },
+{ item: 'Restauração · dente 14', situacao: 'Agendado 18/12', cor: '#285B84' },
+{ item: 'Restauração · dente 46', situacao: 'Realizado', cor: '#246547' },
+{ item: 'Clareamento', situacao: 'Recusado', cor: '#58615F' }
+],
+historico: [
+{ data: 'seg, 07/12/2026', texto: 'Canal · dente 36 · sessão 2 (hoje)' },
+{ data: 'seg, 23/11/2026', texto: 'Canal · dente 36 · sessão 1' },
+{ data: 'qui, 15/10/2026', texto: 'Restauração · dente 46' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

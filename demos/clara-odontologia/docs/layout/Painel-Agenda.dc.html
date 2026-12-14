@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel — Agenda do mês</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F4}
+a{color:#155B54}a:hover{color:#0F433E}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1B1C1E; background: #F6F7F4; display: flex; flex-wrap: wrap; min-height: 960px">
+
+<aside style="flex: 1 1 220px; max-width: 260px; background: #FFFFFF; border-right: 1px solid #D6DEDA; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px">
+<div style="padding: 0 12px 24px; display: flex; align-items: baseline; gap: 6px"><span style="font-family: Fraunces, serif; font-size: 22px; font-weight: 600">Clara</span><span style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #52605D">Painel</span></div>
+<a href="Painel-Inicio.dc.html" style="text-decoration: none; padding: 12px; border-radius: 10px; color: #1B1C1E; font-size: 15px">Início</a>
+<a href="Painel-Agenda.dc.html" style="text-decoration: none; padding: 12px; border-radius: 10px; background: #E3F1ED; color: #155B54; font-weight: 600; font-size: 15px">Agenda</a>
+<a href="Painel-Ficha.dc.html" style="text-decoration: none; padding: 12px; border-radius: 10px; color: #1B1C1E; font-size: 15px">Pacientes</a>
+<a href="#" style="text-decoration: none; padding: 12px; border-radius: 10px; color: #1B1C1E; font-size: 15px">Orçamentos</a>
+<a href="#" style="text-decoration: none; padding: 12px; border-radius: 10px; color: #1B1C1E; font-size: 15px">Financeiro</a>
+<a href="#" style="text-decoration: none; padding: 12px; border-radius: 10px; color: #1B1C1E; font-size: 15px">Relatórios</a>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; align-items: center; gap: 12px">
+<button type="button" aria-label="Mês anterior" style="width: 44px; height: 44px; border: 1px solid #D6DEDA; background: #FFFFFF; border-radius: 10px; font-size: 18px">‹</button>
+<h1 style="margin: 0; font-size: 28px; font-weight: 600">Dezembro 2026</h1>
+<button type="button" aria-label="Próximo mês" style="width: 44px; height: 44px; border: 1px solid #D6DEDA; background: #FFFFFF; border-radius: 10px; font-size: 18px">›</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<div style="display: flex; border: 1px solid #D6DEDA; border-radius: 10px; overflow: hidden; background: #FFFFFF">
+<button type="button" style="font: inherit; font-size: 14px; border: 0; background: #FFFFFF; padding: 0 14px; min-height: 44px">Dia</button>
+<button type="button" style="font: inherit; font-size: 14px; border: 0; border-left: 1px solid #D6DEDA; background: #FFFFFF; padding: 0 14px; min-height: 44px">Semana</button>
+<button type="button" style="font: inherit; font-size: 14px; font-weight: 600; border: 0; border-left: 1px solid #D6DEDA; background: #E3F1ED; color: #155B54; padding: 0 14px; min-height: 44px">Mês</button>
+</div>
+<button type="button" style="font: inherit; font-weight: 600; font-size: 14px; background: #155B54; color: #FFFFFF; border: 0; border-radius: 10px; padding: 0 18px; min-height: 44px">+ Agendar</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section style="flex: 3 1 620px; min-width: 0; background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 16px; overflow: hidden">
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid #D6DEDA; background: #F6F7F4">
+<sc-for list="{{semana}}" as="w" hint-placeholder-count="7"><div style="padding: 10px 12px; font-size: 12px; font-weight: 600; color: #52605D; text-transform: uppercase; letter-spacing: 0.06em">{{w}}</div></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+<sc-for list="{{dias}}" as="d" hint-placeholder-count="35">
+<button type="button" onClick="{{d.pick}}" aria-label="{{d.label}}" style="font: inherit; text-align: left; cursor: pointer; min-height: 118px; padding: 10px; border: 0; border-right: 1px solid #EDF1EF; border-bottom: 1px solid #EDF1EF; background: {{d.fundo}}; box-shadow: {{d.anel}}; display: flex; flex-direction: column; gap: 6px; color: {{d.corNum}}">
+<span style="font-size: 15px; font-weight: 600">{{d.n}}</span>
+<sc-if value="{{d.temConsulta}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 12px; color: #52605D">{{d.qtd}}</span>
+<span style="display: flex; flex-wrap: wrap; gap: 4px">
+<sc-if value="{{d.conf}}" hint-placeholder-val="{{ true }}"><span style="font-size: 11px; font-weight: 600; color: #246547; background: #EAF3EE; border-radius: 6px; padding: 2px 6px">✓ {{d.conf}}</span></sc-if>
+<sc-if value="{{d.pend}}" hint-placeholder-val="{{ true }}"><span style="font-size: 11px; font-weight: 600; color: #285B84; background: #EAF0F6; border-radius: 6px; padding: 2px 6px">● {{d.pend}}</span></sc-if>
+</span>
+</sc-if>
+<sc-if value="{{d.feriado}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #58615F">{{d.feriado}}</span></sc-if>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 16px; font-size: 12px; color: #52605D; border-top: 1px solid #D6DEDA">
+<span><b style="color: #246547">✓</b> confirmadas</span><span><b style="color: #285B84">●</b> a confirmar</span><span>Dia fechado em cinza</span>
+</div>
+</section>
+
+<aside style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 16px; overflow: hidden">
+<div style="padding: 18px 20px; border-bottom: 1px solid #D6DEDA">
+<p style="margin: 0; font-size: 13px; color: #52605D">Dia selecionado</p>
+<h2 style="margin: 2px 0 0; font-size: 20px; font-weight: 600">{{titulo}}</h2>
+</div>
+<sc-for list="{{lista}}" as="c" hint-placeholder-count="5">
+<div style="padding: 14px 20px; border-bottom: 1px solid #EDF1EF; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span style="font-weight: 600; font-variant-numeric: tabular-nums">{{c.hora}}</span><span style="font-size: 12px; font-weight: 600; color: {{c.cor}}; border: 1px solid {{c.cor}}; border-radius: 999px; padding: 3px 10px">{{c.status}}</span></div>
+<div><div style="font-weight: 500">{{c.nome}}</div><div style="font-size: 13px; color: #52605D">{{c.proc}}</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<button type="button" style="font: inherit; font-size: 12px; font-weight: 600; background: #155B54; color: #FFFFFF; border: 0; border-radius: 8px; padding: 0 12px; min-height: 34px">Confirmar</button>
+<button type="button" style="font: inherit; font-size: 12px; background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 8px; padding: 0 12px; min-height: 34px">Remarcar</button>
+<button type="button" style="font: inherit; font-size: 12px; background: #FFFFFF; border: 1px solid #D6DEDA; border-radius: 8px; padding: 0 12px; min-height: 34px">Faltou</button>
+<button type="button" style="font: inherit; font-size: 12px; background: #FFFFFF; color: #A52D35; border: 1px solid #D6DEDA; border-radius: 8px; padding: 0 12px; min-height: 34px">Cancelar</button>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{vazio}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 24px 20px; color: #52605D; font-size: 14px">Nenhuma consulta neste dia.</p></sc-if>
+<div style="padding: 16px 20px"><button type="button" style="font: inherit; font-size: 14px; font-weight: 600; width: 100%; background: #E3F1ED; color: #155B54; border: 0; border-radius: 10px; min-height: 44px">+ Agendar neste dia</button></div>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+renderVals() {
+const sel = (this.state && this.state.sel) || 7;
+const semanaNomes = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+const nomesLongos = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const feriados = { 25: 'Natal' };
+const carga = [0, 0, 6, 7, 5, 8, 4, 2, 0, 8, 6, 7, 5, 6, 3, 0, 7, 8, 6, 5, 7, 3, 0, 6, 5, 0, 4, 2, 0, 5, 3, 2];
+const dias = [];
+for (let i = 0; i < 35; i++) {
+const n = i; // grade começa na seg 30/11
+const dia = n === 0 ? null : n; // 1..34 => dezembro até 31
+if (dia === null || dia > 31) {
+dias.push({ n: dia === null ? '30' : String(dia - 31), fundo: '#FAFBF9', corNum: '#9AA5A2', anel: 'none', temConsulta: false, feriado: false, label: 'Outro mês', pick: () => {} });
+continue;
+}
+const dow = new Date(2026, 11, dia).getDay();
+const fechado = dow === 0 || feriados[dia];
+const qtd = fechado ? 0 : (carga[dia] || 0);
+const conf = dia < 7 ? qtd : Math.round(qtd * (dia < 14 ? 0.6 : 0.2));
+const pend = qtd - conf;
+const escolhido = dia === sel;
+dias.push({
+n: String(dia), qtd: qtd + (qtd === 1 ? ' consulta' : ' consultas'), conf: conf || false, pend: pend || false,
+temConsulta: qtd > 0, feriado: feriados[dia] || (dow === 0 ? 'Fechado' : false),
+fundo: escolhido ? '#E3F1ED' : (fechado ? '#F3F4F2' : '#FFFFFF'),
+anel: escolhido ? 'inset 0 0 0 2px #155B54' : 'none',
+corNum: escolhido ? '#155B54' : (dia === 7 ? '#155B54' : '#1B1C1E'),
+label: nomesLongos[dow] + ', ' + dia + ' de dezembro, ' + qtd + ' consultas',
+pick: () => this.setState({ sel: dia })
+});
+}
+const st = { ag: ['Agendado', '#285B84'], co: ['Confirmado', '#246547'], aw: ['Aguardando', '#805500'], at: ['Em atendimento', '#634A86'], ca: ['Cancelado', '#58615F'] };
+const pac = [
+['08:30', 'Mariana Alves', 'Limpeza', 'ca'], ['09:00', 'João Pedro Lima', 'Canal · dente 36 · sessão 2', 'at'],
+['10:00', 'Beatriz Souza', 'Avaliação', 'aw'], ['11:00', 'Rafael Costa', 'Clareamento · sessão 1', 'co'],
+['14:00', 'Helena Martins (8 anos)', 'Prevenção', 'co'], ['15:30', 'Lucas Ferreira', 'Implante · avaliação', 'ag'],
+['16:30', 'Gabriela Pires', 'Alinhadores · manutenção', 'ag'], ['18:00', 'Thiago Barros', 'Restauração · dente 14', 'ag']
+];
+const dowSel = new Date(2026, 11, sel).getDay();
+const qSel = (dowSel === 0 || feriados[sel]) ? 0 : (carga[sel] || 0);
+const lista = pac.slice(0, qSel).map((p, i) => {
+const s = sel === 7 ? p[3] : (sel < 7 ? 'co' : (i % 2 ? 'ag' : 'co'));
+return { hora: p[0], nome: p[1], proc: p[2], status: st[s][0], cor: st[s][1] };
+});
+const nomeDia = nomesLongos[dowSel];
+return {
+semana: semanaNomes, dias, lista, vazio: lista.length === 0,
+titulo: nomeDia.charAt(0).toUpperCase() + nomeDia.slice(1) + ', ' + sel + ' de dezembro'
+};
+}
+}
+</script>
+</body>
+</html>
