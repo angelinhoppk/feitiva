@@ -21,7 +21,7 @@
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -12% 0px' });
-    todos('main h2:not(.fixo), [data-rv], [data-rvs] > *').forEach(function (el) {
+    todos('[data-rv], [data-rvs] > *').forEach(function (el) {
       if (el.getBoundingClientRect().top < innerHeight) return;
       if (el.parentNode.hasAttribute('data-rvs')) el.style.setProperty('--i', [].indexOf.call(el.parentNode.children, el));
       el.classList.add('rv'); io.observe(el);
@@ -42,7 +42,7 @@
     vids.forEach(function (v) { iv.observe(v); });
   }
 
-  /* Botão único de pausa: céu, abertura e vídeos */
+  /* Botão de pausa: vitrine, demonstração e vídeos */
   var aoPausar = [];
   todos('[data-pausa]').forEach(function (b) {
     if (calmo) { b.hidden = true; return; }
@@ -57,59 +57,59 @@
     });
   });
 
-  /* Trilho de projetos */
-  todos('[data-rail]').forEach(function (r) {
-    var passo = function (s) { r.scrollBy({ left: s * (r.firstElementChild.offsetWidth + 26), behavior: calmo ? 'auto' : 'smooth' }); };
-    var ant = d.querySelector('[data-ant]'), prox = d.querySelector('[data-prox]');
-    ant.addEventListener('click', function () { passo(-1); }); prox.addEventListener('click', function () { passo(1); });
-    var fim = function () { ant.disabled = r.scrollLeft < 8; prox.disabled = r.scrollLeft > r.scrollWidth - r.clientWidth - 8; };
-    r.addEventListener('scroll', fim, { passive: true }); fim();
-  });
-
-  /* Conversa que se escreve sozinha */
-  var chat = d.querySelector('.chat');
-  if (chat) {
-    var falas = todos('li', chat), mostrar = function () { falas.forEach(function (li, i) { setTimeout(function () { li.classList.add('on'); }, calmo ? 0 : i * 520); }); };
-    if ('IntersectionObserver' in window && !calmo) {
-      var ic = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { ic.disconnect(); mostrar(); } }, { threshold: .25 });
-      ic.observe(chat);
-    } else mostrar();
-  }
-
-  /* Painel que troca conforme a rolagem */
-  var telas = todos('.tour-v div'), textos = todos('.tour-t > li');
-  if (telas.length) {
-    var ver = function (n) { telas.forEach(function (t, i) { t.classList.toggle('on', i === n); t.classList.toggle('foi', i < n); }); };
-    var it = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) ver(textos.indexOf(e.target)); }); }, { rootMargin: '-55% 0px -44% 0px' });
-    textos.forEach(function (t) { it.observe(t); });
-  }
-
-  /* Cenas ligadas à rolagem: amanhecer e site da Lidiane */
-  var manha = d.querySelector('.manha'), vit = d.querySelector('.vitrine');
-  if (!calmo && (manha || vit)) {
-    var lim = function (x) { return Math.max(0, Math.min(1, x)); }, avisos = todos('.avisos li');
-    var suave = function (x) { return 1 - Math.pow(1 - lim(x), 3); };
-    var pend = false, cena = function () {
-      pend = false;
-      if (manha) {
-        var r = manha.getBoundingClientRect(), p = -r.top / (r.height - innerHeight);
-        manha.style.setProperty('--a', suave((p + .35) / .7).toFixed(3));
-        avisos.forEach(function (li, i) { li.style.setProperty('--k', suave((p - .3 - i * .13) / .26).toFixed(3)); });
-      }
-      if (vit) { var v = vit.getBoundingClientRect(); vit.style.setProperty('--p', (lim((innerHeight - v.top) / (innerHeight + v.height)) * 100).toFixed(2)); }
+  /* Abertura: a vitrine troca de site, de cor e de frase. Passa sozinha até a pessoa escolher um ramo. */
+  var vit = d.querySelector('[data-vitrine]');
+  if (vit) (function () {
+    var bts = todos('[data-ramo]'), troca = d.querySelector('.troca'), nome = d.querySelector('.legenda strong'), tipo = d.querySelector('.legenda span span'), abrir = d.querySelector('[data-abrir]');
+    var quadros = todos('[data-quadro]', vit), auto = !calmo, tempo = 0, naTela = true, atual = 0;
+    // cada site fica parado na primeira tela por um instante antes de rolar
+    var espera = 0;
+    var comecar = function () { todos('video', vit).forEach(function (v) { v.pause(); }); clearTimeout(espera); espera = setTimeout(tocarAtual, 1700); };
+    var tocarAtual = function () { todos('video', vit).forEach(function (v) { if (naTela && !window.feitivaPausa && !calmo) { var p = v.play(); if (p) p.catch(function () {}); } else v.pause(); }); };
+    var visivel = function (q) { return q.offsetWidth > 0; };
+    var arquivo = function (b, q) { return '/assets/clipes/' + b.dataset.ramo + q.dataset.quadro; };
+    var montar = function (b, q) {
+      var v = d.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true;
+      v.poster = arquivo(b, q) + '.webp'; v.preload = 'auto'; if (!calmo) v.src = arquivo(b, q) + '.mp4';
+      return v;
     };
-    var pedir = function () { if (!pend) { pend = true; requestAnimationFrame(cena); } };
-    addEventListener('scroll', pedir, { passive: true }); addEventListener('resize', pedir); cena();
+    var ir = function (n) {
+      if (n === atual) return; atual = n;
+      var b = bts[n];
+      bts.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      // a lista de ramos acompanha a troca sem mexer na rolagem da página
+      var l = b.parentNode; l.scrollTo({ left: b.offsetLeft - l.offsetLeft - 20, behavior: calmo ? 'auto' : 'smooth' });
+      d.body.dataset.site = b.dataset.ramo;
+      troca.classList.remove('entra'); troca.classList.add('sai');
+      setTimeout(function () { troca.firstElementChild.textContent = bts[atual].dataset.frase; troca.classList.remove('sai'); troca.classList.add('entra'); }, calmo ? 0 : 320);
+      nome.textContent = b.dataset.nome; tipo.textContent = b.dataset.tipo; abrir.href = b.dataset.url;
+      quadros.filter(visivel).forEach(function (q) {
+        var v = montar(b, q), velhos = todos('video', q); v.className = 'nova'; q.appendChild(v);
+        setTimeout(function () { velhos.forEach(function (x) { x.removeAttribute('src'); x.load(); x.remove(); }); }, 1150);
+      });
+      comecar();
+    };
+    var agendar = function () {
+      clearTimeout(tempo);
+      if (auto && naTela && !window.feitivaPausa) tempo = setTimeout(function () { ir((atual + 1) % bts.length); agendar(); }, 7000);
+    };
+    bts.forEach(function (b, i) { b.addEventListener('click', function () { auto = false; clearTimeout(tempo); ir(i); }); });
+    if (!calmo) quadros.filter(visivel).forEach(function (q) { q.querySelector('video').src = arquivo(bts[0], q) + '.mp4'; });
+    new IntersectionObserver(function (e) { naTela = e[0].isIntersecting; if (naTela) comecar(); else tocarAtual(); agendar(); }).observe(vit);
+    aoPausar.push(function () { tocarAtual(); agendar(); });
+    // o topo usa a cor da vitrine só enquanto ela está na tela
+    new IntersectionObserver(function (e) { d.body.classList.toggle('passou', !e[0].isIntersecting); }, { rootMargin: '-76px 0px 0px 0px' }).observe(d.querySelector('.hero'));
+  })();
+
+  /* O retrato desliza de leve com a rolagem */
+  var ret = d.querySelector('.retrato');
+  if (ret && !calmo) {
+    var pend = false, mover = function () { pend = false; var r = ret.getBoundingClientRect(); ret.style.setProperty('--p', Math.max(0, Math.min(1, (innerHeight - r.top) / (innerHeight + r.height))).toFixed(3)); };
+    addEventListener('scroll', function () { if (!pend) { pend = true; requestAnimationFrame(mover); } }, { passive: true }); mover();
   }
 
-  /* Hora do visitante na abertura */
-  var agora = d.querySelector('[data-agora]');
-  if (agora) {
-    var n = new Date(), hh = n.getHours();
-    if (hh >= 19 || hh < 7) agora.textContent += ' Agora são ' + hh + 'h' + ('0' + n.getMinutes()).slice(-2) + ': um paciente seu pode estar procurando horário.';
-  }
-
-  /* Abertura: o paciente pede no celular, o pedido entra na agenda e é confirmado.
+  /* Demonstração de agenda: o cliente pede no celular, o pedido entra na agenda e é confirmado.
      Toca sozinha até a pessoa mexer; daí em diante quem manda é ela. */
   var palco = d.querySelector('[data-stage]');
   if (palco) (function (st) {
@@ -132,14 +132,14 @@
     };
     var confirmar = function () {
       if (fase !== 'enviado') return;
-      var ev = linha.querySelector('.ev'); ev.classList.add('sim'); ev.innerHTML = 'Marina Alves<span>Confirmado</span>';
-      tit.textContent = 'Consulta confirmada'; mudar('ok');
+      var ev = linha.querySelector('.ev'); ev.classList.add('sim'); ev.innerHTML = 'Rafael Alves<span>Confirmado</span>';
+      tit.textContent = 'Horário confirmado'; mudar('ok');
       if (!auto) denovo.focus({ preventScroll: true });
     };
     var enviar = function () {
       if (!esc || fase !== 'escolha') return;
       var de = pedirB.getBoundingClientRect(), li = linhaDe(esc), pousar = function () {
-        linha = li.children[1]; linha.innerHTML = '<div class="ev novo">Marina Alves<button type="button">Confirmar</button></div>';
+        linha = li.children[1]; linha.innerHTML = '<div class="ev novo">Rafael Alves<button type="button">Confirmar</button></div>';
         linha.querySelector('button').addEventListener('click', function () { if (auto) assumir(); confirmar(); });
         mudar('enviado');
       };
@@ -157,7 +157,7 @@
     pedirB.addEventListener('click', function () { assumir(); if (!esc) { escolher('15:00'); } enviar(); });
     denovo.addEventListener('click', function () { assumir(); zerar(); bts[0].focus({ preventScroll: true }); });
 
-    var livres = ['15:00', '18:00', '09:00', '14:00'], volta = 0, naTela = true;
+    var livres = ['15:00', '18:00', '09:00', '14:00'], volta = 0, naTela = false;
     var ciclo = function () {
       limpar(); if (!auto || window.feitivaPausa || !naTela) return;
       var h = livres[volta++ % livres.length], q = function (ms, fn) { fila.push(setTimeout(fn, ms)); };
@@ -172,7 +172,6 @@
     if (auto) {
       new IntersectionObserver(function (e) { var on = e[0].isIntersecting; if (on !== naTela) { naTela = on; if (on) ciclo(); else limpar(); } }).observe(st);
       aoPausar.push(function () { if (window.feitivaPausa) limpar(); else ciclo(); });
-      setTimeout(ciclo, 900);
     }
   })(palco);
 
