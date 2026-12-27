@@ -4,7 +4,7 @@
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } },
                set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   const S = { cat: null, service: null, barber: null, day: null, slots: [], slot: null, notice: null,
-              contact: ss.get('bb-contact') || { name: '', phone: '' }, pollT: null, tickT: null };
+              contact: ss.get('bb-contact') || { name: 'Cliente (exemplo)', phone: '(11) 90000-0000' }, pollT: null, tickT: null };
 
   // ── status page (token lives in the URL fragment, never sent to a server log) ──
   const tokenFromHash = () => (location.hash.match(/s=([A-Za-z0-9_-]{32,128})/) || [])[1];
@@ -85,6 +85,7 @@
         <label for="nm">Seu nome</label><input type="text" id="nm" autocomplete="name" required maxlength="80" value="${E(S.contact.name)}">
         <label for="ph">WhatsApp</label><input type="tel" id="ph" autocomplete="tel" inputmode="tel" required placeholder="(11) 98765-4321" value="${E(S.contact.phone)}">
         <p class="note">É por ele que você confirma o horário.</p>
+        <p class="note"><strong>Demonstração:</strong> nome e WhatsApp já vêm com dados de exemplo. Não use os seus: o agendamento aparece no painel aberto da demonstração e é apagado em até 24 horas. <a href="/privacidade/" style="color:inherit">Privacidade</a></p>
         <div id="ferr"></div>
         <button class="btn" id="go">Pedir este horário</button>
         <p class="note" style="text-align:center">Seguramos o horário por ${S.cat.shop.hold_minutes} min enquanto você confirma no WhatsApp.</p>
