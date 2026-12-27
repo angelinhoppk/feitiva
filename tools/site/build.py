@@ -38,17 +38,27 @@ def img(name, alt, sizes, eager=False):
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
     return f'<img src="{rel(files[-1])}" srcset="{srcset}" sizes="{sizes}" width="{w}" height="{h}" alt="{html.escape(alt)}" {load}>'
 
+def clip(name, alt):
+    return f'<div class="clip"><video data-src="/assets/clipes/{name}.mp4" poster="/assets/clipes/{name}.webp" muted loop playsinline preload="none" aria-label="{html.escape(alt)}"></video></div>'
+
+PAUSE = '<button class="mini" type="button" data-pausa hidden><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3v12H2zM9 1h3v12H9z"/></svg><span>Pausar movimento</span></button>'
+ARROW = lambda d: f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{d}"/></svg>'
+
 HALF = '(max-width:820px) calc(100vw - 40px), 680px'
 FULL = '(max-width:820px) calc(100vw - 40px), 1180px'
 CELL = '(max-width:820px) 60vw, 272px'
 
-def page(path, title, desc, body, *, index=True, ld=None, og='/assets/img/compartilhar.jpg'):
+def page(path, title, desc, body, *, index=True, ld=None, sky=False, og='/assets/img/compartilhar.jpg'):
     url = SITE + path
     here = lambda p: ' aria-current="page"' if path == p else ''
     home = '' if path == '/' else '/'
     links = f'<a href="/projetos/"{here("/projetos/")}>Projetos</a><a href="{home}#precos">Preços</a><a href="{home}#faq">Dúvidas</a>'
     head_index = f'<link rel="canonical" href="{url}">' if index else '<meta name="robots" content="noindex">'
     ld_tag = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n' if ld else ''
+    clock = '<span class="relogio" aria-hidden="true"><svg viewBox="0 0 30 18"><path d="M0 17h30" stroke="#6d80a6" stroke-width="1.5"/><circle data-astro cx="15" cy="9" r="5" fill="#dbe4f2"/></svg><span data-hora>22:47</span></span>' if sky else ''
+    canvas = '<canvas id="ceu" aria-hidden="true"></canvas>\n' if sky else ''
+    sky_js = f'<script src="{ver("assets/ceu.js")}" defer></script>\n' if sky else ''
+    body_tag = '<body class="dia" data-ceu="noite">' if sky else '<body>'
     doc = f'''<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -62,16 +72,16 @@ def page(path, title, desc, body, *, index=True, ld=None, og='/assets/img/compar
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}{og}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#071126">
 <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
-<link rel="preload" href="/assets/fonts/manrope-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/gabarito-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{ver('assets/feitiva.css')}">
 {ld_tag}</head>
-<body>
+{body_tag}
 <!-- Página gerada por tools/site/build.py -->
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-<header class="top"><div class="wrap">
-  <a class="logo" href="/" aria-label="Feitiva, página inicial">Feitiva<i aria-hidden="true">.</i></a>
+{canvas}<header class="top"><div class="wrap">
+  <a class="logo" href="/" aria-label="Feitiva, página inicial">Feitiva<i aria-hidden="true">.</i></a>{clock}
   <nav class="nav" aria-label="Principal">{links}</nav>
   <a class="btn btn-1" href="{wa()}">{WA_ICON}<span class="long">Falar no WhatsApp</span><span class="short">WhatsApp</span></a>
   <details class="menu"><summary>Menu</summary><nav aria-label="Menu">{links}<a href="{home}#contato">Contato</a></nav></details>
@@ -85,7 +95,7 @@ def page(path, title, desc, body, *, index=True, ld=None, og='/assets/img/compar
   <div><a href="{wa()}">WhatsApp {WA_SHOW}</a><br><a href="mailto:{EMAIL}">Enviar e-mail</a><br><a href="https://instagram.com/feitiva.br">Instagram</a></div>
   <p class="fine">© 2026 Feitiva. Este site não usa cookies. <a href="/privacidade/">Privacidade</a></p>
 </div></footer>
-<script src="{ver('assets/feitiva.js')}" defer></script>
+{sky_js}<script src="{ver('assets/feitiva.js')}" defer></script>
 </body>
 </html>
 '''
@@ -98,7 +108,7 @@ def page(path, title, desc, body, *, index=True, ld=None, og='/assets/img/compar
 
 def price(name, value, month, desc, items, main=False):
     lis = ''.join(f'<li>{i}</li>' for i in items)
-    return f'''<article class="price{' main' if main else ''}">
+    return f'''<article class="price papel{' main' if main else ''}">
   <h3>{name}</h3>
   <p class="v">R$ {value}</p><p class="m">mais R$ {month} por mês</p>
   <p class="d">{desc}</p>
@@ -106,9 +116,13 @@ def price(name, value, month, desc, items, main=False):
   {wa_btn('Quero este', 'btn-1' if main else 'btn-2', f'Olá! Vim pelo site da Feitiva e quero saber mais sobre o plano {name} (R$ {value}).')}
 </article>'''
 
-def work(size, image, title, text, links, alt):
+def work(clip_name, title, text, links, alt, tag='h3'):
     a = ''.join(f'<a href="{u}">{t}</a>' for t, u in links)
-    return f'<article class="work {size}"><div class="shot">{img(image, alt, HALF)}</div><h3>{title}</h3><p>{text}</p><div class="links">{a}</div></article>'
+    media = clip(clip_name, alt) if (ROOT / f'assets/clipes/{clip_name}.mp4').exists() else f'<div class="shot">{img(clip_name, alt, HALF)}</div>'
+    return f'<article class="work">{media}<{tag}>{title}</{tag}><p>{text}</p><div class="links">{a}</div></article>'
+
+# horários da demonstração da abertura; quem tem nome já está ocupado
+DAY = [('09:00', ''), ('10:30', 'Paulo Reis'), ('14:00', ''), ('15:00', ''), ('16:30', 'Bia Lemos'), ('18:00', '')]
 
 FAQ = [
     ('Quanto tempo leva?', 'A página única fica pronta em 7 a 14 dias depois que você envia textos e fotos. Site completo, agenda e sistemas têm prazo escrito na proposta, antes de começar.'),
@@ -122,90 +136,134 @@ FAQ = [
 
 def home():
     faq = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)
+    slots = ''.join(f'<button type="button" data-h="{h}" aria-pressed="false"{" disabled" if who else ""}>{h}</button>' for h, who in DAY)
+    rows = ''.join(f'<li data-h="{h}"><time>{h}</time>' + (f'<div class="ev">{who}<span>Confirmado</span></div>' if who else '<div><span class="livre">Livre</span></div>') + '</li>' for h, who in DAY)
     body = f'''
-<section class="hero">
-  <div class="wrap hero-t">
-    <h1>Site com agenda online para consultórios</h1>
+<section class="hero" data-de="22.78" data-ate="23.6">
+  <div class="wrap hero-in">
     <div>
-      <p class="lead">O paciente pede o horário pelo site e você confirma no painel. Feito para psicólogos, neuropsicólogos e clínicas pequenas.</p>
+      <h1><span><b>O paciente</b></span> <span><b>pede horário</b></span> <span><b>enquanto</b></span> <span><b>você dorme</b></span></h1>
+      <p class="lead">Site com agenda online para psicólogos, neuropsicólogos e clínicas pequenas. O paciente pede a qualquer hora e você confirma no painel.</p>
       <div class="acts">{wa_btn()}<a class="btn btn-2" href="https://demo-psi.feitiva.com.br/">Testar o painel</a></div>
-      <p class="note">Em uso no consultório de Lidiane Machado, em Cotia (SP).</p>
+      <p class="note" data-agora>Em uso no consultório de Lidiane Machado, em Cotia (SP).</p>
+    </div>
+    <div class="stage" data-stage data-fase="escolha" role="group" aria-label="Demonstração: pedido de horário no celular e agenda da profissional">
+      <div class="stage-in">
+        <div class="cel papel">
+          <div class="cel-top"><strong>Helena Duarte</strong><small>Psicóloga</small></div>
+          <div class="tela t-pedir"><p class="dia-t" data-dia>Quinta-feira</p><div class="slots">{slots}</div><button class="btn btn-1" type="button" data-pedir>Pedir horário</button></div>
+          <div class="tela t-fim"><div class="selo"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="ok" d="M12 25l9 9 16-19"/><path class="rel" d="M24 12v13l8 5"/></svg></div><strong data-tit>Pedido enviado</strong><p data-sub></p><button class="btn btn-2" type="button" data-denovo>Marcar outro</button></div>
+        </div>
+        <div class="age papel">
+          <header><div><strong>Agenda</strong><small data-dia>Quinta-feira</small></div><div class="pend"><b data-cont>0</b> a confirmar</div></header>
+          <ul class="linhas">{rows}</ul>
+        </div>
+      </div>
     </div>
   </div>
-  <figure class="shots"><div class="wrap">
-    <div class="panel">{img('consultorio-inicio', 'Painel do consultório com os próximos atendimentos, os pedidos pendentes e o calendário do mês', FULL, True)}</div>
-    <div class="phone">{img('consultorio-pedido', 'Página no celular em que o paciente escolhe o atendimento, o dia e o horário', CELL)}</div>
-    <figcaption>Telas da demonstração, com profissional e pacientes fictícios.</figcaption>
-  </div></figure>
+  <div class="wrap barra"><p data-dica>Toque num horário para testar. Pessoas e horários são fictícios.</p>{PAUSE}</div>
 </section>
 
-<section class="sec" id="demonstracoes">
+<section class="sec perda" data-de="23.6" data-ate="28.6">
   <div class="wrap">
-    <h2>Do pedido do paciente à sua agenda</h2>
-    <ol class="flow">
-      <li><div><h3>O paciente escolhe um horário livre</h3><p>Os horários do site vêm da agenda do painel. Eles respeitam o seu expediente, os bloqueios e o intervalo entre sessões, a qualquer hora do dia.</p></div>
-        <div class="shot">{img('consultorio-agenda', 'Agenda da semana no painel, com atendimentos de segunda a sexta', HALF)}</div></li>
-      <li><div><h3>Você confirma e acompanha</h3><p>O pedido chega como pendente até você confirmar. No sistema sob medida, o painel também pode guardar os relatórios de cada paciente, com o histórico das versões.</p><p><a href="https://demo-psi.feitiva.com.br/">Abrir o painel de demonstração</a>, sem cadastro.</p></div>
-        <div class="shot">{img('consultorio-relatorios', 'Lista de relatórios de atendimento separados por paciente', HALF)}</div></li>
+    <div><h2>Sem agenda online, a conversa termina assim</h2>
+      <p class="lead">Quem procura terapia à noite quer resolver à noite. Se a resposta só vem no intervalo entre duas sessões, a vaga fica para quem respondeu antes.</p></div>
+    <ol class="chat" aria-label="Exemplo de conversa no WhatsApp">
+      <li class="hora">22:47</li><li>Oi, boa noite! Você tem horário essa semana?</li><li>É a primeira vez que procuro terapia</li>
+      <li class="hora dir">11:32 do dia seguinte</li><li class="eu">Bom dia! Desculpa a demora, estava em sessão. Tenho quinta às 15h</li>
+      <li class="hora">11:34</li><li>Ah, já marquei com outra psicóloga. Obrigada!</li>
     </ol>
   </div>
 </section>
 
-<section class="sec real">
-  <div class="wrap">
-    <div class="portrait">{img('lidiane-foto', 'Lidiane Machado, psicóloga e neuropsicóloga', '(max-width:820px) calc(100vw - 40px), 460px')}</div>
-    <div><h2>O consultório de Lidiane Machado já trabalha assim</h2>
-      <p class="lead h2-sub">Consultório de neuropsicologia em Cotia (SP), com site público e painel privado feitos pela Feitiva.</p>
-      <ul class="list h2-sub"><li>Pedidos de consulta pelo site</li><li>Agenda com vários períodos no mesmo dia</li><li>Relatórios por paciente, com histórico</li><li>Acesso restrito à profissional</li></ul>
-      <div class="acts"><a class="btn btn-1" href="/projetos/consultorio-neuropsicologia/">Ver o projeto</a><a class="btn btn-2" href="https://lidianemachadoneuropsi.com.br/">Visitar o site dela</a></div></div>
+<section class="manha" data-de="28.6" data-ate="31.4">
+  <div class="manha-in">
+    <h2 class="fixo">Bom dia</h2>
+    <p class="lead">Três pedidos chegaram enquanto você dormia.</p>
+    <ul class="avisos" aria-label="Exemplo de pedidos recebidos">
+      <li class="papel"><strong>Quinta, 15:00</strong><p>Psicoterapia individual. Pedido às 22:47</p></li>
+      <li class="papel"><strong>Terça, 09:00</strong><p>Avaliação neuropsicológica. Pedido às 23:31</p></li>
+      <li class="papel"><strong>Sexta, 18:00</strong><p>Terapia de casal. Pedido às 05:58</p></li>
+    </ul>
   </div>
 </section>
 
-<section class="sec" id="precos"><span class="anchor" id="solucoes"></span>
+<section class="sec" id="demonstracoes" data-de="31.4" data-ate="37">
+  <div class="wrap">
+    <h2 class="tour-h">Você só diz sim</h2>
+    <div class="tour">
+      <div class="tour-v" aria-hidden="true">
+        <div class="on">{img('consultorio-agenda', '', HALF)}</div>
+        <div>{img('consultorio-inicio', '', HALF)}</div>
+        <div>{img('consultorio-relatorios', '', HALF)}</div>
+      </div>
+      <ol class="tour-t">
+        <li><h3>O site só oferece o que está livre</h3><p>Os horários saem da sua agenda. Eles respeitam o expediente, os bloqueios e o intervalo entre sessões.</p></li>
+        <li><h3>Cada pedido espera a sua confirmação</h3><p>O painel mostra quem pediu, o dia e o tipo de atendimento. Nada entra na agenda sem você aprovar.</p></li>
+        <li><h3>Os relatórios ficam com cada paciente</h3><p>No sistema sob medida, o painel também guarda os relatórios separados por pessoa, com o histórico das versões.</p><p><a href="https://demo-psi.feitiva.com.br/">Abrir o painel de demonstração</a>, sem cadastro.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec real" data-de="37" data-ate="39.6">
+  <div class="wrap">
+    <div><h2>Lidiane Machado já trabalha assim</h2>
+      <p class="lead h2-sub">O consultório de neuropsicologia dela, em Cotia (SP), usa o site e o painel feitos pela Feitiva.</p>
+      <ul class="list h2-sub" data-rvs><li>Pedidos de consulta pelo site</li><li>Agenda com vários períodos no mesmo dia</li><li>Relatórios por paciente, com histórico</li><li>Acesso restrito à profissional</li></ul>
+      <div class="acts"><a class="btn btn-1" href="/projetos/consultorio-neuropsicologia/">Ver o projeto</a><a class="btn btn-2" href="https://lidianemachadoneuropsi.com.br/">Visitar o site dela</a></div></div>
+    <div class="vitrine"><div class="janela">{img('lidiane-rolagem', 'Site de Lidiane Machado, psicóloga e neuropsicóloga', HALF)}</div>
+      <div class="retrato">{img('lidiane-foto', 'Lidiane Machado sentada numa poltrona, sorrindo', '(max-width:860px) 40vw, 260px')}</div></div>
+  </div>
+</section>
+
+<section class="sec" id="projetos" data-de="39.6" data-ate="41.4">
+  <div class="wrap rail-top"><div><h2>Cada marca se mexe do seu jeito</h2><p class="lead h2-sub">Sites que criamos com marcas fictícias, para você abrir e testar.</p></div>
+    <div class="rail-btns">{PAUSE}<button class="mini seta" type="button" data-ant aria-label="Projeto anterior">{ARROW('M15 5l-7 7 7 7')}</button><button class="mini seta" type="button" data-prox aria-label="Próximo projeto">{ARROW('M9 5l7 7-7 7')}</button></div></div>
+  <div class="rail" data-rail tabindex="0" role="region" aria-label="Projetos">
+    {work('brasa', 'Brasa Negra', 'O lanche se monta conforme a página rola.', [('Abrir a demonstração', '/portfolio/brasa-negra/')], 'O hambúrguer da Brasa Negra sendo montado')}
+    {work('clara', 'Clara Odontologia', 'Agendamento pelo site e painel do dentista com odontograma.', [('Abrir a demonstração', 'https://clara.feitiva.com.br/')], 'O site da Clara Odontologia rolando')}
+    {work('kori', 'Kōri', 'Bebidas em movimento e sacola de pedidos.', [('Abrir a demonstração', '/demos/kori/')], 'Café se misturando ao leite num copo da Kōri')}
+    {work('fita', 'Fita Azul', 'A pessoa aponta o doce na vitrine e monta a caixa.', [('Abrir a demonstração', 'https://fita-azul.feitiva.com.br/')], 'A vitrine de doces da Fita Azul')}
+    {work('bocao', 'Bocão Burger', 'Visual de desenho animado, com mascote.', [('Abrir a demonstração', '/portfolio/bocao/')], 'O site do Bocão Burger rolando')}
+    {work('barbearia', 'Barbearia Navalha', 'Agendamento por serviço e barbeiro.', [('Site do cliente', '/portfolio/barbearia/'), ('Painel da barbearia', '/portfolio/barbearia/painel/')], 'O site da Barbearia Navalha rolando')}
+  </div>
+  <div class="wrap"><a class="btn btn-2" href="/projetos/">Ver todos os projetos</a></div>
+</section>
+
+<section class="sec" id="precos" data-de="42.1" data-ate="43.4"><span class="anchor" id="solucoes"></span>
   <div class="wrap">
     <h2>Quanto custa</h2>
-    <p class="h2-sub">Você paga a criação uma vez e uma mensalidade que cobre hospedagem, domínio e suporte.</p>
-    <div class="prices">
+    <p class="lead h2-sub">Você paga a criação uma vez e uma mensalidade que cobre hospedagem, domínio e suporte.</p>
+    <div class="prices" data-rvs>
       {price('Página única', '397', '49', 'Uma página com seus serviços e o botão do WhatsApp.', ['1 página', '2 rodadas de ajuste', 'Versão para celular'])}
       {price('Site com agenda', '997', '109', 'O site, os pedidos de horário e um painel simples para você confirmar e organizar a agenda.', ['Site e painel', 'Pedido de horário ou de produto', '3 rodadas de ajuste', 'Versão para celular'], True)}
       {price('Site completo', '697', '79', 'Até 5 páginas para apresentar serviços, equipe e fotos.', ['Até 5 páginas', '2 rodadas de ajuste', 'Versão para celular'])}
     </div>
-    <div class="custom"><div><h3>Sistema sob medida</h3><p>Relatórios de pacientes, controle financeiro, mais de um profissional ou outra rotina específica. O valor depende das telas necessárias e vai por escrito na proposta.</p></div>{wa_btn('Pedir uma proposta', 'btn-2', 'Olá! Vim pelo site da Feitiva e quero uma proposta de sistema sob medida.')}</div>
+    <div class="custom papel" data-rv><div><h3>Sistema sob medida</h3><p>Relatórios de pacientes, controle financeiro, mais de um profissional ou outra rotina específica. O valor depende das telas necessárias e vai por escrito na proposta.</p></div>{wa_btn('Pedir uma proposta', 'btn-2', 'Olá! Vim pelo site da Feitiva e quero uma proposta de sistema sob medida.')}</div>
     <p class="note terms">São valores de partida. A demonstração mostra o painel mais completo, com relatórios e financeiro, que entra no sistema sob medida. Horas de suporte além do plano são combinadas antes. Preço, prazo e condições vão por escrito antes de começar.</p>
   </div>
 </section>
 
-<section class="sec soft" id="projetos">
-  <div class="wrap">
-    <div class="head"><div><h2>Outros sites que você pode abrir e testar</h2><p class="h2-sub">São marcas fictícias, criadas por nós para mostrar o trabalho.</p></div><a href="/projetos/">Ver todos os projetos</a></div>
-    <div class="works">
-      {work('w7', 'clara', 'Clara Odontologia', 'Agendamento pelo site e painel do dentista com odontograma.', [('Abrir a demonstração', 'https://clara.feitiva.com.br/')], 'Página inicial da Clara Odontologia')}
-      {work('w5', 'unhas', 'Rosé Nail Studio', 'Serviços com preço, galeria e pedido de horário.', [('Abrir a demonstração', '/portfolio/unhas/')], 'Página inicial do Rosé Nail Studio')}
-      {work('', 'barbearia', 'Barbearia Navalha', 'Agendamento por serviço e barbeiro.', [('Site do cliente', '/portfolio/barbearia/'), ('Painel da barbearia', '/portfolio/barbearia/painel/')], 'Página inicial da Barbearia Navalha')}
-      {work('', 'burger-painel', 'Na Chapa Burger', 'Cardápio com pedidos que chegam no painel da loja.', [('Site do cliente', '/portfolio/hamburgueria/'), ('Painel da loja', '/portfolio/hamburgueria/painel/')], 'Painel de pedidos da Na Chapa Burger, separado por etapa')}
-    </div>
-  </div>
-</section>
-
-<section class="sec" id="estudio"><span class="anchor" id="processo"></span>
+<section class="sec quem" id="estudio" data-de="43.4" data-ate="44.2"><span class="anchor" id="processo"></span>
   <div class="wrap two">
     <h2>Você fala com quem faz</h2>
-    <div><p class="lead">A Feitiva é um estúdio independente da Grande São Paulo. Quem responde no WhatsApp é quem desenha, programa e dá suporte depois.</p>
-      <p>Primeiro conversamos para entender a rotina do consultório. Você recebe a proposta com preço e prazo por escrito, aprova o desenho das telas e acompanha a construção por um link de prévia. Só depois da sua aprovação o site vai para o seu domínio.</p></div>
+    <div data-rv><p class="big">Quem responde no WhatsApp é quem desenha, programa e dá suporte depois.</p>
+      <p>A Feitiva é um estúdio independente da Grande São Paulo. Primeiro conversamos para entender a rotina do consultório. Você recebe a proposta com preço e prazo por escrito, aprova o desenho das telas e acompanha a construção por um link de prévia. Só depois da sua aprovação o site vai para o seu domínio.</p></div>
   </div>
 </section>
 
-<section class="sec soft" id="faq">
+<section class="sec" id="faq" data-de="44.2" data-ate="45.6">
   <div class="wrap two"><h2>Dúvidas comuns</h2><div class="faq">{faq}</div></div>
 </section>
 
-<section class="sec" id="contato"><span class="anchor" id="orcamento"></span>
+<section class="sec fecho" id="contato" data-de="45.6" data-ate="46.78"><span class="anchor" id="orcamento"></span>
   <div class="wrap two">
-    <div><h2>Conte como funciona o seu consultório</h2>
-      <p class="h2-sub">O WhatsApp é o caminho mais rápido. Se preferir, deixe o seu contato no formulário e nós chamamos você.</p>
+    <div><h2>A noite chegou de novo. Desta vez, com a agenda aberta</h2>
+      <p class="lead h2-sub">Conte como funciona o seu consultório. O WhatsApp é o caminho mais rápido. Se preferir, deixe o contato no formulário e nós chamamos você.</p>
       <p class="h2-sub">{wa_btn(f'WhatsApp {WA_SHOW}')}</p></div>
     <div>
-      <form class="form" data-form data-url="{LEADS}/rest/v1/ft_leads" data-key="{LEADS_KEY}" data-wa="{WA}" novalidate hidden>
+      <form class="form papel" data-form data-url="{LEADS}/rest/v1/ft_leads" data-key="{LEADS_KEY}" data-wa="{WA}" novalidate hidden>
         <div class="full"><label for="f-name">Nome</label><input id="f-name" name="name" autocomplete="name" maxlength="120" required aria-describedby="e-name"><p class="err" id="e-name"></p></div>
         <div><label for="f-phone">WhatsApp com DDD</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" aria-describedby="e-phone"><p class="err" id="e-phone"></p></div>
         <div><label for="f-email">E-mail <span>(opcional)</span></label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="160" aria-describedby="e-email"><p class="err" id="e-email"></p></div>
@@ -215,7 +273,7 @@ def home():
         <p class="full status" role="status"></p>
         <p class="full note">Usamos seus dados só para responder a este pedido. Não envie dados de pacientes. <a href="/privacidade/">Política de privacidade</a></p>
       </form>
-      <div class="done" tabindex="-1" hidden><h3>Pedido enviado</h3><p>Seu contato ficou registrado. Para agilizar a resposta, avise também pelo WhatsApp: a mensagem já vai escrita.</p>{wa_btn('Avisar no WhatsApp').replace('<a ', '<a data-wa ', 1)}</div>
+      <div class="done papel" tabindex="-1" hidden><h3>Pedido enviado</h3><p>Seu contato ficou registrado. Para agilizar a resposta, avise também pelo WhatsApp: a mensagem já vai escrita.</p>{wa_btn('Avisar no WhatsApp').replace('<a ', '<a data-wa ', 1)}</div>
       <noscript><p>Para usar o formulário, ative o JavaScript no navegador ou chame no WhatsApp.</p></noscript>
     </div>
   </div>
@@ -226,7 +284,7 @@ def home():
           'telephone': '+55 11 91536-7166', 'areaServed': 'BR', 'priceRange': 'A partir de R$ 397',
           'image': SITE + '/assets/img/compartilhar.jpg', 'sameAs': ['https://instagram.com/feitiva.br']}
     return page('/', 'Site com agenda online para consultórios | Feitiva',
-                'O paciente pede o horário pelo site e você confirma no painel. Sites para psicólogos, neuropsicólogos e clínicas pequenas, a partir de R$ 397.', body, ld=ld)
+                'O paciente pede o horário pelo site e você confirma no painel. Sites para psicólogos, neuropsicólogos e clínicas pequenas, a partir de R$ 397.', body, ld=ld, sky=True)
 
 # ---------------------------------------------------------------- projetos
 
@@ -242,16 +300,16 @@ def case(slug, title, kind, desc, lead, acts, cover, problem, blocks, feats, nxt
         text = f'<div><h2>{h}</h2><p>{t}</p></div>'
         rows += f'<div class="duo{"" if is_phone else " wide"}">{text if is_phone else pic}{pic if is_phone else text}</div>'
     body = f'''
-<section class="page"><div class="wrap">
+<section class="page capa" data-ceu="noite"><div class="wrap">
   <p class="crumb"><a href="/projetos/">Todos os projetos</a></p>
   <h1>{title}</h1><p class="kind">{kind}</p>
   <p class="lead">{lead}</p>
   <div class="acts">{btns}</div>
-  <div class="cover shot">{img(cover[0], cover[1], FULL, True)}</div>
+  <div class="cover">{img(cover[0], cover[1], FULL, True)}</div>
 </div></section>
-<section class="sec"><div class="wrap two"><h2>O problema</h2><p class="lead">{problem}</p></div></section>
-{'<section class="sec soft"><div class="wrap flow">' + rows + '</div></section>' if rows else ''}
-<section class="sec"><div class="wrap two"><h2>O que foi feito</h2><div><ul class="list">{li}</ul><p class="h2-sub">Próximo projeto: <a href="{nxt[1]}">{nxt[0]}</a></p></div></div></section>
+<section class="sec page"><div class="wrap two"><h2>O problema</h2><p class="lead">{problem}</p></div></section>
+{'<section class="sec soft page"><div class="wrap flow">' + rows + '</div></section>' if rows else ''}
+<section class="sec page"><div class="wrap two"><h2>O que foi feito</h2><div><ul class="list">{li}</ul><p class="h2-sub">Próximo projeto: <a href="{nxt[1]}">{nxt[0]}</a></p></div></div></section>
 {cta()}'''
     return page(f'/projetos/{slug}/', f'{title} | Projetos Feitiva', desc, body)
 
@@ -318,30 +376,31 @@ def cases():
 
 def projects():
     P = '/projetos/'
-    demo = 'Abrir a demonstração'
+    site, see = 'Abrir a demonstração', 'Ver o projeto'
     body = f'''
-<section class="page"><div class="wrap">
+<section class="page capa" data-ceu="noite"><div class="wrap">
   <h1>Projetos</h1>
   <p class="lead">Primeiro o trabalho feito para cliente. Os demais usam marcas fictícias, criadas por nós para você abrir e testar.</p>
-  <section class="group cover"><h2>Projeto de cliente</h2>
-    <div class="feature"><div class="shot">{img('lidiane-site', 'Página inicial do site de Lidiane Machado', HALF, True)}</div>
-    <div><h3>Consultório de neuropsicologia</h3><p>Para Lidiane Machado, em Cotia (SP). Site público com pedido de horário e painel privado com agenda e relatórios por paciente.</p><div class="links"><a href="{P}consultorio-neuropsicologia/">Ver o projeto</a><a href="https://demo-psi.feitiva.com.br/">Testar o painel</a></div></div></div></section>
-  <section class="group"><h2>Produto em desenvolvimento</h2>
-    <div class="feature"><div class="shot">{img('clinic-painel', 'Painel da Feitiva Clinic', HALF)}</div>
-    <div><h3>Feitiva Clinic</h3><p>Para clínicas com mais de um profissional: o paciente pede um dia pelo site e a equipe confirma no painel.</p><div class="links"><a href="{P}feitiva-clinic/">Ver o projeto</a></div></div></div></section>
-  <section class="group"><h2>Marcas fictícias para testar</h2>
-    <div class="works">
-      {work('w7', 'clara', 'Clara Odontologia', 'Agendamento e painel do dentista com odontograma e financeiro.', [(demo, 'https://clara.feitiva.com.br/')], 'Página inicial da Clara Odontologia')}
-      {work('w5', 'unhas', 'Rosé Nail Studio', 'Serviços com preço, galeria e pedido de horário.', [('Ver o projeto', P + 'rose-nail-studio/')], 'Página inicial do Rosé Nail Studio')}
-      {work('', 'barbearia', 'Barbearia Navalha', 'Agendamento por serviço e barbeiro, com agenda do dia no painel.', [('Site do cliente', '/portfolio/barbearia/'), ('Painel', '/portfolio/barbearia/painel/')], 'Página inicial da Barbearia Navalha')}
-      {work('', 'burger', 'Na Chapa Burger', 'Cardápio com carrinho e painel da loja.', [('Ver o projeto', P + 'na-chapa-burger/')], 'Página inicial da Na Chapa Burger')}
-      {work('w4', 'brasa', 'Brasa Negra', 'O lanche se monta conforme a página rola.', [(demo, '/portfolio/brasa-negra/')], 'Página inicial da Brasa Negra')}
-      {work('w4', 'bocao', 'Bocão Burger', 'Visual de desenho animado, com mascote.', [(demo, '/portfolio/bocao/')], 'Página inicial do Bocão Burger')}
-      {work('w4', 'kori', 'Kōri', 'Bebidas em movimento e sacola de pedidos.', [('Ver o projeto', P + 'kori/')], 'Página inicial da Kōri')}
-      {work('', 'fita-azul', 'Fita Azul', 'Confeitaria em que a pessoa aponta o doce na vitrine e monta a caixa.', [(demo, 'https://fita-azul.feitiva.com.br/')], 'Página inicial da Fita Azul')}
-      {work('', 'maison-rose', 'Maison Rosé', 'Cardápio de bolos e encomenda guiada.', [('Ver o projeto', P + 'maison-rose/')], 'Página inicial da Maison Rosé')}
-    </div></section>
+  <div class="cover">{img('lidiane-site', 'Página inicial do site de Lidiane Machado', FULL, True)}</div>
 </div></section>
+<section class="sec page"><div class="wrap two"><h2>Consultório de Lidiane Machado</h2>
+  <div><p class="lead">Projeto de cliente, em Cotia (SP). Site público com pedido de horário e painel privado com agenda e relatórios por paciente.</p>
+  <div class="acts"><a class="btn btn-1" href="{P}consultorio-neuropsicologia/">Ver o projeto</a><a class="btn btn-2" href="https://demo-psi.feitiva.com.br/">Testar o painel</a></div></div></div></section>
+<section class="sec soft page"><div class="wrap">
+  <div class="head"><h2>Marcas fictícias para testar</h2>{PAUSE}</div>
+  <div class="works h2-sub">
+    {work('brasa', 'Brasa Negra', 'O lanche se monta conforme a página rola.', [(site, '/portfolio/brasa-negra/')], 'O hambúrguer da Brasa Negra sendo montado')}
+    {work('clara', 'Clara Odontologia', 'Agendamento e painel do dentista com odontograma e financeiro.', [(site, 'https://clara.feitiva.com.br/')], 'O site da Clara Odontologia rolando')}
+    {work('unhas', 'Rosé Nail Studio', 'Serviços com preço, galeria e pedido de horário.', [(see, P + 'rose-nail-studio/')], 'O site do Rosé Nail Studio rolando')}
+    {work('kori', 'Kōri', 'Bebidas em movimento e sacola de pedidos.', [(see, P + 'kori/')], 'Café se misturando ao leite num copo da Kōri')}
+    {work('fita', 'Fita Azul', 'Confeitaria em que a pessoa aponta o doce na vitrine e monta a caixa.', [(site, 'https://fita-azul.feitiva.com.br/')], 'A vitrine de doces da Fita Azul')}
+    {work('barbearia', 'Barbearia Navalha', 'Agendamento por serviço e barbeiro, com agenda do dia no painel.', [('Site do cliente', '/portfolio/barbearia/'), ('Painel', '/portfolio/barbearia/painel/')], 'O site da Barbearia Navalha rolando')}
+    {work('bocao', 'Bocão Burger', 'Visual de desenho animado, com mascote.', [(site, '/portfolio/bocao/')], 'O site do Bocão Burger rolando')}
+    {work('burger', 'Na Chapa Burger', 'Cardápio com carrinho e painel da loja.', [(see, P + 'na-chapa-burger/')], 'Página inicial da Na Chapa Burger')}
+    {work('maison-rose', 'Maison Rosé', 'Cardápio de bolos e encomenda guiada.', [(see, P + 'maison-rose/')], 'Página inicial da Maison Rosé')}
+  </div>
+</div></section>
+<section class="sec page"><div class="wrap two"><h2>Feitiva Clinic</h2><div><p class="lead">Produto em desenvolvimento para clínicas com mais de um profissional: o paciente pede um dia pelo site e a equipe confirma no painel.</p><div class="acts"><a class="btn btn-2" href="{P}feitiva-clinic/">Ver o projeto</a></div></div></div></section>
 {cta()}'''
     return page(P, 'Projetos | Feitiva', 'Site e painel feitos para um consultório de neuropsicologia e demonstrações que você pode abrir e testar.', body)
 
@@ -349,7 +408,7 @@ def other():
     legal = (ROOT / 'tools/site/privacidade.html').read_text(encoding='utf-8')
     page('/privacidade/', 'Privacidade | Feitiva', 'Como a Feitiva trata os dados enviados pelo formulário de contato e pelas demonstrações.', legal)
     page('/404.html', 'Página não encontrada | Feitiva', 'Este endereço não existe no site da Feitiva.', f'''
-<section class="page sec"><div class="wrap"><h1>Página não encontrada</h1><p class="lead">O endereço pode ter mudado ou sido digitado errado.</p>
+<section class="page capa curta" data-ceu="noite"><div class="wrap"><h1>Página não encontrada</h1><p class="lead">O endereço pode ter mudado ou sido digitado errado.</p>
 <div class="acts"><a class="btn btn-1" href="/">Ir para o início</a><a class="btn btn-2" href="/projetos/">Ver os projetos</a></div></div></section>''', index=False)
 
 if __name__ == '__main__':
