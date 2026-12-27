@@ -326,3 +326,4 @@ button{font-family:inherit}
 .foot .fine{grid-column:1/-1;border-top:1px solid #2b303c;padding-top:20px;font-size:15px}
 @media(max-width:640px){.foot .wrap{grid-template-columns:2fr 3fr}.foot .wrap>div:first-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}.retrato img{transform:none}}
+@media(max-width:380px){.capa h1{font-size:36px}}
