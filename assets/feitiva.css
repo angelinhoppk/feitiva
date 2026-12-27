@@ -110,7 +110,8 @@ ul,ol{margin:0;padding:0;list-style:none}
 .real .btn-1:hover{background:var(--mint)}
 .real .btn-2{color:#fff;border-color:#7d998c}
 .real .btn-2:hover{border-color:#fff}
-.real .wrap{display:grid;grid-template-columns:1fr 1fr;gap:32px var(--gap)}
+.real .wrap{display:grid;grid-template-columns:5fr 7fr;gap:32px var(--gap);align-items:center}
+.portrait img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px}
 .real .acts{margin-top:28px}
 .list li{padding:14px 0;border-top:1px solid var(--line)}
 .list li:last-child{border-bottom:1px solid var(--line)}

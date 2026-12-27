@@ -153,10 +153,11 @@ def home():
 
 <section class="sec real">
   <div class="wrap">
+    <div class="portrait">{img('lidiane-foto', 'Lidiane Machado, psicóloga e neuropsicóloga', '(max-width:820px) calc(100vw - 40px), 460px')}</div>
     <div><h2>O consultório de Lidiane Machado já trabalha assim</h2>
+      <p class="lead h2-sub">Consultório de neuropsicologia em Cotia (SP), com site público e painel privado feitos pela Feitiva.</p>
+      <ul class="list h2-sub"><li>Pedidos de consulta pelo site</li><li>Agenda com vários períodos no mesmo dia</li><li>Relatórios por paciente, com histórico</li><li>Acesso restrito à profissional</li></ul>
       <div class="acts"><a class="btn btn-1" href="/projetos/consultorio-neuropsicologia/">Ver o projeto</a><a class="btn btn-2" href="https://lidianemachadoneuropsi.com.br/">Visitar o site dela</a></div></div>
-    <div><p class="lead">Consultório de neuropsicologia em Cotia (SP), com site público e painel privado feitos pela Feitiva.</p>
-      <ul class="list h2-sub"><li>Pedidos de consulta pelo site</li><li>Agenda com vários períodos no mesmo dia</li><li>Relatórios por paciente, com histórico</li><li>Acesso restrito à profissional</li></ul></div>
   </div>
 </section>
 
@@ -262,13 +263,13 @@ def cases():
         'Site e painel do consultório de Lidiane Machado: pedido de horário pelo site, agenda com vários períodos por dia e relatórios por paciente.',
         'Um site público para apresentar o trabalho e receber pedidos de horário, ligado a um painel privado com agenda e relatórios.',
         [('Testar o painel', 'https://demo-psi.feitiva.com.br/'), ('Visitar o site no ar', 'https://lidianemachadoneuropsi.com.br/')],
-        ('consultorio-inicio', 'Painel de demonstração com os próximos atendimentos e os pedidos pendentes'),
+        ('lidiane-site', 'Página inicial do site de Lidiane Machado, com a foto dela e o botão de agendar'),
         'Era preciso apresentar o consultório, receber pedidos de horário e organizar agenda e relatórios num lugar só, com acesso restrito.',
         [('O paciente pede o horário pelo celular', 'O site apresenta a profissional e a avaliação neuropsicológica, e o pedido de horário é feito ali mesmo.', 'consultorio-pedido', 'Pedido de horário no celular', True),
          ('A semana fica numa agenda só', 'O painel aceita vários períodos no mesmo dia. Os pedidos do site chegam como pendentes até a confirmação.', 'consultorio-agenda', 'Agenda da semana no painel', False)],
         [('Agenda flexível', 'Mais de um período de atendimento por dia.'), ('Pedidos do site', 'Chegam como pendentes e são confirmados no painel.'),
          ('Relatórios de sessão', 'Separados por paciente, com histórico de versões.'), ('Acesso restrito', 'Login e regras de acesso em todas as tabelas do banco de dados.'),
-         ('Privacidade', 'O sistema real guarda dados de pacientes e não é exibido. As telas desta página são da demonstração, com pessoas fictícias.')],
+         ('Privacidade', 'O sistema real guarda dados de pacientes e não é exibido. As telas do painel e do pedido de horário nesta página são da demonstração, com pessoas fictícias.')],
         ('Feitiva Clinic', '/projetos/feitiva-clinic/')))
     urls.append(case('feitiva-clinic', 'Feitiva Clinic', 'Produto da Feitiva, em desenvolvimento',
         'Plataforma para clínicas: o paciente pede um dia pelo site e a clínica confirma horário e profissional no painel.',
@@ -323,7 +324,7 @@ def projects():
   <h1>Projetos</h1>
   <p class="lead">Primeiro o trabalho feito para cliente. Os demais usam marcas fictícias, criadas por nós para você abrir e testar.</p>
   <section class="group cover"><h2>Projeto de cliente</h2>
-    <div class="feature"><div class="shot">{img('consultorio-inicio', 'Painel de demonstração do consultório', HALF, True)}</div>
+    <div class="feature"><div class="shot">{img('lidiane-site', 'Página inicial do site de Lidiane Machado', HALF, True)}</div>
     <div><h3>Consultório de neuropsicologia</h3><p>Para Lidiane Machado, em Cotia (SP). Site público com pedido de horário e painel privado com agenda e relatórios por paciente.</p><div class="links"><a href="{P}consultorio-neuropsicologia/">Ver o projeto</a><a href="https://demo-psi.feitiva.com.br/">Testar o painel</a></div></div></div></section>
   <section class="group"><h2>Produto em desenvolvimento</h2>
     <div class="feature"><div class="shot">{img('clinic-painel', 'Painel da Feitiva Clinic', HALF)}</div>
