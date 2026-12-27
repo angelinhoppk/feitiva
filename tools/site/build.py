@@ -102,9 +102,13 @@ def page(path, title, desc, body, *, index=True, ld=None, og='/assets/img/compar
 
 # ---------------------------------------------------------------- página inicial
 
+# desenho do que vem em cada plano: 1 página, 5 páginas, página com agenda no celular
+PAGS = {'Página única': '<i></i>', 'Site completo': '<i></i>' * 5, 'Site com agenda': '<i></i><b></b>'}
+
 def price(name, value, month, desc, items, main=False):
     lis = ''.join(f'<li>{i}</li>' for i in items)
     return f'''<article class="price papel{' main' if main else ''}">
+  <div class="pags n{len(PAGS[name]) // 7}" aria-hidden="true">{PAGS[name]}</div>
   <h3>{name}</h3>
   <p class="v">R$ {value}</p><p class="m">mais R$ {month} por mês</p>
   <p class="d">{desc}</p>
@@ -120,7 +124,16 @@ def work(clip_name, title, text, links, alt, tag='h3'):
 # horários da demonstração da abertura; quem tem nome já está ocupado
 DAY = [('09:00', ''), ('10:30', 'Paulo Reis'), ('14:00', ''), ('15:00', ''), ('16:30', 'Caio Lemos'), ('18:00', '')]
 
+# quem faz o quê em cada etapa: responde por que não fazer o site sozinho
+ETAPAS = [
+    ('Conversa', 'Conta o que a empresa faz.', 'Pergunta o que o site precisa resolver e diz o que dá para fazer.'),
+    ('Proposta', 'Lê e decide.', 'Escreve o preço, o prazo e o que está incluído.'),
+    ('Criação', 'Envia textos e fotos e aprova o desenho.', 'Desenha, programa e mostra tudo num link de prévia.'),
+    ('No ar', 'Usa o site e avisa quando algo mudar.', 'Cuida de domínio, hospedagem e suporte todo mês.'),
+]
+
 FAQ = [
+    ('Não é melhor eu mesmo montar num construtor de sites?', 'Pode ser, se você tem tempo, gosta de mexer e uma página simples resolve. A Feitiva faz mais sentido se você não quer montar nem cuidar do site, se quer um desenho feito para a sua empresa ou se precisa de agenda, pedidos ou painel.'),
     ('Quanto tempo leva?', 'A página única fica pronta em 7 a 14 dias depois que você envia textos e fotos. Site completo, agenda e sistemas têm prazo escrito na proposta, antes de começar.'),
     ('O que a mensalidade cobre?', 'Hospedagem, domínio, suporte e pequenas alterações dentro das horas do plano. Mudanças maiores são orçadas à parte, sempre antes de fazer.'),
     ('Preciso entender de tecnologia?', 'Não. Você aprova o desenho das telas, acompanha por um link de prévia e recebe orientação para usar o painel.'),
@@ -156,17 +169,18 @@ def home():
     slots = ''.join(f'<button type="button" data-h="{h}" aria-pressed="false"{" disabled" if who else ""}>{h}</button>' for h, who in DAY)
     rows = ''.join(f'<li data-h="{h}"><time>{h}</time>' + (f'<div class="ev">{who}<span>Confirmado</span></div>' if who else '<div><span class="livre">Livre</span></div>') + '</li>' for h, who in DAY)
     ramos = ''.join(f'<button type="button" data-ramo="{k}" data-frase="{quebra(fr)}" data-nome="{n}" data-tipo="{t}" data-url="{u}" aria-pressed="{"true" if i == 0 else "false"}">{r}</button>' for i, (k, r, fr, n, t, u) in enumerate(VITRINE))
-    k, _, frase, nome, tipo, url = VITRINE[0]
+    passos = ''.join(f'<li><h3><button type="button" data-passo aria-expanded="true">{t}</button></h3><div class="passo-c"><dl><div><dt>Você</dt><dd>{v}</dd></div><div><dt>Feitiva</dt><dd>{f}</dd></div></dl></div></li>' for t, v, f in ETAPAS)
+    k, _, _, nome, tipo, url = VITRINE[0]
     first = lambda cel: f'<video poster="/assets/clipes/{k}{"-cel" if cel else ""}.webp" muted loop playsinline preload="none"></video>'
     body = f'''
 <section class="hero">
   <div class="wrap">
     <div class="hero-t">
-      <h1><span class="sr">Criamos o site da sua empresa</span><span aria-hidden="true"><span class="l">Criamos o site</span><span class="troca"><b>{quebra(frase)}</b></span></span></h1>
-      <div><p class="lead">A Feitiva desenha, programa e cuida de sites para pequenas empresas, a partir de R$ 397.</p>
+      <h1><span class="sr">Criamos o site da sua empresa</span><span aria-hidden="true"><span class="l">Criamos o site</span><span class="troca"><b>{quebra('da sua empresa')}</b></span></span></h1>
+      <div><p class="lead">A Feitiva desenha, programa e cuida de sites para pequenas empresas. A criação começa em R$ 397, mais R$ 49 por mês.</p>
         <div class="acts">{wa_btn()}<a class="btn btn-2" href="#precos">Ver preços</a></div></div>
     </div>
-    <div class="ramos" role="group" aria-label="Veja um site por ramo">{ramos}</div>
+    <div class="ramos" role="group" aria-label="Veja um site por ramo">{ramos}<a href="{wa('Olá! Vim pelo site da Feitiva. Vocês fazem site para o meu ramo? Eu trabalho com ')}">Outro ramo?</a></div>
     <div class="vit" data-vitrine aria-hidden="true"><div class="tela" data-quadro="">{first(False)}</div><div class="cel" data-quadro="-cel">{first(True)}</div></div>
     <div class="legenda"><span><strong>{nome}</strong>. <span>{tipo}</span></span><a data-abrir href="{url}">Abrir este site</a>{PAUSE}</div>
   </div>
@@ -175,9 +189,9 @@ def home():
 <section class="sec cliente">
   <div class="wrap">
     <div class="retrato">{img('lidiane-foto', 'Lidiane Machado sentada numa poltrona, sorrindo', '(max-width:860px) 92vw, 560px')}</div>
-    <div data-rv><h2>Lidiane recebe pedidos de consulta pelo site</h2>
-      <p class="lead h2-sub">Lidiane Machado é psicóloga e neuropsicóloga em Cotia (SP). Fizemos o site do consultório e o painel em que ela organiza a agenda e os relatórios.</p>
-      <ul class="list h2-sub"><li>Site próprio, no domínio dela</li><li>Pedido de horário a qualquer hora</li><li>Painel com agenda e relatórios por paciente</li></ul>
+    <div data-rv><h2>O site e o painel da Lidiane</h2>
+      <p class="lead h2-sub">Lidiane Machado é psicóloga e neuropsicóloga em Cotia (SP). O paciente pede horário pelo site, e ela organiza a agenda e os relatórios no painel.</p>
+      <ul class="list h2-sub"><li>Site próprio, no domínio dela</li><li>Pedido de horário sem precisar ligar</li><li>Painel com agenda e relatórios por paciente</li></ul>
       <div class="acts"><a class="btn btn-1" href="https://lidianemachadoneuropsi.com.br/">Visitar o site</a><a class="btn btn-2" href="/projetos/consultorio-neuropsicologia/">Ver como foi feito</a></div></div>
   </div>
 </section>
@@ -200,7 +214,7 @@ def home():
   <div class="wrap">
     <div><h2>Seu site também pode atender</h2>
       <p class="lead h2-sub">Além de apresentar a empresa, ele recebe pedidos enquanto você trabalha. Toque num horário e veja o pedido chegar na agenda.</p>
-      <ul class="list"><li><strong>Agenda online</strong>O cliente escolhe um horário livre e você confirma.</li><li><strong>Cardápio com sacola</strong>O pedido chega montado no WhatsApp.</li><li><strong>Painel</strong>Você acompanha pedidos e horários no celular ou no computador.</li></ul></div>
+      <ul class="list"><li><strong>Agenda online</strong><span>O cliente escolhe um horário livre e você confirma.</span></li><li><strong>Cardápio com sacola</strong><span>O pedido chega montado no WhatsApp.</span></li><li><strong>Painel</strong><span>Você acompanha pedidos e horários no celular ou no computador.</span></li></ul></div>
     <div class="stage" data-stage data-fase="escolha" role="group" aria-label="Demonstração: pedido de horário no celular e agenda da empresa">
       <div class="stage-in">
         <div class="cel papel">
@@ -218,35 +232,38 @@ def home():
   </div>
 </section>
 
-<section class="sec" id="estudio">
-  <div class="wrap">
-    <div class="two"><h2>Você fala com quem faz</h2>
-      <div data-rv><p class="big">A Feitiva é um estúdio independente da Grande São Paulo e atende em todo o Brasil. Quem responde no WhatsApp é quem desenha, programa e dá suporte depois.</p></div></div>
-    <ol class="etapas" id="processo" data-rvs>
-      <li><h3>Conversa</h3><p>Você conta o que a empresa faz e o que o site precisa resolver.</p></li>
-      <li><h3>Proposta</h3><p>Preço, prazo e o que está incluído, por escrito.</p></li>
-      <li><h3>Criação</h3><p>Você aprova o desenho e acompanha tudo por um link de prévia.</p></li>
-      <li><h3>No ar</h3><p>O site vai para o seu domínio, e o suporte continua por mês.</p></li>
-    </ol>
-  </div>
-</section>
-
 <section class="sec soft" id="precos">
   <div class="wrap">
     <h2>Quanto custa</h2>
-    <p class="lead h2-sub">Você paga a criação uma vez e uma mensalidade que cobre hospedagem, domínio e suporte.</p>
+    <p class="lead h2-sub">Você paga a criação uma vez e uma mensalidade que cobre hospedagem, domínio e suporte. Todos os planos funcionam no celular.</p>
     <div class="prices" data-rvs>
-      {price('Página única', '397', '49', 'Uma página com seus serviços e o botão do WhatsApp.', ['1 página', '2 rodadas de ajuste', 'Versão para celular'])}
-      {price('Site completo', '697', '79', 'Para apresentar serviços, equipe e fotos em páginas próprias.', ['Até 5 páginas', '2 rodadas de ajuste', 'Versão para celular'])}
-      {price('Site com agenda', '997', '109', 'O site, os pedidos de horário e um painel simples para confirmar.', ['Site e painel', 'Pedido de horário ou de produto', '3 rodadas de ajuste', 'Versão para celular'], True)}
+      {price('Página única', '397', '49', 'Uma página com seus serviços e o botão do WhatsApp.', ['1 página', '2 rodadas de ajuste'])}
+      {price('Site completo', '697', '79', 'Para apresentar serviços, equipe e fotos em páginas próprias.', ['Até 5 páginas', '2 rodadas de ajuste'])}
+      {price('Site com agenda', '997', '109', 'O site recebe os pedidos, e você confirma num painel simples.', ['Pedido de horário ou de produto', 'Painel para confirmar', '3 rodadas de ajuste'], True)}
     </div>
     <div class="custom papel" data-rv><div><h3>Sistema sob medida</h3><p>Relatórios, controle financeiro, mais de um profissional ou outra rotina da sua empresa. O valor depende das telas necessárias.</p></div>{wa_btn('Pedir uma proposta', 'btn-2', 'Olá! Vim pelo site da Feitiva e quero uma proposta de sistema sob medida.')}</div>
     <p class="note terms">São valores de partida. Alguns exemplos acima têm recursos de sistema sob medida, como relatórios e financeiro. Horas de suporte além do plano são combinadas antes.</p>
   </div>
 </section>
 
+<section class="sec feito" id="estudio" data-feito>
+  <div class="feito-in"><div class="wrap">
+    <div class="feito-t"><h2>Você cuida da empresa, nós cuidamos do site</h2>
+      <p class="lead h2-sub">Você fala direto com quem desenha, programa e dá suporte. A Feitiva fica na Grande São Paulo e atende em todo o Brasil.</p></div>
+    <div class="mesa" data-etapa="4" aria-hidden="true">
+      <div class="m-chat"><p>Oi! Tenho um café e preciso de um site.</p><p>Oi! O que ele precisa fazer?</p><p>Mostrar o cardápio e receber pedidos.</p></div>
+      <div class="m-prop"><strong>Proposta</strong><small>Exemplo para um café</small><ul><li>O que entra<b>Site e pedidos</b></li><li>Criação<b>R$ 997</b></li><li>Por mês<b>R$ 109</b></li><li>Prazo<b>Escrito aqui</b></li></ul><i>De acordo</i></div>
+      <div class="m-nav"><div class="m-url"><span>Prévia para aprovar</span><span>www.suaempresa.com.br</span></div>
+        <div class="m-pag"><div class="m-fio"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="m-cor"><video data-src="/assets/clipes/kori.mp4" data-segura poster="/assets/clipes/kori.webp" muted loop playsinline preload="none"></video></div></div></div>
+      <div class="cel m-cel"><video data-src="/assets/clipes/kori-cel.mp4" data-segura poster="/assets/clipes/kori-cel.webp" muted loop playsinline preload="none"></video></div>
+    </div>
+    <ol class="passos" id="processo">{passos}</ol>
+    <div class="feito-p">{PAUSE}</div>
+  </div></div>
+</section>
+
 <section class="sec" id="faq">
-  <div class="wrap two"><h2>Dúvidas comuns</h2><div class="faq">{faq}</div></div>
+  <div class="wrap two"><div><h2>Dúvidas comuns</h2><p class="h2-sub">Ficou outra? Pergunte direto.</p><p class="h2-sub">{wa_btn('Perguntar no WhatsApp', 'btn-2', 'Olá! Vim pelo site da Feitiva e tenho uma dúvida: ')}</p></div><div class="faq">{faq}</div></div>
 </section>
 
 <section class="sec dark" id="contato"><span class="anchor" id="orcamento"></span>
@@ -275,7 +292,7 @@ def home():
           'description': 'Criação de sites para pequenas empresas, com agenda online, cardápio e painel quando precisa.', 'email': EMAIL,
           'telephone': '+55 11 91536-7166', 'areaServed': 'BR', 'priceRange': 'A partir de R$ 397',
           'image': SITE + '/assets/img/compartilhar.jpg', 'sameAs': ['https://instagram.com/feitiva.br']}
-    return page('/', 'Criação de sites para empresas | Feitiva', 'A Feitiva cria sites para pequenas empresas, com agenda online, cardápio e painel quando precisa. Veja projetos em funcionamento e preços a partir de R$ 397.', body, ld=ld)
+    return page('/', 'Criação de sites para empresas | Feitiva', 'A Feitiva cria sites para pequenas empresas, com agenda online, cardápio e painel quando precisa. Veja projetos em funcionamento e preços: a partir de R$ 397, mais R$ 49 por mês.', body, ld=ld)
 
 # ---------------------------------------------------------------- projetos
 

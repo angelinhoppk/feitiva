@@ -30,7 +30,7 @@
 
   /* Vídeos: só carregam perto da tela e só tocam quando aparecem */
   var vids = todos('video[data-src]');
-  var tocar = function (v) { if (v.visivel && !window.feitivaPausa && !calmo) { var p = v.play(); if (p) p.catch(function () {}); } else v.pause(); };
+  var tocar = function (v) { if (v.visivel && !v.hasAttribute('data-segura') && !window.feitivaPausa && !calmo) { var p = v.play(); if (p) p.catch(function () {}); } else v.pause(); };
   if (vids.length && 'IntersectionObserver' in window) {
     var iv = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
@@ -61,7 +61,7 @@
   var vit = d.querySelector('[data-vitrine]');
   if (vit) (function () {
     var bts = todos('[data-ramo]'), troca = d.querySelector('.troca'), nome = d.querySelector('.legenda strong'), tipo = d.querySelector('.legenda span span'), abrir = d.querySelector('[data-abrir]');
-    var quadros = todos('[data-quadro]', vit), auto = !calmo, tempo = 0, naTela = true, atual = 0;
+    var quadros = todos('[data-quadro]', vit), auto = !calmo, tempo = 0, naTela = true, atual = 0, disse = false;
     // cada site fica parado na primeira tela por um instante antes de rolar
     var espera = 0;
     var comecar = function () { todos('video', vit).forEach(function (v) { v.pause(); }); clearTimeout(espera); espera = setTimeout(tocarAtual, 1700); };
@@ -75,7 +75,8 @@
       return v;
     };
     var ir = function (n) {
-      if (n === atual) return; atual = n;
+      if (n === atual && disse) return;
+      var outro = n !== atual; atual = n; disse = true; // a primeira troca muda só a frase, de "sua empresa" para o ramo
       var b = bts[n];
       bts.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
       // a lista de ramos acompanha a troca sem mexer na rolagem da página
@@ -84,15 +85,15 @@
       troca.classList.remove('entra'); troca.classList.add('sai');
       setTimeout(function () { troca.firstElementChild.textContent = bts[atual].dataset.frase; troca.classList.remove('sai'); troca.classList.add('entra'); }, calmo ? 0 : 320);
       nome.textContent = b.dataset.nome; tipo.textContent = b.dataset.tipo; abrir.href = b.dataset.url;
-      quadros.filter(visivel).forEach(function (q) {
+      if (outro) quadros.filter(visivel).forEach(function (q) {
         var v = montar(b, q), velhos = todos('video', q); v.className = 'nova'; q.appendChild(v);
         setTimeout(function () { velhos.forEach(function (x) { x.removeAttribute('src'); x.load(); x.remove(); }); }, 1150);
       });
-      comecar();
+      if (outro) comecar();
     };
     var agendar = function () {
       clearTimeout(tempo);
-      if (auto && naTela && !window.feitivaPausa) tempo = setTimeout(function () { ir((atual + 1) % bts.length); agendar(); }, 7000);
+      if (auto && naTela && !window.feitivaPausa) tempo = setTimeout(function () { ir(disse ? (atual + 1) % bts.length : 0); agendar(); }, disse ? 6000 : 3000);
     };
     bts.forEach(function (b, i) { b.addEventListener('click', function () { auto = false; clearTimeout(tempo); ir(i); }); });
     if (!calmo) quadros.filter(visivel).forEach(function (q) { q.querySelector('video').src = arquivo(bts[0], q) + '.mp4'; });
@@ -100,6 +101,43 @@
     aoPausar.push(function () { tocarAtual(); agendar(); });
     // o topo usa a cor da vitrine só enquanto ela está na tela
     new IntersectionObserver(function (e) { d.body.classList.toggle('passou', !e[0].isIntersecting); }, { rootMargin: '-76px 0px 0px 0px' }).observe(d.querySelector('.hero'));
+  })();
+
+  /* Da conversa ao site no ar: quatro etapas. No computador a rolagem conduz; no celular elas passam
+     sozinhas uma vez, e a pessoa pode tocar em qualquer uma. */
+  var feito = d.querySelector('[data-feito]');
+  if (feito) (function () {
+    var mesa = feito.querySelector('.mesa'), lis = todos('.passos li', feito), filmes = todos('video', mesa), atual = -1, tempo = 0, auto = !calmo, naTela = false;
+    var largo = matchMedia('(min-width:1001px) and (min-height:700px)');
+    var ir = function (n) {
+      if (n === atual) return; atual = n;
+      mesa.dataset.etapa = n + 1;
+      lis.forEach(function (li, i) { li.classList.toggle('on', i === n); li.querySelector('button').setAttribute('aria-expanded', i === n); });
+      filmes.forEach(function (v) { v.toggleAttribute('data-segura', n !== 3); if (n === 3) { try { v.currentTime = 0; } catch (e) {} } tocar(v); });
+    };
+    var preso = function () { return !calmo && largo.matches; };
+    var curso = function () { return feito.offsetHeight - innerHeight; };
+    var topo = function () { return feito.getBoundingClientRect().top; };
+    var ler = function () { if (preso()) ir(Math.max(0, Math.min(3, Math.floor(-topo() / curso() * 4)))); };
+    var seguir = function () {
+      clearTimeout(tempo);
+      if (!preso() && auto && naTela && !window.feitivaPausa && atual < 3) tempo = setTimeout(function () { ir(atual + 1); seguir(); }, 4000);
+    };
+    var arrumar = function () { feito.classList.toggle('preso', preso()); ler(); seguir(); };
+    mesa.classList.toggle('viva', !calmo);
+    ir(0); arrumar(); largo.addEventListener('change', arrumar);
+    // esta seção muda de altura ao ligar: quem chega por um link como /#contato precisa ser levado de novo ao lugar certo
+    var alvo = location.hash.length > 1 && d.getElementById(location.hash.slice(1));
+    if (alvo) addEventListener('load', function () { alvo.scrollIntoView({ behavior: 'instant' }); }, { once: true });
+    addEventListener('scroll', ler, { passive: true });
+    lis.forEach(function (li, i) {
+      li.querySelector('button').addEventListener('click', function () {
+        auto = false; clearTimeout(tempo);
+        if (preso()) scrollTo({ top: scrollY + topo() + curso() * (i + .5) / 4, behavior: 'smooth' }); else ir(i);
+      });
+    });
+    new IntersectionObserver(function (e) { naTela = e[0].isIntersecting; seguir(); }, { threshold: .5 }).observe(mesa);
+    aoPausar.push(seguir);
   })();
 
   /* O retrato desliza de leve com a rolagem */
