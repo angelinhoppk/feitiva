@@ -6,332 +6,311 @@
   <title>Rosé Nail Studio | Manicure, gel e alongamento</title>
   <meta name="description" content="Rosé Nail Studio: manicure, pedicure, esmaltação em gel e alongamento com hora marcada. Agende pelo WhatsApp. Projeto demonstrativo da Feitiva.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#fff4f7">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23d6457f'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='Georgia' font-style='italic' font-size='34'%3ER%3C/text%3E%3C/svg%3E">
-  <link rel="preload" href="../assets/fonts/dm-serif-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#decdb2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%239c0f24'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='Georgia' font-style='italic' font-size='34'%3ER%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="../assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="img/abertura-2048.webp" as="image" media="(max-width: 760px)">
+  <link rel="preload" href="img/abertura-4096.webp" as="image" media="(min-width: 761px)">
+  <!-- Abertura, "gel" e "descanso": modelo fictícia gerada por IA. Demais fotos: Unsplash (licença livre). -->
   <style>
-    @font-face { font-family: "DM Serif Display"; font-style: normal; font-weight: 400; font-display: swap; src: url("../assets/fonts/dm-serif-display-latin-400-normal.woff2") format("woff2"); }
-    @font-face { font-family: "DM Serif Display"; font-style: italic; font-weight: 400; font-display: swap; src: url("../assets/fonts/dm-serif-display-latin-400-italic.woff2") format("woff2"); }
-    @font-face { font-family: "Jost"; font-weight: 300; font-display: swap; src: url("../assets/fonts/jost-latin-300-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Bodoni Moda"; font-weight: 400 900; font-display: swap; src: url("../assets/fonts/bodoni-moda-latin-opsz-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Bodoni Moda"; font-style: italic; font-weight: 400 900; font-display: swap; src: url("../assets/fonts/bodoni-moda-latin-opsz-italic.woff2") format("woff2"); }
     @font-face { font-family: "Jost"; font-weight: 400; font-display: swap; src: url("../assets/fonts/jost-latin-400-normal.woff2") format("woff2"); }
     @font-face { font-family: "Jost"; font-weight: 500; font-display: swap; src: url("../assets/fonts/jost-latin-500-normal.woff2") format("woff2"); }
 
     :root {
-      --white: #ffffff;
-      --blush: #fff4f7;
-      --petal: #fbe3eb;
-      --petal-2: #f6cfdc;
-      --pink: #d6457f;
-      --pink-2: #bf3570;
-      --plum: #4b2e3c;
-      --muted: #876c79;
-      --line: #f1d9e2;
-      --serif: "DM Serif Display", Georgia, serif;
+      --studio: #decdb2;
+      --cream: #f3e9d8;
+      --cherry: #9c0f24;
+      --cherry-dark: #7d0a1b;
+      --ink: #2c1512;
+      --muted: #6d5145;
+      --line: rgba(44, 21, 18, .2);
+      --serif: "Bodoni Moda", "Bodoni 72", Didot, Georgia, serif;
       --sans: "Jost", "Helvetica Neue", Arial, sans-serif;
-      --wrap: 1160px;
-      --pad: clamp(20px, 5vw, 48px);
+      --pad: clamp(20px, 4.5vw, 72px);
+      --gap: clamp(88px, 13vw, 184px);
+      --head: 72px;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
-    body { margin: 0; background: var(--white); color: var(--plum); font: 400 17px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
-    img { display: block; max-width: 100%; }
+    html { scroll-behavior: smooth; scroll-padding-top: var(--head); }
+    body { margin: 0; background: var(--cream); color: var(--ink); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+    img { display: block; max-width: 100%; height: auto; }
     a { color: inherit; text-decoration: none; }
-    h1, h2, h3, p { margin: 0; }
-    ul, ol { margin: 0; padding: 0; list-style: none; }
+    h1, h2, h3, h4, p, figure { margin: 0; }
+    ul { margin: 0; padding: 0; list-style: none; }
     button { font: inherit; cursor: pointer; }
-    :focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; border-radius: 4px; }
-    .wrap { max-width: calc(var(--wrap) + var(--pad) * 2); margin: 0 auto; padding: 0 var(--pad); }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    h1, h2 { font: 400 clamp(46px, 7.6vw, 124px)/.98 var(--serif); letter-spacing: -.025em; color: var(--cherry); text-wrap: balance; font-variation-settings: "opsz" 30; }
+    h1 em, h2 em { display: block; }
 
-    .demo-bar { background: var(--plum); color: #f3dde6; font-size: 13px; text-align: center; padding: 9px 16px; }
+    .demo-bar { background: var(--ink); color: #e9d8c4; font-size: 13px; line-height: 18px; text-align: center; padding: 9px 16px; }
     .demo-bar a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 
     /* Cabeçalho */
-    header { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-    .nav { display: flex; align-items: center; gap: 32px; height: 76px; }
-    .logo { display: flex; flex-direction: column; line-height: 1; }
-    .logo b { font: 400 30px/1 var(--serif); font-style: italic; color: var(--pink); }
-    .logo small { margin-top: 3px; font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--muted); }
-    .nav-links { display: flex; gap: 28px; margin-left: auto; font-size: 16px; color: var(--muted); }
-    .nav-links a { position: relative; padding: 4px 0; transition: color .2s; }
-    .nav-links a:hover { color: var(--pink); }
-
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 28px; border: 1px solid var(--pink); border-radius: 999px; background: var(--pink); color: #fff; font: 500 16px/1 var(--sans); letter-spacing: .01em; transition: background-color .2s, border-color .2s, color .2s, transform .15s; }
-    .btn:hover { background: var(--pink-2); border-color: var(--pink-2); }
-    .btn:active { transform: translateY(1px); }
+    header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 32px; height: var(--head); margin-bottom: calc(var(--head) * -1); padding: 0 var(--pad); transition: background-color .3s, color .3s; }
+    header.on-red { color: var(--cream); }
+    header.solid { background: var(--cream); }
+    .logo { font: italic 400 34px/1 var(--serif); letter-spacing: -.02em; }
+    header nav { display: flex; gap: 30px; margin-left: auto; font-size: 16px; }
+    header nav a { padding: 10px 0; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 0 1px no-repeat; transition: background-size .3s; }
+    header nav a:hover { background-size: 100% 1px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 30px; border: 0; background: var(--cherry); color: #fff; font: 500 17px/1 var(--sans); transition: background-color .2s; }
+    .btn:hover { background: var(--cherry-dark); }
     .btn svg { width: 20px; height: 20px; flex: none; }
-    .btn-outline { background: transparent; color: var(--pink); border-color: var(--petal-2); }
-    .btn-outline:hover { background: var(--blush); border-color: var(--pink); color: var(--pink-2); }
-    .btn-sm { min-height: 42px; padding: 0 20px; font-size: 15px; }
+    .btn-sm { min-height: 44px; padding: 0 22px; font-size: 16px; }
+    header.on-red .btn { background: var(--cream); color: var(--cherry); }
 
-    /* Topo */
-    .hero { background: linear-gradient(180deg, var(--blush) 0%, var(--white) 100%); padding: clamp(48px, 7vw, 96px) 0 clamp(64px, 8vw, 112px); overflow: hidden; }
-    .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
-    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 999px; background: var(--white); border: 1px solid var(--line); color: var(--muted); font-size: 14px; margin-bottom: 26px; }
-    .pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--pink); }
-    h1 { font: 400 clamp(52px, 7.4vw, 100px)/1 var(--serif); color: var(--pink); letter-spacing: -0.015em; }
-    h1 em { display: block; font-style: italic; color: var(--plum); }
-    .hero-copy > p { margin-top: 24px; max-width: 28em; color: var(--muted); font-size: clamp(17px, 1.5vw, 19px); }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
-    .trust { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 40px; font-size: 15px; color: var(--plum); }
-    .trust li { display: inline-flex; align-items: center; gap: 8px; }
-    .trust svg { width: 18px; height: 18px; color: var(--pink); flex: none; }
+    /* Abertura */
+    .hero { position: relative; height: 420vh; background: var(--studio); }
+    .hero-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+    .hero-still, .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .gl .hero-still { visibility: hidden; }
+    .hero canvas { display: none; }
+    .gl .hero canvas { display: block; }
+    .hero-start { position: absolute; left: var(--pad); top: calc(var(--head) + 2.5vh); will-change: transform, opacity; }
+    .hero-start h1 { font-size: min(8.4vw, 14.2vh); }
+    .hero-end { position: absolute; right: var(--pad); bottom: 9vh; width: min(33vw, 460px); }
+    .hero-end p { font: 400 clamp(26px, 2.7vw, 42px)/1.14 var(--serif); letter-spacing: -.015em; font-variation-settings: "opsz" 20; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 28px; }
+    .link { padding: 12px 0; font-weight: 500; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+    .link:hover { text-decoration-thickness: 2px; }
+    .gl .hero-end { opacity: 0; visibility: hidden; }
 
-    .hero-art { position: relative; justify-self: center; width: min(100%, 460px); }
-    .arch { width: 100%; aspect-ratio: 4 / 5; border-radius: 999px 999px 24px 24px; overflow: hidden; background: var(--petal); box-shadow: 0 40px 80px -40px rgba(214,69,127,.45); }
-    .arch img { width: 100%; height: 100%; object-fit: cover; }
-    .bubble { position: absolute; left: -14%; bottom: 10%; width: 42%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 6px solid var(--white); box-shadow: 0 20px 40px -20px rgba(75,46,60,.4); }
-    .bubble img { width: 100%; height: 100%; object-fit: cover; }
-    .price-tag { position: absolute; right: -6%; top: 12%; padding: 14px 18px; border-radius: 18px; background: var(--white); box-shadow: 0 18px 40px -18px rgba(75,46,60,.35); font-size: 14px; color: var(--muted); line-height: 1.3; }
-    .price-tag b { display: block; font: 400 26px/1.1 var(--serif); color: var(--pink); }
-
-    /* Seções */
-    section { padding: clamp(72px, 10vw, 128px) 0; }
-    .sec-head { text-align: center; max-width: 640px; margin: 0 auto clamp(40px, 5vw, 64px); }
-    .sec-head .eyebrow { display: block; font: italic 400 22px/1.2 var(--serif); color: var(--muted); margin-bottom: 6px; }
-    h2 { font: 400 clamp(40px, 5vw, 64px)/1.05 var(--serif); color: var(--pink); letter-spacing: -0.01em; }
-    .sec-head p { margin-top: 14px; color: var(--muted); }
+    /* Sem animação: uma tela só */
+    html:not(.gl) .hero { height: auto; }
+    html:not(.gl) .hero-pin { position: relative; }
+    html:not(.gl) .hero-start h1 { font-size: min(6vw, 9vh); }
 
     /* Serviços */
-    .services { background: var(--blush); }
-    .tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
-    .tabs button { min-height: 44px; padding: 0 20px; border: 1px solid var(--petal-2); border-radius: 999px; background: var(--white); color: var(--plum); font-size: 15px; transition: background-color .2s, color .2s, border-color .2s; }
-    .tabs button:hover { border-color: var(--pink); color: var(--pink); }
-    .tabs button[aria-selected="true"] { background: var(--pink); border-color: var(--pink); color: #fff; }
-    .panel[hidden] { display: none; }
-    .service-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 980px; margin: 0 auto; }
-    .service { display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; align-items: center; padding: 22px 24px; border-radius: 20px; background: var(--white); border: 1px solid var(--line); transition: border-color .2s, transform .2s; }
-    .service:hover { border-color: var(--petal-2); transform: translateY(-2px); }
-    .service h3 { font: 400 24px/1.15 var(--serif); color: var(--plum); }
-    .service .price { font: 400 24px/1 var(--serif); color: var(--pink); text-align: right; }
-    .service p { color: var(--muted); font-size: 15px; }
-    .service .book { justify-self: end; border: 0; background: none; color: var(--pink); font-weight: 500; font-size: 15px; padding: 6px 0; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--petal-2); transition: text-decoration-color .2s; }
-    .service .book:hover { text-decoration-color: var(--pink); }
-    .services-note { text-align: center; margin-top: 28px; color: var(--muted); font-size: 14px; }
+    .services { background: var(--cherry); color: var(--cream); padding: var(--gap) var(--pad); }
+    .services h2 { color: inherit; }
+    .services-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 7vw, 120px); margin-top: clamp(48px, 7vw, 104px); }
+    .stage { position: sticky; top: calc(var(--head) + 3vh); height: min(calc(94vh - var(--head)), 46vw); overflow: hidden; align-self: start; }
+    .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(100% 0 0 0); transform: scale(1.12); transition: clip-path .9s cubic-bezier(.7,0,.15,1), transform 1.3s cubic-bezier(.2,.7,.2,1); }
+    .stage img.on, .stage img.was { clip-path: inset(0); transform: none; }
+    .stage img.on { z-index: 2; }
+    .stage img.was { z-index: 1; }
+    .stage img:not(.on):not(.was) { transition: none; }
+    .group { padding-bottom: clamp(72px, 13vh, 150px); }
+    .group h3 { font: italic 400 clamp(34px, 3.6vw, 56px)/1.05 var(--serif); letter-spacing: -.02em; margin-bottom: 20px; }
+    .group li { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 28px; align-items: center; padding: 20px 0; border-top: 1px solid rgba(243, 233, 216, .28); }
+    .group li:last-child { border-bottom: 1px solid rgba(243, 233, 216, .28); }
+    .group h4 { font: 500 20px/1.3 var(--sans); }
+    .group li p { color: #f0cfc4; font-size: 16px; }
+    .group li p span { white-space: nowrap; }
+    .price { font: 400 30px/1 var(--serif); font-variant-numeric: lining-nums; white-space: nowrap; }
+    .price small { font-size: .6em; }
+    .group button { min-height: 44px; padding: 0 18px; border: 1px solid rgba(243, 233, 216, .55); background: none; color: inherit; font-weight: 500; font-size: 16px; transition: background-color .2s, color .2s; }
+    .group button:hover { background: var(--cream); color: var(--cherry); }
+    .inline { display: none; }
+    .note { font-size: 15px; color: #f0cfc4; }
 
-    /* Galeria */
-    .gallery { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 220px; gap: 14px; }
-    .gallery figure { margin: 0; overflow: hidden; border-radius: 20px; background: var(--petal); }
-    .gallery figure:nth-child(1) { grid-row: span 2; }
-    .gallery figure:nth-child(4) { grid-row: span 2; }
-    .gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
-    .gallery figure:hover img { transform: scale(1.05); }
-    .insta { text-align: center; margin-top: 28px; color: var(--muted); }
-    .insta a { color: var(--pink); font-weight: 500; }
+    /* Trabalhos */
+    .works { position: relative; }
+    .works-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; align-items: center; }
+    .track { display: flex; align-items: center; gap: clamp(20px, 3.2vw, 56px); padding: var(--head) var(--pad) 0; width: max-content; will-change: transform; }
+    .track h2 { flex: none; padding-right: 4vw; }
+    .track figure { flex: none; width: calc(62vh * .75); }
+    .track figure.wide { width: calc(50vh * 1.333); }
+    .track figure:nth-of-type(odd) { margin-top: 7vh; }
+    .track figure:nth-of-type(even) { margin-bottom: 7vh; }
+    .track figure div { overflow: hidden; aspect-ratio: 3 / 4; }
+    .track figure.wide div { aspect-ratio: 4 / 3; }
+    .track img { width: 100%; height: 100%; object-fit: cover; }
+    .js .track img { transform: scale(1.16) translateX(calc(var(--px, 0) * 6%)); }
+    .track figcaption { margin-top: 12px; font: italic 400 21px/1.2 var(--serif); }
 
-    /* Biossegurança */
-    .care-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
-    .care-photo { border-radius: 24px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--petal); }
-    .care-photo img { width: 100%; height: 100%; object-fit: cover; }
-    .care-grid .sec-head { text-align: left; margin: 0 0 32px; }
-    .care-list { display: grid; gap: 18px; }
-    .care-list li { display: grid; grid-template-columns: 52px 1fr; gap: 16px; align-items: start; }
-    .care-list .ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--blush); color: var(--pink); }
-    .care-list .ico svg { width: 24px; height: 24px; }
-    .care-list h3 { font: 400 22px/1.2 var(--serif); color: var(--plum); }
-    .care-list p { color: var(--muted); font-size: 16px; }
+    /* Cuidados */
+    .care { padding-top: calc(var(--gap) * .35); }
+    .care-photo { height: min(82vh, 50vw); overflow: hidden; clip-path: inset(calc((1 - var(--o, 1)) * 14%) calc((1 - var(--o, 1)) * 24%)); }
+    .care-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; transform: scale(calc(1.2 - var(--o, 1) * .2)); }
+    .care-text { padding: clamp(48px, 6vw, 96px) var(--pad) 0; }
+    .care-text ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 5vw, 80px); margin-top: clamp(40px, 5vw, 80px); }
+    .care-text h3 { font: 500 21px/1.3 var(--sans); margin-bottom: 8px; }
+    .care-text li p { color: var(--muted); max-width: 30em; }
 
     /* Agendamento */
-    .booking { background: linear-gradient(180deg, var(--white) 0%, var(--blush) 100%); }
-    .booking-card { display: grid; grid-template-columns: .9fr 1.1fr; max-width: 1000px; margin: 0 auto; border-radius: 28px; overflow: hidden; background: var(--white); box-shadow: 0 40px 80px -50px rgba(75,46,60,.45); border: 1px solid var(--line); }
-    .booking-side { padding: clamp(32px, 4vw, 48px); background: var(--pink); color: #fff; display: flex; flex-direction: column; gap: 18px; }
-    .booking-side h2 { color: #fff; }
-    .booking-side p { color: #fde6ef; }
-    .booking-side ol { display: grid; gap: 12px; margin-top: auto; }
-    .booking-side li { display: flex; gap: 12px; align-items: center; color: #fff; font-size: 16px; }
-    .booking-side li b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.2); font-weight: 500; flex: none; }
-    .form { padding: clamp(28px, 4vw, 48px); display: grid; gap: 18px; }
-    .field { display: grid; gap: 8px; }
-    .field > span, .field legend { font-weight: 500; font-size: 15px; color: var(--plum); padding: 0; }
+    .booking { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 8vw, 140px); margin-top: var(--gap); padding: clamp(72px, 9vw, 136px) var(--pad); background: var(--studio); }
+    .booking h2 { font-size: clamp(46px, 6.2vw, 100px); }
+    .booking > div > p { margin-top: 28px; max-width: 27em; font-size: 19px; }
+    .form { display: grid; gap: 26px; align-content: start; }
+    .field { display: grid; gap: 4px; min-width: 0; }
+    .field > span, .field legend { font-weight: 500; font-size: 16px; padding: 0; }
     fieldset { border: 0; margin: 0; padding: 0; }
-    .form input, .form select, .form textarea { width: 100%; padding: 13px 16px; border: 1px solid var(--petal-2); border-radius: 14px; background: var(--white); color: var(--plum); font: 400 16px/1.4 var(--sans); transition: border-color .2s, box-shadow .2s; }
-    .form input:focus, .form select:focus, .form textarea:focus { outline: none; border-color: var(--pink); box-shadow: 0 0 0 4px rgba(214,69,127,.12); }
+    .form input, .form select, .form textarea { width: 100%; min-width: 0; min-height: 50px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font: 400 19px/1.4 var(--sans); }
+    .form input:focus, .form select:focus, .form textarea:focus { outline: none; border-color: var(--cherry); box-shadow: 0 1px 0 var(--cherry); }
     .form textarea { min-height: 84px; resize: vertical; }
-    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; border-radius: 999px; background: var(--blush); border: 1px solid var(--line); }
-    .seg { position: relative; }
-    .seg input, .form .seg input { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; opacity: 0; pointer-events: none; }
-    .seg label { display: block; text-align: center; padding: 10px 6px; border-radius: 999px; font-size: 15px; color: var(--muted); cursor: pointer; transition: background-color .2s, color .2s; }
-    .seg input:checked + label { background: var(--white); color: var(--pink); font-weight: 500; box-shadow: 0 4px 12px -6px rgba(214,69,127,.5); }
-    .seg input:focus-visible + label { outline: 2px solid var(--pink); }
-    .error { min-height: 22px; color: var(--pink-2); font-size: 14px; font-weight: 500; }
-    .form .btn { width: 100%; background: #1f9d55; border-color: #1f9d55; }
-    .form .btn:hover { background: #188547; border-color: #188547; }
-    .form small { color: var(--muted); font-size: 13px; text-align: center; }
+    .form ::placeholder { color: #6d5145; opacity: 1; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+    .seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 8px; border: 1px solid var(--ink); }
+    .form .seg input { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; pointer-events: none; }
+    .seg label { display: grid; place-items: center; min-height: 50px; cursor: pointer; transition: background-color .2s, color .2s; }
+    .seg input:checked + label { background: var(--ink); color: var(--cream); }
+    .seg input:focus-visible + label { outline: 2px solid var(--cherry); outline-offset: 2px; }
+    .error { color: var(--cherry-dark); font-weight: 500; }
+    .error:empty { display: none; }
+    .form .btn { width: 100%; min-height: 60px; font-size: 18px; }
+    .form small { color: #5c4238; font-size: 15px; font-weight: 400; }
 
     /* Visite */
-    .visit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .visit-card { padding: 28px; border-radius: 22px; background: var(--blush); border: 1px solid var(--line); }
-    .visit-card h3 { font: 400 24px/1.2 var(--serif); color: var(--pink); margin-bottom: 10px; }
-    .visit-card p, .visit-card li { color: var(--plum); }
-    .visit-card li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
-    .visit-card li span:last-child { color: var(--muted); }
+    .visit { padding: var(--gap) var(--pad); }
+    .visit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 5vw, 80px); margin-top: clamp(40px, 5vw, 80px); }
+    .visit h3 { font: 500 21px/1.3 var(--sans); margin-bottom: 8px; }
+    .visit a { display: inline-block; padding: 10px 0; font-weight: 500; text-decoration: underline; text-underline-offset: 5px; }
+    .visit li { display: flex; justify-content: space-between; gap: 12px; max-width: 320px; }
 
-    footer { border-top: 1px solid var(--line); padding: 36px 0 120px; color: var(--muted); font-size: 14px; }
-    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; }
-    footer a { color: var(--pink); }
+    footer { background: var(--cherry); color: var(--cream); overflow: hidden; }
+    .mark { font: italic 400 38vw/.8 var(--serif); letter-spacing: -.05em; text-align: center; padding: 7vw 0 6vw; }
+    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding: 24px var(--pad) 32px; font-size: 15px; }
+    .foot a { text-decoration: underline; text-underline-offset: 3px; }
 
-    .wa-float { position: fixed; right: 20px; bottom: 20px; z-index: 40; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #25d366; color: #fff; box-shadow: 0 12px 30px rgba(37,211,102,.4); transition: transform .2s; }
-    .wa-float:hover { transform: scale(1.06); }
-    .wa-float svg { width: 30px; height: 30px; }
+    /* Entrada dos títulos */
+    .js h2, .js .care-text li, .js .visit-grid > div { opacity: 0; transform: translateY(36px); transition: opacity .8s, transform 1s cubic-bezier(.2,.7,.2,1); }
+    .js .in { opacity: 1 !important; transform: none !important; }
+    .js li:nth-child(2), .js .visit-grid > div:nth-child(2) { transition-delay: .1s; }
+    .js li:nth-child(3), .js .visit-grid > div:nth-child(3) { transition-delay: .2s; }
 
-    @media (max-width: 920px) {
-      .nav-links { display: none; }
-      .nav .btn { margin-left: auto; }
-      .hero-grid, .care-grid, .booking-card { grid-template-columns: 1fr; }
-      .hero-art { width: min(82%, 400px); margin-top: 16px; }
-      .gallery { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 200px; }
-      .gallery figure:nth-child(4) { grid-row: auto; }
-      .visit-grid { grid-template-columns: 1fr; }
-      .care-photo { aspect-ratio: 4 / 3; }
+    @media (max-aspect-ratio: 6/5) {
+      .hero-start h1 { font-size: min(13vw, 10vh); }
+      .hero-end { left: var(--pad); width: auto; bottom: max(3vh, 18px); }
+      .actions { margin-top: 16px; }
     }
-    @media (max-width: 640px) {
-      .service-list { grid-template-columns: 1fr; }
-      .hero-actions .btn { flex: 1 1 100%; }
-      .bubble { left: -8%; }
-      .price-tag { right: -4%; }
-      .two { grid-template-columns: 1fr; }
-      .gallery { grid-auto-rows: 160px; gap: 10px; }
+    @media (max-width: 760px) {
+      :root { --head: 62px; }
+      header nav { display: none; }
+      header .btn { margin-left: auto; }
+      .hero { height: 360vh; }
+      .hero-start { top: calc(var(--head) + 3svh); right: var(--pad); }
+      .hero-start h1 { font-size: min(15.5vw, 9.6svh); }
+      html:not(.gl) .hero-start h1 { font-size: min(13vw, 8svh); }
+      .hero-still { object-position: 46% 50%; }
+      html:not(.gl) .hero-still { top: 22%; height: 52%; }
+      .hero-end p { font-size: clamp(22px, 6.4vw, 28px); }
+      .hero-end .btn { min-height: 50px; }
+      .services-grid { display: block; margin-top: 40px; }
+      .stage { display: none; }
+      .inline { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; margin-bottom: 24px; }
+      .group { padding-bottom: 72px; }
+      .group h3 { margin-bottom: 14px; }
+      .group li { grid-template-columns: 1fr auto; gap: 10px 16px; padding: 18px 0; }
+      .group li { align-items: start; }
+      .group li div { grid-row: 1 / 3; }
+      .group .price { justify-self: end; align-self: start; padding-top: 2px; font-size: 26px; }
+      .group button { padding: 0 14px; }
+      .works { padding-top: var(--gap); }
+      .works-pin { position: static; height: auto; display: block; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--pad); scrollbar-width: none; }
+      .works-pin::-webkit-scrollbar { display: none; }
+      .track { padding-top: 0; align-items: flex-start; }
+      .track h2 { padding: 0; width: 58vw; align-self: center; scroll-snap-align: start; }
+      .track figure, .track figure.wide { width: 74vw; margin: 0 !important; scroll-snap-align: start; }
+      .track figure.wide div { aspect-ratio: 3 / 4; }
+      .js .track img { transform: none; }
+      .care { padding-top: var(--gap); }
+      .care-photo { height: 96vw; }
+      .care-photo img { object-position: 41% 50%; }
+      .care-text ul, .visit-grid, .booking { grid-template-columns: 1fr; }
+      .mark { padding: 14vw 0 10vw; }
+      .foot { padding-bottom: 32px; }
     }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
+    @media (max-width: 420px) { .two { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+      .js h2, .js .care-text li, .js .visit-grid > div { opacity: 1; transform: none; }
+    }
   </style>
+  <script>document.documentElement.className = "js";</script>
 </head>
 <body>
   <div class="demo-bar">Projeto demonstrativo criado pela Feitiva. <a href="https://feitiva.com.br/#contato">Quero um site assim</a></div>
 
-  <header>
-    <div class="wrap nav">
-      <a class="logo" href="#" aria-label="Rosé Nail Studio, início"><b>Rosé</b><small>Nail Studio</small></a>
-      <nav class="nav-links" aria-label="Navegação">
-        <a href="#servicos">Serviços</a>
-        <a href="#trabalhos">Trabalhos</a>
-        <a href="#cuidados">Cuidados</a>
-        <a href="#visite">Visite</a>
-      </nav>
-      <a class="btn btn-sm" href="#agendar">Agendar</a>
-    </div>
+  <header data-header>
+    <a class="logo" href="#" aria-label="Rosé Nail Studio, início">Rosé</a>
+    <nav aria-label="Navegação">
+      <a href="#servicos">Serviços</a>
+      <a href="#trabalhos">Trabalhos</a>
+      <a href="#cuidados">Cuidados</a>
+      <a href="#visite">Visite</a>
+    </nav>
+    <a class="btn btn-sm" href="#agendar">Agendar</a>
   </header>
 
   <main>
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <span class="pill"><i aria-hidden="true"></i>Nail designer · Centro</span>
+    <section class="hero" data-hero aria-labelledby="hero-title">
+      <div class="hero-pin">
+        <img class="hero-still" src="img/final-1600.webp" width="1600" height="900" alt="Modelo deitada no chão de um estúdio creme estende a mão para a câmera, com unhas longas cor de cereja">
+        <canvas data-canvas aria-hidden="true"></canvas>
+        <div class="hero-start" data-start>
           <h1 id="hero-title">Unhas lindas, <em>do seu jeito.</em></h1>
-          <p>Manicure, esmaltação em gel e alongamento com hora marcada, num espaço pensado para você relaxar enquanto a gente cuida dos detalhes.</p>
-          <div class="hero-actions">
-            <a class="btn" href="#agendar">Agendar horário</a>
-            <a class="btn btn-outline" href="#servicos">Ver serviços e preços</a>
-          </div>
-          <ul class="trust">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Materiais esterilizados</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Lixas descartáveis</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Sem espera</li>
-          </ul>
         </div>
-        <div class="hero-art">
-          <div class="arch"><img src="https://images.unsplash.com/photo-1612887390768-fb02affea7a6?auto=format&fit=crop&w=900&h=1125&q=72" width="900" height="1125" fetchpriority="high" alt="Mão com unhas amendoadas em tom rosa sobre tecido branco"></div>
-          <div class="bubble"><img src="https://images.unsplash.com/photo-1610992015762-45dca7fa3a85?auto=format&fit=crop&w=400&h=400&q=70" alt="Unhas bem cuidadas em tom rosa claro"></div>
-          <div class="price-tag">Esmaltação em gel<b>a partir de R$ 70</b></div>
+        <div class="hero-end" data-end>
+          <p>Manicure, gel e alongamento com hora marcada.</p>
+          <div class="actions">
+            <a class="btn" href="#agendar">Agendar horário</a>
+            <a class="link" href="#servicos">Ver preços</a>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="services" id="servicos" aria-labelledby="servicos-title">
-      <div class="wrap">
-        <div class="sec-head">
-          <span class="eyebrow">o que fazemos</span>
-          <h2 id="servicos-title">Serviços e preços</h2>
-          <p>Escolha o serviço e toque em "Agendar". O pedido de horário já vem preenchido.</p>
-        </div>
-
-        <div class="tabs" role="tablist" aria-label="Categorias de serviço">
-          <button role="tab" aria-selected="true" aria-controls="p-maos" id="t-maos">Mãos e pés</button>
-          <button role="tab" aria-selected="false" aria-controls="p-gel" id="t-gel" tabindex="-1">Gel</button>
-          <button role="tab" aria-selected="false" aria-controls="p-along" id="t-along" tabindex="-1">Alongamento</button>
-          <button role="tab" aria-selected="false" aria-controls="p-extras" id="t-extras" tabindex="-1">Extras</button>
-        </div>
-
-        <div class="panel" id="p-maos" role="tabpanel" aria-labelledby="t-maos">
-          <ul class="service-list">
-            <li class="service"><h3>Manicure</h3><span class="price">R$ 35</span><p>Cutilagem e esmaltação tradicional · 45 min</p><button class="book" data-service="Manicure">Agendar</button></li>
-            <li class="service"><h3>Pedicure</h3><span class="price">R$ 40</span><p>Cutilagem, lixa nos pés e esmaltação · 50 min</p><button class="book" data-service="Pedicure">Agendar</button></li>
-            <li class="service"><h3>Pé e mão</h3><span class="price">R$ 70</span><p>O combo mais pedido · 1h30</p><button class="book" data-service="Pé e mão">Agendar</button></li>
-            <li class="service"><h3>Spa dos pés</h3><span class="price">R$ 55</span><p>Esfoliação, hidratação e esmaltação · 1h</p><button class="book" data-service="Spa dos pés">Agendar</button></li>
-          </ul>
-        </div>
-        <div class="panel" id="p-gel" role="tabpanel" aria-labelledby="t-gel" hidden>
-          <ul class="service-list">
-            <li class="service"><h3>Esmaltação em gel</h3><span class="price">R$ 70</span><p>Brilho que dura até 3 semanas · 1h</p><button class="book" data-service="Esmaltação em gel">Agendar</button></li>
-            <li class="service"><h3>Blindagem</h3><span class="price">R$ 80</span><p>Camada de gel que fortalece a unha natural · 1h15</p><button class="book" data-service="Blindagem">Agendar</button></li>
-            <li class="service"><h3>Banho de gel</h3><span class="price">R$ 90</span><p>Mais resistência e acabamento natural · 1h20</p><button class="book" data-service="Banho de gel">Agendar</button></li>
-            <li class="service"><h3>Remoção de gel</h3><span class="price">R$ 30</span><p>Retirada sem agredir a unha · 30 min</p><button class="book" data-service="Remoção de gel">Agendar</button></li>
-          </ul>
-        </div>
-        <div class="panel" id="p-along" role="tabpanel" aria-labelledby="t-along" hidden>
-          <ul class="service-list">
-            <li class="service"><h3>Fibra de vidro</h3><span class="price">R$ 150</span><p>Alongamento leve e natural · 2h30</p><button class="book" data-service="Alongamento em fibra de vidro">Agendar</button></li>
-            <li class="service"><h3>Gel na tips</h3><span class="price">R$ 140</span><p>Comprimento e formato do seu jeito · 2h</p><button class="book" data-service="Alongamento gel na tips">Agendar</button></li>
-            <li class="service"><h3>Manutenção</h3><span class="price">R$ 100</span><p>A cada 15 a 21 dias · 1h30</p><button class="book" data-service="Manutenção de alongamento">Agendar</button></li>
-          </ul>
-        </div>
-        <div class="panel" id="p-extras" role="tabpanel" aria-labelledby="t-extras" hidden>
-          <ul class="service-list">
-            <li class="service"><h3>Nail art</h3><span class="price">R$ 10</span><p>Por unha · desenhos, pedrarias e francesinha</p><button class="book" data-service="Nail art">Agendar</button></li>
-            <li class="service"><h3>Francesinha</h3><span class="price">R$ 15</span><p>Adicional em qualquer esmaltação</p><button class="book" data-service="Francesinha">Agendar</button></li>
-          </ul>
-        </div>
-        <p class="services-note">Preços de exemplo, para demonstração.</p>
-      </div>
-    </section>
-
-    <section id="trabalhos" aria-labelledby="trabalhos-title">
-      <div class="wrap">
-        <div class="sec-head">
-          <span class="eyebrow">feitos com carinho</span>
-          <h2 id="trabalhos-title">Nossos trabalhos</h2>
-        </div>
-        <div class="gallery">
-          <figure><img loading="lazy" src="https://images.unsplash.com/photo-1604902396830-aca29e19b067?auto=format&fit=crop&w=600&h=900&q=70" alt="Unhas rosadas sobre fundo rosa"></figure>
-          <figure><img loading="lazy" src="https://images.unsplash.com/photo-1769687209448-025548dfca8b?auto=format&fit=crop&w=600&h=440&q=70" alt="Unhas decoradas com detalhes delicados"></figure>
-          <figure><img loading="lazy" src="https://images.unsplash.com/photo-1684609365994-a144ee021c88?auto=format&fit=crop&w=600&h=440&q=70" alt="Unhas longas com glitter rosé"></figure>
-          <figure><img loading="lazy" src="https://images.unsplash.com/photo-1680540484256-f9192e550aa2?auto=format&fit=crop&w=600&h=900&q=70" alt="Mãos com esmaltação rosa e branca"></figure>
-          <figure><img loading="lazy" src="https://images.unsplash.com/photo-1709839454771-704f7af2ce0c?auto=format&fit=crop&w=600&h=440&q=70" alt="Unhas em tom nude com acabamento natural"></figure>
-          <figure><img loading="lazy" src="https://images.unsplash.com/photo-1754799670380-17640d939e32?auto=format&fit=crop&w=600&h=440&q=70" alt="Mãos com unhas feitas e anéis"></figure>
-        </div>
-        <p class="insta">Veja mais no Instagram: <a href="#">@rosenailstudio</a></p>
-      </div>
-    </section>
-
-    <section id="cuidados" aria-labelledby="cuidados-title">
-      <div class="wrap care-grid">
-        <div class="care-photo"><img loading="lazy" src="https://images.unsplash.com/photo-1522337660859-02fbefca4702?auto=format&fit=crop&w=800&h=1000&q=70" alt="Esmaltação de unhas em tom rosa"></div>
+      <h2 id="servicos-title">Serviços <em>e preços</em></h2>
+      <div class="services-grid">
+        <div class="stage" data-stage aria-hidden="true"><img src="img/maos.webp" width="900" height="1125" loading="lazy" alt="" class=on><img src="img/gel.webp" width="900" height="1125" loading="lazy" alt=""><img src="img/alongamento.webp" width="900" height="1125" loading="lazy" alt=""><img src="img/nail-art.webp" width="900" height="1125" loading="lazy" alt=""></div>
         <div>
-          <div class="sec-head">
-            <span class="eyebrow">sua segurança primeiro</span>
-            <h2 id="cuidados-title">Cuidado em cada detalhe</h2>
+          <div class="group" data-group="0">
+            <img class="inline" src="img/maos.webp" width="900" height="1125" loading="lazy" alt="Mão com esmalte vermelho cremoso">
+            <h3>Mãos e pés</h3>
+            <ul><li><div><h4>Manicure</h4><p>Cutilagem e esmaltação tradicional · <span>45 min</span></p></div><span class="price"><small>R$</small> 35</span><button type="button" data-service="Manicure" aria-label="Agendar Manicure">Agendar</button></li><li><div><h4>Pedicure</h4><p>Cutilagem, lixa nos pés e esmaltação · <span>50 min</span></p></div><span class="price"><small>R$</small> 40</span><button type="button" data-service="Pedicure" aria-label="Agendar Pedicure">Agendar</button></li><li><div><h4>Pé e mão</h4><p>O combo mais pedido · <span>1h30</span></p></div><span class="price"><small>R$</small> 70</span><button type="button" data-service="Pé e mão" aria-label="Agendar Pé e mão">Agendar</button></li><li><div><h4>Spa dos pés</h4><p>Esfoliação, hidratação e esmaltação · <span>1h</span></p></div><span class="price"><small>R$</small> 55</span><button type="button" data-service="Spa dos pés" aria-label="Agendar Spa dos pés">Agendar</button></li></ul>
           </div>
-          <ul class="care-list">
-            <li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><h3>Materiais esterilizados</h3><p>Alicates e espátulas passam por autoclave e são abertos na sua frente.</p></div></li>
-            <li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></span><div><h3>Lixas e palitos descartáveis</h3><p>Usados uma única vez, só no seu atendimento.</p></div></li>
-            <li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><h3>Hora marcada, sem espera</h3><p>Um atendimento por vez, com tempo para fazer tudo com calma.</p></div></li>
-          </ul>
+          <div class="group" data-group="1">
+            <img class="inline" src="img/gel.webp" width="900" height="1125" loading="lazy" alt="Mão aberta com unhas longas em gel vermelho e anéis de pérola">
+            <h3>Gel</h3>
+            <ul><li><div><h4>Esmaltação em gel</h4><p>Brilho que dura até 3 semanas · <span>1h</span></p></div><span class="price"><small>R$</small> 70</span><button type="button" data-service="Esmaltação em gel" aria-label="Agendar Esmaltação em gel">Agendar</button></li><li><div><h4>Blindagem</h4><p>Camada de gel que fortalece a unha natural · <span>1h15</span></p></div><span class="price"><small>R$</small> 80</span><button type="button" data-service="Blindagem" aria-label="Agendar Blindagem">Agendar</button></li><li><div><h4>Banho de gel</h4><p>Mais resistência e acabamento natural · <span>1h20</span></p></div><span class="price"><small>R$</small> 90</span><button type="button" data-service="Banho de gel" aria-label="Agendar Banho de gel">Agendar</button></li><li><div><h4>Remoção de gel</h4><p>Retirada sem agredir a unha · <span>30 min</span></p></div><span class="price"><small>R$</small> 30</span><button type="button" data-service="Remoção de gel" aria-label="Agendar Remoção de gel">Agendar</button></li></ul>
+          </div>
+          <div class="group" data-group="2">
+            <img class="inline" src="img/alongamento.webp" width="900" height="1125" loading="lazy" alt="Mãos com unhas longas em vinho e anéis dourados">
+            <h3>Alongamento</h3>
+            <ul><li><div><h4>Fibra de vidro</h4><p>Alongamento leve e natural · <span>2h30</span></p></div><span class="price"><small>R$</small> 150</span><button type="button" data-service="Alongamento em fibra de vidro" aria-label="Agendar Fibra de vidro">Agendar</button></li><li><div><h4>Gel na tips</h4><p>Comprimento e formato do seu jeito · <span>2h</span></p></div><span class="price"><small>R$</small> 140</span><button type="button" data-service="Alongamento gel na tips" aria-label="Agendar Gel na tips">Agendar</button></li><li><div><h4>Manutenção</h4><p>A cada 15 a 21 dias · <span>1h30</span></p></div><span class="price"><small>R$</small> 100</span><button type="button" data-service="Manutenção de alongamento" aria-label="Agendar Manutenção">Agendar</button></li></ul>
+          </div>
+          <div class="group" data-group="3">
+            <img class="inline" src="img/nail-art.webp" width="900" height="1125" loading="lazy" alt="Unhas pontudas com arte em vermelho e prata">
+            <h3>Extras</h3>
+            <ul><li><div><h4>Nail art</h4><p>Desenhos e pedrarias · <span>por unha</span></p></div><span class="price"><small>R$</small> 10</span><button type="button" data-service="Nail art" aria-label="Agendar Nail art">Agendar</button></li><li><div><h4>Francesinha</h4><p>Adicional em qualquer esmaltação</p></div><span class="price"><small>R$</small> 15</span><button type="button" data-service="Francesinha" aria-label="Agendar Francesinha">Agendar</button></li></ul>
+          </div>
+          <p class="note">Preços de exemplo, para demonstração.</p>
         </div>
+      </div>
+    </section>
+
+    <section class="works" id="trabalhos" data-works aria-labelledby="trabalhos-title">
+      <div class="works-pin">
+        <div class="track" data-track>
+          <h2 id="trabalhos-title">Nossos <em>trabalhos</em></h2>
+          <figure class=""><div><img src="img/t1.webp" width="900" height="1200" loading="lazy" alt="Duas mãos com unhas curtas vermelhas sob luz forte"></div><figcaption>Vermelho clássico</figcaption></figure><figure class="wide"><div><img src="img/t4.webp" width="1200" height="900" loading="lazy" alt="Unhas com glitter rosé sobre fundo escuro"></div><figcaption>Glitter rosé</figcaption></figure><figure class=""><div><img src="img/t2.webp" width="900" height="1200" loading="lazy" alt="Mulher de preto mostrando unhas longas vermelhas"></div><figcaption>Alongamento quadrado</figcaption></figure><figure class=""><div><img src="img/t3.webp" width="900" height="1200" loading="lazy" alt="Unhas amendoadas vermelhas e brilhantes em fundo preto"></div><figcaption>Amendoada em gel</figcaption></figure><figure class=""><div><img src="img/t5.webp" width="900" height="1200" loading="lazy" alt="Mãos com esmalte vermelho segurando um perfume"></div><figcaption>Vermelho cremoso</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="care" id="cuidados" aria-labelledby="cuidados-title">
+      <div class="care-photo" data-open><img src="img/descanso.webp" width="2100" height="800" loading="lazy" alt="Modelo deitada de olhos fechados, relaxada, com brinco e colar de pérolas"></div>
+      <div class="care-text">
+        <h2 id="cuidados-title">Feche os olhos. <em>A gente cuida.</em></h2>
+        <ul>
+          <li><h3>Materiais esterilizados</h3><p>Alicates e espátulas passam por autoclave e são abertos na sua frente.</p></li>
+          <li><h3>Lixas e palitos descartáveis</h3><p>Usados uma única vez, só no seu atendimento.</p></li>
+          <li><h3>Hora marcada, sem espera</h3><p>Um atendimento por vez, com tempo para fazer tudo com calma.</p></li>
+        </ul>
       </div>
     </section>
 
     <section class="booking" id="agendar" aria-labelledby="agendar-title">
-      <div class="wrap">
-        <div class="booking-card">
-          <div class="booking-side">
-            <h2 id="agendar-title">Agende seu horário</h2>
-            <p>Escolha o serviço, o dia e o período. A mensagem abre pronta no WhatsApp e a gente confirma o horário com você.</p>
-            <ol>
-              <li><b>1</b>Preencha os dados</li>
-              <li><b>2</b>Envie pelo WhatsApp</li>
-              <li><b>3</b>Receba a confirmação</li>
-            </ol>
-          </div>
-          <form class="form" data-form novalidate>
+      <div>
+        <h2 id="agendar-title">Agende <em>seu horário</em></h2>
+        <p>Escolha o serviço, o dia e o período. A mensagem abre pronta no WhatsApp e a gente confirma o horário com você.</p>
+      </div>
+      <form class="form" data-form novalidate>
             <label class="field"><span>Serviço</span>
               <select name="service" required>
                 <option value="">Selecione</option>
@@ -353,7 +332,7 @@
                 <input type="radio" name="period" id="pn" value="Noite"><label for="pn">Noite</label>
               </div>
             </fieldset>
-            <label class="field"><span>Observação <small style="font-size:13px;color:var(--muted)">(opcional)</small></span><textarea name="obs" placeholder="Ex.: quero repetir a cor da última vez, tenho alergia a algum produto..."></textarea></label>
+            <label class="field"><span>Observação <small>(opcional)</small></span><textarea name="obs" placeholder="Ex.: quero repetir a cor da última vez, tenho alergia a algum produto..."></textarea></label>
             <p class="error" data-error role="alert"></p>
             <button class="btn" type="submit">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>
@@ -361,79 +340,200 @@
             </button>
             <small>O horário só fica garantido depois da nossa confirmação.</small>
           </form>
-        </div>
-      </div>
     </section>
 
-    <section id="visite" aria-labelledby="visite-title">
-      <div class="wrap">
-        <div class="sec-head"><span class="eyebrow">te esperamos</span><h2 id="visite-title">Visite o estúdio</h2></div>
-        <div class="visit-grid">
-          <div class="visit-card"><h3>Endereço</h3><p>Rua das Hortênsias, 85, sala 2<br>Centro</p></div>
-          <div class="visit-card"><h3>Horários</h3><ul><li><span>Terça a sexta</span><span>9h às 19h</span></li><li><span>Sábado</span><span>8h às 16h</span></li><li><span>Domingo e segunda</span><span>Fechado</span></li></ul></div>
-          <div class="visit-card"><h3>Pagamento</h3><p>Pix, cartão de crédito e débito. Endereço e valores de exemplo, para demonstração.</p></div>
-        </div>
+    <section class="visit" id="visite" aria-labelledby="visite-title">
+      <h2 id="visite-title">Visite <em>o estúdio</em></h2>
+      <div class="visit-grid">
+        <div><h3>Endereço</h3><p>Rua das Hortênsias, 85, sala 2<br>Centro</p><a href="https://wa.me/5511900000000?text=Ol%C3%A1!%20Quero%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Falar no WhatsApp</a></div>
+        <div><h3>Horários</h3><ul><li><span>Terça a sexta</span><span>9h às 19h</span></li><li><span>Sábado</span><span>8h às 16h</span></li><li><span>Domingo e segunda</span><span>Fechado</span></li></ul></div>
+        <div><h3>Pagamento</h3><p>Pix, cartão de crédito e débito. Endereço e valores de exemplo, para demonstração.</p></div>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="wrap">
-      <span>© <span data-year>2026</span> Rosé Nail Studio · marca fictícia</span>
-      <span>Site feito pela <a href="https://feitiva.com.br/">Feitiva</a></span>
+    <p class="mark" aria-hidden="true">Rosé</p>
+    <div class="foot">
+      <span>© <span data-year>2026</span> Rosé Nail Studio · marca fictícia da Feitiva</span>
+      <span><a href="/privacidade/">Privacidade e cookies</a> · Site feito pela <a href="https://feitiva.com.br/">Feitiva</a></span>
     </div>
   </footer>
-
-  <a class="wa-float" href="https://wa.me/5511900000000?text=Ol%C3%A1!%20Quero%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>
-  </a>
 
   <script>
   (function () {
     "use strict";
     var WHATSAPP = "5511900000000"; // número fictício de demonstração
-    document.querySelectorAll("[data-year]").forEach(function (e) { e.textContent = new Date().getFullYear(); });
+    var $ = function (s) { return document.querySelector(s); };
+    var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+    var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var clamp = function (v) { return Math.min(1, Math.max(0, v)); };
+    var span = function (v, a, b) { return clamp((v - a) / (b - a)); };
+    var soft = function (v) { return v * v * (3 - 2 * v); };
+    $("[data-year]").textContent = new Date().getFullYear();
 
-    // Abas de serviços (com teclado)
-    var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-    function select(tab) {
-      tabs.forEach(function (t) {
-        var on = t === tab;
-        t.setAttribute("aria-selected", String(on));
-        t.tabIndex = on ? 0 : -1;
-        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    /* Abertura: a foto vira uma cena com parede e chão, e a câmera anda nela conforme o scroll.
+       Medidas da cena: a foto original tem 1600 x 900; o chão começa em y = 372. */
+    var hero = $("[data-hero]"), header = $("[data-header]"), start = $("[data-start]"), end = $("[data-end]");
+    var canvas = $("[data-canvas]"), gl = null, u = {}, small = matchMedia("(max-width: 760px)").matches;
+
+    var FRAG = "#version 300 es\n" +
+      "precision highp float; uniform sampler2D tex; uniform vec4 win, area; uniform vec2 size; uniform float s, fix, z, go, red; out vec4 o;\n" +
+      "void main(){\n" +
+      "  vec2 p = win.xy + vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / size * win.zw;\n" +
+      "  vec2 nail = vec2(604., 792.);\n" +
+      "  p = nail + (p - mix(nail, win.xy + win.zw * .5, go)) / z;\n" +
+      "  float A = 600., k = 800. + (800. - fix) * (s - 1.), line = 372. + 318. * (s - 1.) / 1.15, D = 1. - 1. / s; vec2 q;\n" +
+      "  if (p.y < line || D < .0005) q = vec2(800. + (p.x - k) / s, 372. + (p.y - line) / s);\n" +
+      "  else { float w = 1. / ((p.y - line) * s * D / (A * A) + s / A); q = vec2(800. + (p.x - k) * w / A, -228. + (A - w) / D); }\n" +
+      "  vec2 t = (q - area.xy) / area.zw; vec3 c = texture(tex, t).rgb;\n" +
+      "  float far = smoothstep(-40., 70., max(max(-q.y, q.y - 890.), max(-q.x, q.x - 1600.)));\n" +
+      "  if (far > 0.) c = mix(c, textureLod(tex, clamp(t, .03, .97), 7.).rgb, far);\n" +
+      "  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) * .014;\n" +
+      "  c = mix(c, c * vec3(.86, .16, .22), smoothstep(0., .55, red));\n" +
+      "  o = vec4(mix(c, vec3(156., 15., 36.) / 255., smoothstep(.3, 1., red)), 1.);\n" +
+      "}";
+    function setup(img) {
+      gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
+      if (!gl || gl.getParameter(gl.MAX_TEXTURE_SIZE) < img.naturalWidth) { gl = null; return false; }
+      var pr = gl.createProgram();
+      [[gl.VERTEX_SHADER, "#version 300 es\nin vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }"], [gl.FRAGMENT_SHADER, FRAG]].forEach(function (d) {
+        var sh = gl.createShader(d[0]); gl.shaderSource(sh, d[1]); gl.compileShader(sh); gl.attachShader(pr, sh);
       });
+      gl.bindAttribLocation(pr, 0, "a"); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { gl = null; return false; }
+      gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      ["win", "area", "size", "s", "fix", "z", "go", "red"].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); });
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      var ext = gl.getExtension("EXT_texture_filter_anisotropic");
+      if (ext) gl.texParameteri(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+      if (small) gl.uniform4f(u.area, 100, -120, 1300, 1080); else gl.uniform4f(u.area, -300, -120, 2200, 1080);
+      return true;
     }
-    tabs.forEach(function (t, i) {
-      t.addEventListener("click", function () { select(t); });
-      t.addEventListener("keydown", function (e) {
-        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-        var next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
-        select(next); next.focus();
+    function size() {
+      var w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 2), a = w / h, vw, vh, vx, vy;
+      canvas.width = Math.round(w * d); canvas.height = Math.round(h * d);
+      if (a >= 1.2) { vh = Math.min(900, 2180 / a); vw = vh * a; vx = Math.max(-300, 850 - vw / 2); vy = vh < 900 ? 890 - vh : 0; }
+      else { vw = Math.max(800, 1000 * a); vh = vw / a; vx = 775 - vw / 2; vy = 862 - vh * (1 - 185 / h); }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(u.size, canvas.width, canvas.height);
+      gl.uniform4f(u.win, vx, vy, vw, vh);
+      gl.uniform1f(u.fix, a >= 1.2 ? 765 : 640);
+    }
+    function draw(p, intro) {
+      var pull = span(p, .02, .52), dive = span(p, .7, .97);
+      pull = .35 * pull + .65 * soft(pull);
+      var zoom = Math.pow(26, dive * dive);
+      gl.uniform1f(u.s, Math.pow(2.15, 1 - pull) + .22 * intro * (1 - pull));
+      gl.uniform1f(u.z, zoom);
+      gl.uniform1f(u.go, soft(span(dive, 0, .75)));
+      gl.uniform1f(u.red, soft(span(zoom, 3.5, 20)));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      var a = 1 - span(p, .05, .17), b = span(p, .46, .55) * (1 - span(p, .69, .74));
+      start.style.opacity = a; start.style.visibility = a ? "visible" : "hidden"; start.style.transform = "translateY(" + (a - 1) * 16 + "px)";
+      end.style.opacity = b; end.style.visibility = b ? "visible" : "hidden"; end.style.transform = "translateY(" + (1 - b) * 24 + "px)";
+      header.classList.toggle("on-red", zoom > 7.5);
+    }
+
+    /* Trabalhos em trilho horizontal e foto que abre: só em tela larga */
+    var works = $("[data-works]"), track = $("[data-track]"), photos = $$("[data-track] figure"), open = $("[data-open]"), run = 0;
+    var wide = matchMedia("(min-width: 761px)");
+    function layout() {
+      run = wide.matches && !calm ? Math.max(0, track.scrollWidth - innerWidth) : 0;
+      works.style.height = run ? innerHeight + run + "px" : "";
+      if (calm && wide.matches) { $(".works-pin").style.overflowX = "auto"; }
+      if (!run) track.style.transform = "";
+      if (gl) size();
+    }
+
+    var shown = -1, target = 0, t0 = 0, last = 0, INTRO = 1400;
+    function heroProgress() { return clamp((scrollY - hero.offsetTop) / Math.max(1, hero.offsetHeight - innerHeight)); }
+    function tick(now) {
+      var dt = Math.min(60, now - last); last = now;
+      if (gl) {
+        target = heroProgress();
+        var intro = Math.pow(1 - clamp((now - t0) / INTRO), 3);
+        var next = shown < 0 ? target : shown + (target - shown) * (1 - Math.exp(-dt / 95));
+        if (Math.abs(target - next) < .0002) next = target;
+        if (next !== shown || intro > 0 || dirty) { shown = next; draw(shown, intro); }
+      }
+      dirty = false;
+      if (run) {
+        var x = clamp((scrollY - works.offsetTop) / run) * run;
+        track.style.transform = "translate3d(" + -x + "px,0,0)";
+        photos.forEach(function (f) { f.style.setProperty("--px", ((f.offsetLeft + f.offsetWidth / 2 - x) / innerWidth - .5).toFixed(3)); });
+      }
+      if (!calm) {
+        var r = open.getBoundingClientRect();
+        if (r.top < innerHeight && r.bottom > 0) open.style.setProperty("--o", soft(clamp((innerHeight - r.top) / (innerHeight * .85))).toFixed(3));
+      }
+      var over = scrollY > hero.offsetTop + hero.offsetHeight - header.offsetHeight - 4;
+      header.classList.toggle("solid", over);
+      if (over) header.classList.remove("on-red");
+      requestAnimationFrame(tick);
+    }
+    var dirty = true;
+    addEventListener("resize", function () { layout(); dirty = true; });
+    addEventListener("load", layout);
+    if (document.fonts) document.fonts.ready.then(layout);
+    layout();
+    if (!calm) {
+      var img = new Image();
+      img.onload = function () {
+        if (!setup(img)) return;
+        document.documentElement.classList.add("gl");
+        layout(); t0 = performance.now(); dirty = true;
+        // A abertura muda a altura da página: refaz o salto quando o link já trazia uma seção.
+        if (location.hash.length > 1 && $(location.hash)) $(location.hash).scrollIntoView({ behavior: "instant" });
+      };
+      img.src = small ? "img/abertura-2048.webp" : "img/abertura-4096.webp";
+      canvas.addEventListener("webglcontextlost", function () { gl = null; document.documentElement.classList.remove("gl"); start.removeAttribute("style"); end.removeAttribute("style"); layout(); });
+    }
+    requestAnimationFrame(tick);
+
+    /* Títulos entram quando aparecem */
+    var see = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); see.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    $$("h2, .care-text li, .visit-grid > div").forEach(function (e) { see.observe(e); });
+
+    /* A foto acompanha o grupo de serviços que está no meio da tela */
+    var stage = $$("[data-stage] img"), now = 0;
+    var mid = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var i = +e.target.getAttribute("data-group");
+        if (!e.isIntersecting || i === now) return;
+        stage.forEach(function (m, k) { m.className = k === i ? "on" : k === now ? "was" : ""; });
+        now = i;
       });
-    });
+    }, { rootMargin: "-50% 0px -49% 0px" });
+    $$("[data-group]").forEach(function (g) { mid.observe(g); });
 
-    var form = document.querySelector("[data-form]");
-    var err = document.querySelector("[data-error]");
-
-    // Data mínima: hoje
+    /* Agendamento */
+    var form = $("[data-form]"), err = $("[data-error]");
     var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     form.date.min = today;
-
-    // "Agendar" em um serviço preenche o formulário
-    document.querySelectorAll("[data-service]").forEach(function (b) {
+    $$("[data-service]").forEach(function (b) {
       b.addEventListener("click", function () {
         form.service.value = b.getAttribute("data-service");
-        document.getElementById("agendar").scrollIntoView({ behavior: "smooth" });
-        setTimeout(function () { form.date.focus({ preventScroll: true }); }, 600);
+        $("#agendar").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+        setTimeout(function () { form.date.focus({ preventScroll: true }); }, 900);
       });
     });
-
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      var day = form.date.value ? new Date(form.date.value + "T12:00:00").getDay() : -1;
       if (!form.service.value) { err.textContent = "Escolha um serviço."; form.service.focus(); return; }
       if (!form.date.value || form.date.value < today) { err.textContent = "Escolha um dia a partir de hoje."; form.date.focus(); return; }
-      if (new Date(form.date.value + "T12:00:00").getDay() === 0 || new Date(form.date.value + "T12:00:00").getDay() === 1) { err.textContent = "Atendemos de terça a sábado. Escolha outro dia."; form.date.focus(); return; }
+      if (day === 0 || day === 1) { err.textContent = "Atendemos de terça a sábado. Escolha outro dia."; form.date.focus(); return; }
       if (!form.name.value.trim()) { err.textContent = "Informe seu nome."; form.name.focus(); return; }
       err.textContent = "";
       var d = form.date.value.split("-");
@@ -450,6 +550,5 @@
     });
   })();
   </script>
-<p style="margin:0;padding:14px 16px 18px;text-align:center;font:13px/1.4 system-ui,sans-serif;opacity:.75">Demonstração da Feitiva com marca fictícia · <a href="/privacidade/" style="color:inherit">Privacidade e cookies</a></p>
 </body>
 </html>
