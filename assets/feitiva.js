@@ -251,8 +251,8 @@
   });
 
   var say = function (m, bad) { st.textContent = m; st.classList.toggle('bad', !!bad); };
-  var finish = function (data) {
-    var t = 'Olá! Sou ' + data.name + ' e acabei de enviar um pedido pelo site da Feitiva.' + (data.message ? '\n\n' + data.message : '');
+  var finish = function (data, indicou) {
+    var t = 'Olá! Sou ' + data.name + ' e acabei de enviar um pedido pelo site da Feitiva.' + (data.message ? '\n\n' + data.message : '') + (indicou ? '\n\nQuem me indicou: ' + indicou : '');
     done.querySelector('[data-wa]').href = 'https://wa.me/' + f.dataset.wa + '?text=' + encodeURIComponent(t);
     f.hidden = true; done.hidden = false; done.focus();
   };
@@ -265,8 +265,10 @@
     var p = new URLSearchParams(location.search);
     var data = {};
     ['name', 'phone', 'email', 'message'].forEach(function (n) { data[n] = el(n).value.trim(); });
-    if (el('website').value) { finish(data); return; } // campo invisível: só robô preenche
+    var indicou = el('referral').value.trim();
+    if (el('website').value) { finish(data, indicou); return; } // campo invisível: só robô preenche
     data.origin = { page: location.pathname, referrer: d.referrer || '', utm_source: p.get('utm_source') || '', utm_medium: p.get('utm_medium') || '', utm_campaign: p.get('utm_campaign') || '' };
+    if (indicou) data.origin.indicacao = indicou; // vai dentro de origin: a tabela não tem coluna própria
     btn.disabled = true; say('Enviando…');
     // o pedido fica gravado no banco; o aviso por e-mail sai em paralelo e, se falhar, não atrapalha quem enviou
     var aviso = fetch('/api/pedido.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), keepalive: true }).then(function (r) { return r.ok; }, function () { return false; });
@@ -280,7 +282,7 @@
       // sem o banco, o pedido ainda vale se o e-mail saiu
       return aviso.then(function (ok) { if (!ok) throw e; });
     }).then(function () {
-      say(''); finish(data);
+      say(''); finish(data, indicou);
     }).catch(function () {
       say('O pedido não foi enviado. Tente de novo ou chame no WhatsApp.', true);
     }).then(function () { btn.disabled = false; });

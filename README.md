@@ -24,5 +24,7 @@ Não edite os HTML gerados, porque a próxima execução apaga a mudança.
 
 ## Formulário
 
+O campo "Quem te indicou?" vai no aviso por e-mail, no texto do WhatsApp e em `origin.indicacao` na tabela. Os valores do desconto ficam no começo de `tools/site/build.py`.
+
 Os pedidos são gravados na tabela `ft_leads` do Supabase. A chave no código é pública e só permite gravar.
 Nenhum aviso é enviado quando chega um pedido.
