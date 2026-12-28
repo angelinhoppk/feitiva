@@ -20,7 +20,7 @@ LEADS_KEY = 'sb_publishable_LG8jOIdpg7FHpYybR_xxMw_dZfutV-U'
 
 # Desconto por indicação: aparece nas dúvidas e no formulário
 INDICADO = 'R$ 50'               # desconto na criação para quem foi indicado
-QUEM_INDICOU = '1 mês de mensalidade grátis'  # para o cliente que indicou, depois que o indicado paga
+QUEM_INDICOU = 'R$ 50, por Pix ou na mensalidade,'  # para o cliente que indicou, depois que o indicado paga
 
 def ver(path):
     return f'/{path}?v=' + hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:8]
