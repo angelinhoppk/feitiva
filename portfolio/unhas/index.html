@@ -60,6 +60,10 @@
     .btn svg { width: 20px; height: 20px; flex: none; }
     .btn-sm { min-height: 44px; padding: 0 22px; font-size: 16px; }
 
+    .wa { position: fixed; right: 24px; bottom: 24px; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #128c4b; color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 10px 26px rgba(30,8,8,.32); transition: background-color .2s, opacity .3s, visibility .3s; }
+    .wa:hover { background: #0e743e; }
+    .wa svg { width: 32px; height: 32px; }
+
     /* Abertura */
     .hero { position: relative; height: 500vh; height: 500svh; background: var(--studio); }
     .hero-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
@@ -111,7 +115,7 @@
     .cut { position: absolute; right: 0; bottom: 0; height: 88%; aspect-ratio: 1007 / 1500; }
     .cut img { width: 100%; height: 100%; object-fit: contain; object-position: 100% 100%; }
     .s1 .cut { aspect-ratio: 1040 / 1500; } .s2 .cut { aspect-ratio: 979 / 1500; height: 84%; } .s3 .cut { aspect-ratio: 1242 / 1500; height: 84%; right: 3vw; }
-    @media (max-width: 1200px) { .s3 .cut { right: 0; max-width: 46vw; } }
+    @media (min-width: 761px) and (max-width: 1200px) and (min-aspect-ratio: 1001/1000) { .s3 .cut { right: 0; max-width: 46vw; } }
 
     .live .menu { height: 700vh; height: 700svh; margin-top: -200vh; margin-top: -200svh; z-index: 2; pointer-events: none; }
     .live .anchor { top: calc(1.5 * .8 * 100vh + var(--head)); top: calc(1.5 * .8 * 100svh + var(--head)); }
@@ -126,6 +130,7 @@
     .live .scene h3 span { transform: translate3d(0, calc((1 - var(--e, 0)) * 135%), 0); }
     .live .scene li { opacity: clamp(0, calc(var(--e, 0) * 3.4 - 1 - var(--i) * .42), 1); transform: translate3d(calc((1 - clamp(0, calc(var(--e, 0) * 3.4 - 1 - var(--i) * .42), 1)) * -60px), 0, 0); }
     .scene li:nth-child(1) { --i: 0; } .scene li:nth-child(2) { --i: 1; } .scene li:nth-child(3) { --i: 2; } .scene li:nth-child(4) { --i: 3; }
+    .live .scene li:nth-child(n) { transition: none; }
     .live .tabs { position: absolute; left: var(--pad); bottom: 22px; z-index: 5; display: flex; gap: 30px; color: var(--tab, #fff); opacity: 0; transition: opacity .3s; margin: 0; }
     .live .tabs.show { opacity: 1; pointer-events: auto; }
     .tabs button { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: 16px; }
@@ -216,6 +221,7 @@
     .mark { font: italic 400 38vw/.8 var(--serif); letter-spacing: -.05em; text-align: center; padding: 7vw 0 6vw; }
     .live .mark { color: transparent; background: linear-gradient(to top, var(--cream) var(--f, 0%), rgba(243, 233, 216, .16) var(--f, 0%)); -webkit-background-clip: text; background-clip: text; }
     .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding: 24px var(--pad) 32px; font-size: 15px; }
+    @media (min-width: 761px) and (min-aspect-ratio: 1/1) { .wa.off { opacity: 0; visibility: hidden; } .foot { padding-right: calc(var(--pad) + 72px); } }
     .foot a { text-decoration: underline; text-underline-offset: 3px; }
 
     /* Entrada dos títulos */
@@ -232,6 +238,8 @@
       html:not(.gl) .hero-still { top: 22%; height: 52%; object-position: 30% 50%; }
     }
     @media (max-width: 760px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+      .wa { position: static; flex: none; width: 44px; height: 44px; box-shadow: none; }
+      .wa svg { width: 26px; height: 26px; }
       .scene { display: flex; flex-direction: column; min-height: 0; padding: calc(var(--head) + min(18vw, 170px)) 0 32px; }
       .scene h3 { left: calc(var(--pad) - 2px); top: calc(var(--head) + 1vh); font-size: min(15.6vw, 9.4vh); }
       .cut, .s2 .cut, .s3 .cut { position: relative; order: 1; right: 0; width: 100%; height: 72vw; aspect-ratio: auto; clip-path: inset(-100% -100% 0 -100%); }
@@ -245,7 +253,8 @@
     @media (max-width: 760px) {
       :root { --head: 62px; }
       header nav { display: none; }
-      header .btn { margin-left: auto; }
+      header { gap: 12px; }
+      header .wa { margin-left: auto; }
       .hero { height: 460vh; height: 460svh; }
       .hero-start { top: calc(var(--head) + 3svh); right: var(--pad); }
       .hero-start h1 { font-size: min(15.5vw, 9.6svh); }
@@ -305,6 +314,7 @@
       <a href="#cuidados">Cuidados</a>
       <a href="#visite">Visite</a>
     </nav>
+    <a class="wa" data-wa href="https://wa.me/5511900000000?text=Ol%C3%A1!%20Quero%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg></a>
     <a class="btn btn-sm" href="#agendar">Agendar</a>
   </header>
 
@@ -719,7 +729,7 @@
         var r = open.getBoundingClientRect();
         if (r.top < innerHeight && r.bottom > 0) open.style.setProperty("--o", soft(clamp((innerHeight - r.top) / (innerHeight * .85))).toFixed(3));
       }
-      var solid = (live ? menu.getBoundingClientRect().bottom : hero.getBoundingClientRect().bottom) < header.offsetHeight + 4;
+      var solid = live ? menu.getBoundingClientRect().bottom < pin.offsetHeight - 24 : hero.getBoundingClientRect().bottom < header.offsetHeight + 4;
       header.classList.toggle("solid", solid);
       if (live && solid) header.classList.remove("tint"); else if (live && menuAt > .07) header.classList.add("tint");
       requestAnimationFrame(tick);
@@ -758,6 +768,7 @@
     var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     form.date.min = today;
     var booking = $("[data-booking]"), sum = $("[data-sum]"), hint = $("[data-hint]"), offers = $$("[data-service]");
+    new IntersectionObserver(function (es) { $("[data-wa]").classList.toggle("off", es[0].isIntersecting); }, { rootMargin: "-30% 0px -20% 0px" }).observe(booking);
     // O resumo e a cor da seção acompanham o que foi escolhido
     function summary() {
       var o = offers.filter(function (b) { return b.getAttribute("data-service") === form.service.value; })[0];

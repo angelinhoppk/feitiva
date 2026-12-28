@@ -12,7 +12,7 @@
 /* cores da abertura: seguem o site que está na vitrine */
 [data-site=brasa]{--hb:#b3371a;--hf:#fff}
 [data-site=lidiane]{--hb:#22402f;--hf:#fff}
-[data-site=unhas]{--hb:#f5c6d5;--hf:#3a0f20}
+[data-site=unhas]{--hb:#decdb2;--hf:#5a0e1a}
 [data-site=barbearia]{--hb:#dca63f;--hf:#1b1409}
 [data-site=clara]{--hb:#c9e0d6;--hf:#0d332c}
 [data-site=fita]{--hb:#4c1c14;--hf:#fff}
@@ -155,7 +155,7 @@ button{font-family:inherit}
 .obra h3{margin-top:18px;font-size:25px}
 .obra a:hover h3{text-decoration:underline;text-decoration-thickness:2px}
 .obra p{margin-top:3px;color:var(--text)}
-.p-brasa{--c:#d8472a}.p-unhas{--c:#f3bccd}.p-barbearia{--c:#dca63f}.p-clara{--c:#bcd8cc}.p-bocao{--c:#f8c631}.p-fita{--c:#7c2f22}
+.p-brasa{--c:#d8472a}.p-unhas{--c:#9c0f24}.p-barbearia{--c:#dca63f}.p-clara{--c:#bcd8cc}.p-bocao{--c:#f8c631}.p-fita{--c:#7c2f22}
 @media(max-width:760px){
   .obras{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px;margin-top:34px}
   .obras::-webkit-scrollbar{display:none}
