@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#decdb2">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%239c0f24'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='Georgia' font-style='italic' font-size='34'%3ER%3C/text%3E%3C/svg%3E">
   <link rel="preload" href="../assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="img/abertura-2048.webp" as="image" media="(max-width: 760px)">
-  <link rel="preload" href="img/abertura-4096.webp" as="image" media="(min-width: 761px)">
+  <link rel="preload" href="img/abertura-2048.webp" as="image" media="(max-width: 760px), (max-aspect-ratio: 6/5)">
+  <link rel="preload" href="img/abertura-4096.webp" as="image" media="(min-width: 761px) and (min-aspect-ratio: 6/5)">
   <!-- Abertura, "gel" e "descanso": modelo fictícia gerada por IA. Demais fotos: Unsplash (licença livre). -->
   <style>
     @font-face { font-family: "Bodoni Moda"; font-weight: 400 900; font-display: swap; src: url("../assets/fonts/bodoni-moda-latin-opsz-normal.woff2") format("woff2"); }
@@ -49,7 +49,6 @@
 
     /* Cabeçalho */
     header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 32px; height: var(--head); margin-bottom: calc(var(--head) * -1); padding: 0 var(--pad); transition: background-color .3s, color .3s; }
-    header.on-red { color: var(--cream); }
     header.solid { background: var(--cream); }
     .logo { font: italic 400 34px/1 var(--serif); letter-spacing: -.02em; }
     header nav { display: flex; gap: 30px; margin-left: auto; font-size: 16px; }
@@ -59,31 +58,41 @@
     .btn:hover { background: var(--cherry-dark); }
     .btn svg { width: 20px; height: 20px; flex: none; }
     .btn-sm { min-height: 44px; padding: 0 22px; font-size: 16px; }
-    header.on-red .btn { background: var(--cream); color: var(--cherry); }
 
     /* Abertura */
-    .hero { position: relative; height: 420vh; background: var(--studio); }
+    .hero { position: relative; height: 500vh; background: var(--studio); }
     .hero-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
     .hero-still, .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .gl .hero-still { visibility: hidden; }
     .hero canvas { display: none; }
     .gl .hero canvas { display: block; }
     .hero-start { position: absolute; left: var(--pad); top: calc(var(--head) + 2.5vh); will-change: transform, opacity; }
-    .hero-start h1 { font-size: min(8.4vw, 14.2vh); }
+    .hero-start h1 { font-size: min(7.4vw, 11.6vh); }
     .hero-end { position: absolute; right: var(--pad); bottom: 9vh; width: min(33vw, 460px); }
     .hero-end p { font: 400 clamp(26px, 2.7vw, 42px)/1.14 var(--serif); letter-spacing: -.015em; font-variation-settings: "opsz" 20; }
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 28px; }
     .link { padding: 12px 0; font-weight: 500; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
     .link:hover { text-decoration-thickness: 2px; }
+    .hero-end .sub { margin-top: 18px; font: 400 18px/1.4 var(--sans); letter-spacing: 0; }
+    .colors { display: none; align-items: center; margin: 18px 0 0 -7px; }
+    .gl .colors { display: flex; }
+    .colors button { width: 48px; height: 48px; padding: 7px; border: 0; background: none; }
+    .colors button::before { content: ""; display: block; height: 100%; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 0 var(--studio), 0 0 0 0 var(--ink); transition: box-shadow .25s; }
+    .colors button[aria-pressed="true"]::before { box-shadow: 0 0 0 3px #e4d5bc, 0 0 0 5px var(--ink); }
+    .colors span { margin-left: 14px; font-weight: 500; font-size: 18px; }
     .gl .hero-end { opacity: 0; visibility: hidden; }
+    /* Os serviços sobem por cima da abertura, que fica parada no fim */
+    /* O raio de 1px evita uma falha do Chrome, que apagava parte do canvas quando os serviços o cobriam */
+    .gl .services { margin-top: -100vh; margin-top: -100svh; border-radius: 1px; }
 
     /* Sem animação: uma tela só */
     html:not(.gl) .hero { height: auto; }
     html:not(.gl) .hero-pin { position: relative; }
-    html:not(.gl) .hero-start h1 { font-size: min(6vw, 9vh); }
+    html:not(.gl):not(.wait) .hero-start h1 { font-size: 3.4vw; }
+    .wait .hero-still, .wait .hero-end { visibility: hidden; }
 
     /* Serviços */
-    .services { background: var(--cherry); color: var(--cream); padding: var(--gap) var(--pad); }
+    .services { position: relative; z-index: 2; background: var(--cherry); color: var(--cream); padding: var(--gap) var(--pad); }
     .services h2 { color: inherit; }
     .services-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 7vw, 120px); margin-top: clamp(48px, 7vw, 104px); }
     .stage { position: sticky; top: calc(var(--head) + 3vh); height: min(calc(94vh - var(--head)), 46vw); overflow: hidden; align-self: start; }
@@ -93,14 +102,14 @@
     .stage img.was { z-index: 1; }
     .stage img:not(.on):not(.was) { transition: none; }
     .group { padding-bottom: clamp(72px, 13vh, 150px); }
-    .group h3 { font: italic 400 clamp(34px, 3.6vw, 56px)/1.05 var(--serif); letter-spacing: -.02em; margin-bottom: 20px; }
+    .group h3 { font: 400 clamp(34px, 3.6vw, 56px)/1.05 var(--serif); letter-spacing: -.02em; margin-bottom: 20px; }
     .group li { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 28px; align-items: center; padding: 20px 0; border-top: 1px solid rgba(243, 233, 216, .28); }
     .group li:last-child { border-bottom: 1px solid rgba(243, 233, 216, .28); }
     .group h4 { font: 500 20px/1.3 var(--sans); }
     .group li p { color: #f0cfc4; font-size: 16px; }
     .group li p span { white-space: nowrap; }
-    .price { font: 400 30px/1 var(--serif); font-variant-numeric: lining-nums; white-space: nowrap; }
-    .price small { font-size: .6em; }
+    .price { font: 500 24px/1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .price small { font-size: .72em; font-weight: 400; }
     .group button { min-height: 44px; padding: 0 18px; border: 1px solid rgba(243, 233, 216, .55); background: none; color: inherit; font-weight: 500; font-size: 16px; transition: background-color .2s, color .2s; }
     .group button:hover { background: var(--cream); color: var(--cherry); }
     .inline { display: none; }
@@ -172,22 +181,23 @@
     .js li:nth-child(3), .js .visit-grid > div:nth-child(3) { transition-delay: .2s; }
 
     @media (max-aspect-ratio: 6/5) {
-      .hero-start h1 { font-size: min(13vw, 10vh); }
+      .hero-start h1 { font-size: min(11vw, 8.4vh); }
       .hero-end { left: var(--pad); width: auto; bottom: max(3vh, 18px); }
       .actions { margin-top: 16px; }
+      html:not(.gl):not(.wait) .hero-start h1 { font-size: min(13vw, 8vh); }
+      html:not(.gl) .hero-still { top: 22%; height: 52%; object-position: 30% 50%; }
     }
     @media (max-width: 760px) {
       :root { --head: 62px; }
       header nav { display: none; }
       header .btn { margin-left: auto; }
-      .hero { height: 360vh; }
+      .hero { height: 460vh; }
       .hero-start { top: calc(var(--head) + 3svh); right: var(--pad); }
       .hero-start h1 { font-size: min(15.5vw, 9.6svh); }
-      html:not(.gl) .hero-start h1 { font-size: min(13vw, 8svh); }
-      .hero-still { object-position: 46% 50%; }
-      html:not(.gl) .hero-still { top: 22%; height: 52%; }
       .hero-end p { font-size: clamp(22px, 6.4vw, 28px); }
-      .hero-end .btn { min-height: 50px; }
+      .hero-end .btn { min-height: 48px; }
+      .hero-end .sub { display: none; }
+      .colors { margin-top: 6px; }
       .services-grid { display: block; margin-top: 40px; }
       .stage { display: none; }
       .inline { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; margin-bottom: 24px; }
@@ -196,7 +206,7 @@
       .group li { grid-template-columns: 1fr auto; gap: 10px 16px; padding: 18px 0; }
       .group li { align-items: start; }
       .group li div { grid-row: 1 / 3; }
-      .group .price { justify-self: end; align-self: start; padding-top: 2px; font-size: 26px; }
+      .group .price { justify-self: end; align-self: start; padding-top: 2px; font-size: 22px; }
       .group button { padding: 0 14px; }
       .works { padding-top: var(--gap); }
       .works-pin { position: static; height: auto; display: block; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--pad); scrollbar-width: none; }
@@ -220,7 +230,7 @@
       .js h2, .js .care-text li, .js .visit-grid > div { opacity: 1; transform: none; }
     }
   </style>
-  <script>document.documentElement.className = "js";</script>
+  <script>document.documentElement.className = matchMedia("(prefers-reduced-motion: reduce)").matches ? "js" : "js wait";</script>
 </head>
 <body>
   <div class="demo-bar">Projeto demonstrativo criado pela Feitiva. <a href="https://feitiva.com.br/#contato">Quero um site assim</a></div>
@@ -245,7 +255,15 @@
           <h1 id="hero-title">Unhas lindas, <em>do seu jeito.</em></h1>
         </div>
         <div class="hero-end" data-end>
-          <p>Manicure, gel e alongamento com hora marcada.</p>
+          <p>Qual vai ser a cor hoje?</p>
+          <div class="colors">
+            <button type="button" data-color aria-label="Cereja" aria-pressed="true" style="--c:#9c0f24"></button>
+            <button type="button" data-color aria-label="Chiclete" aria-pressed="false" style="--c:#e6598a"></button>
+            <button type="button" data-color aria-label="Lilás" aria-pressed="false" style="--c:#a88fd4"></button>
+            <button type="button" data-color aria-label="Café" aria-pressed="false" style="--c:#45261c"></button>
+            <span data-color-name aria-hidden="true">Cereja</span>
+          </div>
+          <p class="sub">Manicure, gel e alongamento com hora marcada.</p>
           <div class="actions">
             <a class="btn" href="#agendar">Agendar horário</a>
             <a class="link" href="#servicos">Ver preços</a>
@@ -255,29 +273,29 @@
     </section>
 
     <section class="services" id="servicos" aria-labelledby="servicos-title">
-      <h2 id="servicos-title">Serviços <em>e preços</em></h2>
+      <h2 id="servicos-title">Serviços e preços</h2>
       <div class="services-grid">
         <div class="stage" data-stage aria-hidden="true"><img src="img/maos.webp" width="900" height="1125" loading="lazy" alt="" class=on><img src="img/gel.webp" width="900" height="1125" loading="lazy" alt=""><img src="img/alongamento.webp" width="900" height="1125" loading="lazy" alt=""><img src="img/nail-art.webp" width="900" height="1125" loading="lazy" alt=""></div>
         <div>
           <div class="group" data-group="0">
-            <img class="inline" src="img/maos.webp" width="900" height="1125" loading="lazy" alt="Mão com esmalte vermelho cremoso">
+            <img class="inline" src="img/maos.webp" width="900" height="1125" loading="lazy" alt="Manicure passando esmalte claro em uma cliente">
             <h3>Mãos e pés</h3>
-            <ul><li><div><h4>Manicure</h4><p>Cutilagem e esmaltação tradicional · <span>45 min</span></p></div><span class="price"><small>R$</small> 35</span><button type="button" data-service="Manicure" aria-label="Agendar Manicure">Agendar</button></li><li><div><h4>Pedicure</h4><p>Cutilagem, lixa nos pés e esmaltação · <span>50 min</span></p></div><span class="price"><small>R$</small> 40</span><button type="button" data-service="Pedicure" aria-label="Agendar Pedicure">Agendar</button></li><li><div><h4>Pé e mão</h4><p>O combo mais pedido · <span>1h30</span></p></div><span class="price"><small>R$</small> 70</span><button type="button" data-service="Pé e mão" aria-label="Agendar Pé e mão">Agendar</button></li><li><div><h4>Spa dos pés</h4><p>Esfoliação, hidratação e esmaltação · <span>1h</span></p></div><span class="price"><small>R$</small> 55</span><button type="button" data-service="Spa dos pés" aria-label="Agendar Spa dos pés">Agendar</button></li></ul>
+            <ul><li><div><h4>Manicure</h4><p>Cutilagem e esmaltação tradicional&nbsp;· <span>45 min</span></p></div><span class="price"><small>R$</small> 35</span><button type="button" data-service="Manicure" aria-label="Agendar Manicure">Agendar</button></li><li><div><h4>Pedicure</h4><p>Cutilagem, lixa nos pés e esmaltação&nbsp;· <span>50 min</span></p></div><span class="price"><small>R$</small> 40</span><button type="button" data-service="Pedicure" aria-label="Agendar Pedicure">Agendar</button></li><li><div><h4>Pé e mão</h4><p>O combo mais pedido&nbsp;· <span>1h30</span></p></div><span class="price"><small>R$</small> 70</span><button type="button" data-service="Pé e mão" aria-label="Agendar Pé e mão">Agendar</button></li><li><div><h4>Spa dos pés</h4><p>Esfoliação, hidratação e esmaltação&nbsp;· <span>1h</span></p></div><span class="price"><small>R$</small> 55</span><button type="button" data-service="Spa dos pés" aria-label="Agendar Spa dos pés">Agendar</button></li></ul>
           </div>
           <div class="group" data-group="1">
             <img class="inline" src="img/gel.webp" width="900" height="1125" loading="lazy" alt="Mão aberta com unhas longas em gel vermelho e anéis de pérola">
             <h3>Gel</h3>
-            <ul><li><div><h4>Esmaltação em gel</h4><p>Brilho que dura até 3 semanas · <span>1h</span></p></div><span class="price"><small>R$</small> 70</span><button type="button" data-service="Esmaltação em gel" aria-label="Agendar Esmaltação em gel">Agendar</button></li><li><div><h4>Blindagem</h4><p>Camada de gel que fortalece a unha natural · <span>1h15</span></p></div><span class="price"><small>R$</small> 80</span><button type="button" data-service="Blindagem" aria-label="Agendar Blindagem">Agendar</button></li><li><div><h4>Banho de gel</h4><p>Mais resistência e acabamento natural · <span>1h20</span></p></div><span class="price"><small>R$</small> 90</span><button type="button" data-service="Banho de gel" aria-label="Agendar Banho de gel">Agendar</button></li><li><div><h4>Remoção de gel</h4><p>Retirada sem agredir a unha · <span>30 min</span></p></div><span class="price"><small>R$</small> 30</span><button type="button" data-service="Remoção de gel" aria-label="Agendar Remoção de gel">Agendar</button></li></ul>
+            <ul><li><div><h4>Esmaltação em gel</h4><p>Brilho que dura até 3 semanas&nbsp;· <span>1h</span></p></div><span class="price"><small>R$</small> 70</span><button type="button" data-service="Esmaltação em gel" aria-label="Agendar Esmaltação em gel">Agendar</button></li><li><div><h4>Blindagem</h4><p>Camada de gel que fortalece a unha natural&nbsp;· <span>1h15</span></p></div><span class="price"><small>R$</small> 80</span><button type="button" data-service="Blindagem" aria-label="Agendar Blindagem">Agendar</button></li><li><div><h4>Banho de gel</h4><p>Mais resistência e acabamento natural&nbsp;· <span>1h20</span></p></div><span class="price"><small>R$</small> 90</span><button type="button" data-service="Banho de gel" aria-label="Agendar Banho de gel">Agendar</button></li><li><div><h4>Remoção de gel</h4><p>Retirada sem agredir a unha&nbsp;· <span>30 min</span></p></div><span class="price"><small>R$</small> 30</span><button type="button" data-service="Remoção de gel" aria-label="Agendar Remoção de gel">Agendar</button></li></ul>
           </div>
           <div class="group" data-group="2">
             <img class="inline" src="img/alongamento.webp" width="900" height="1125" loading="lazy" alt="Mãos com unhas longas em vinho e anéis dourados">
             <h3>Alongamento</h3>
-            <ul><li><div><h4>Fibra de vidro</h4><p>Alongamento leve e natural · <span>2h30</span></p></div><span class="price"><small>R$</small> 150</span><button type="button" data-service="Alongamento em fibra de vidro" aria-label="Agendar Fibra de vidro">Agendar</button></li><li><div><h4>Gel na tips</h4><p>Comprimento e formato do seu jeito · <span>2h</span></p></div><span class="price"><small>R$</small> 140</span><button type="button" data-service="Alongamento gel na tips" aria-label="Agendar Gel na tips">Agendar</button></li><li><div><h4>Manutenção</h4><p>A cada 15 a 21 dias · <span>1h30</span></p></div><span class="price"><small>R$</small> 100</span><button type="button" data-service="Manutenção de alongamento" aria-label="Agendar Manutenção">Agendar</button></li></ul>
+            <ul><li><div><h4>Fibra de vidro</h4><p>Alongamento leve e natural&nbsp;· <span>2h30</span></p></div><span class="price"><small>R$</small> 150</span><button type="button" data-service="Alongamento em fibra de vidro" aria-label="Agendar Fibra de vidro">Agendar</button></li><li><div><h4>Gel na tips</h4><p>Comprimento e formato do seu jeito&nbsp;· <span>2h</span></p></div><span class="price"><small>R$</small> 140</span><button type="button" data-service="Alongamento gel na tips" aria-label="Agendar Gel na tips">Agendar</button></li><li><div><h4>Manutenção</h4><p>A cada 15 a 21 dias&nbsp;· <span>1h30</span></p></div><span class="price"><small>R$</small> 100</span><button type="button" data-service="Manutenção de alongamento" aria-label="Agendar Manutenção">Agendar</button></li></ul>
           </div>
           <div class="group" data-group="3">
             <img class="inline" src="img/nail-art.webp" width="900" height="1125" loading="lazy" alt="Unhas pontudas com arte em vermelho e prata">
             <h3>Extras</h3>
-            <ul><li><div><h4>Nail art</h4><p>Desenhos e pedrarias · <span>por unha</span></p></div><span class="price"><small>R$</small> 10</span><button type="button" data-service="Nail art" aria-label="Agendar Nail art">Agendar</button></li><li><div><h4>Francesinha</h4><p>Adicional em qualquer esmaltação</p></div><span class="price"><small>R$</small> 15</span><button type="button" data-service="Francesinha" aria-label="Agendar Francesinha">Agendar</button></li></ul>
+            <ul><li><div><h4>Nail art</h4><p>Desenhos e pedrarias&nbsp;· <span>por unha</span></p></div><span class="price"><small>R$</small> 10</span><button type="button" data-service="Nail art" aria-label="Agendar Nail art">Agendar</button></li><li><div><h4>Francesinha</h4><p>Adicional em qualquer esmaltação</p></div><span class="price"><small>R$</small> 15</span><button type="button" data-service="Francesinha" aria-label="Agendar Francesinha">Agendar</button></li></ul>
           </div>
           <p class="note">Preços de exemplo, para demonstração.</p>
         </div>
@@ -287,7 +305,7 @@
     <section class="works" id="trabalhos" data-works aria-labelledby="trabalhos-title">
       <div class="works-pin">
         <div class="track" data-track>
-          <h2 id="trabalhos-title">Nossos <em>trabalhos</em></h2>
+          <h2 id="trabalhos-title">Nossos trabalhos</h2>
           <figure class=""><div><img src="img/t1.webp" width="900" height="1200" loading="lazy" alt="Duas mãos com unhas curtas vermelhas sob luz forte"></div><figcaption>Vermelho clássico</figcaption></figure><figure class="wide"><div><img src="img/t4.webp" width="1200" height="900" loading="lazy" alt="Unhas com glitter rosé sobre fundo escuro"></div><figcaption>Glitter rosé</figcaption></figure><figure class=""><div><img src="img/t2.webp" width="900" height="1200" loading="lazy" alt="Mulher de preto mostrando unhas longas vermelhas"></div><figcaption>Alongamento quadrado</figcaption></figure><figure class=""><div><img src="img/t3.webp" width="900" height="1200" loading="lazy" alt="Unhas amendoadas vermelhas e brilhantes em fundo preto"></div><figcaption>Amendoada em gel</figcaption></figure><figure class=""><div><img src="img/t5.webp" width="900" height="1200" loading="lazy" alt="Mãos com esmalte vermelho segurando um perfume"></div><figcaption>Vermelho cremoso</figcaption></figure>
         </div>
       </div>
@@ -296,7 +314,7 @@
     <section class="care" id="cuidados" aria-labelledby="cuidados-title">
       <div class="care-photo" data-open><img src="img/descanso.webp" width="2100" height="800" loading="lazy" alt="Modelo deitada de olhos fechados, relaxada, com brinco e colar de pérolas"></div>
       <div class="care-text">
-        <h2 id="cuidados-title">Feche os olhos. <em>A gente cuida.</em></h2>
+        <h2 id="cuidados-title">Feche os olhos.<br>A gente cuida.</h2>
         <ul>
           <li><h3>Materiais esterilizados</h3><p>Alicates e espátulas passam por autoclave e são abertos na sua frente.</p></li>
           <li><h3>Lixas e palitos descartáveis</h3><p>Usados uma única vez, só no seu atendimento.</p></li>
@@ -307,7 +325,7 @@
 
     <section class="booking" id="agendar" aria-labelledby="agendar-title">
       <div>
-        <h2 id="agendar-title">Agende <em>seu horário</em></h2>
+        <h2 id="agendar-title">Agende seu horário</h2>
         <p>Escolha o serviço, o dia e o período. A mensagem abre pronta no WhatsApp e a gente confirma o horário com você.</p>
       </div>
       <form class="form" data-form novalidate>
@@ -343,7 +361,7 @@
     </section>
 
     <section class="visit" id="visite" aria-labelledby="visite-title">
-      <h2 id="visite-title">Visite <em>o estúdio</em></h2>
+      <h2 id="visite-title">Visite o estúdio</h2>
       <div class="visit-grid">
         <div><h3>Endereço</h3><p>Rua das Hortênsias, 85, sala 2<br>Centro</p><a href="https://wa.me/5511900000000?text=Ol%C3%A1!%20Quero%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Falar no WhatsApp</a></div>
         <div><h3>Horários</h3><ul><li><span>Terça a sexta</span><span>9h às 19h</span></li><li><span>Sábado</span><span>8h às 16h</span></li><li><span>Domingo e segunda</span><span>Fechado</span></li></ul></div>
@@ -373,27 +391,32 @@
     $("[data-year]").textContent = new Date().getFullYear();
 
     /* Abertura: a foto vira uma cena com parede e chão, e a câmera anda nela conforme o scroll.
-       Medidas da cena: a foto original tem 1600 x 900; o chão começa em y = 372. */
+       Medidas da cena: a foto original tem 1600 x 900; a modelo encosta no chão em y = 272.
+       Depois do recuo, o scroll troca a cor das unhas, dedo por dedo. */
     var hero = $("[data-hero]"), header = $("[data-header]"), start = $("[data-start]"), end = $("[data-end]");
-    var canvas = $("[data-canvas]"), gl = null, u = {}, small = matchMedia("(max-width: 760px)").matches;
+    var canvas = $("[data-canvas]"), gl = null, u = {}, tall = matchMedia("(max-width: 760px), (max-aspect-ratio: 6/5)");
 
     var FRAG = "#version 300 es\n" +
-      "precision highp float; uniform sampler2D tex; uniform vec4 win, area; uniform vec2 size; uniform float s, fix, z, go, red; out vec4 o;\n" +
+      "precision highp float; uniform sampler2D tex, nails; uniform vec4 win, area, from, to; uniform vec2 size; uniform float s, fix, brush; out vec4 o;\n" +
+      // Repinta a unha mantendo sombra e brilho da foto. Cor com a = 1 é a original da foto.
+      "vec3 paint(vec3 c, vec4 k){ if (k.a > .5) return c; float shine = clamp((c.g - .07) / .78, 0., 1.);\n" +
+      "  return mix(k.rgb * clamp(mix(c.r / .65, 1., shine), .45, 1.3), vec3(1., .98, .96), shine); }\n" +
       "void main(){\n" +
       "  vec2 p = win.xy + vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / size * win.zw;\n" +
-      "  vec2 nail = vec2(604., 792.);\n" +
-      "  p = nail + (p - mix(nail, win.xy + win.zw * .5, go)) / z;\n" +
-      "  float A = 600., k = 800. + (800. - fix) * (s - 1.), line = 372. + 318. * (s - 1.) / 1.15, D = 1. - 1. / s; vec2 q;\n" +
-      "  if (p.y < line || D < .0005) q = vec2(800. + (p.x - k) / s, 372. + (p.y - line) / s);\n" +
+      "  float A = 500., k = 800. + (800. - fix) * (s - 1.), line = 272. + 468. * (s - 1.) / 1.15, D = 1. - 1. / s; vec2 q;\n" +
+      "  if (p.y < line || D < .0005) q = vec2(800. + (p.x - k) / s, 272. + (p.y - line) / s);\n" +
       "  else { float w = 1. / ((p.y - line) * s * D / (A * A) + s / A); q = vec2(800. + (p.x - k) * w / A, -228. + (A - w) / D); }\n" +
-      "  vec2 t = (q - area.xy) / area.zw; vec3 c = texture(tex, t).rgb;\n" +
-      "  float far = smoothstep(-40., 70., max(max(-q.y, q.y - 890.), max(-q.x, q.x - 1600.)));\n" +
-      "  if (far > 0.) c = mix(c, textureLod(tex, clamp(t, .03, .97), 7.).rgb, far);\n" +
-      "  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) * .014;\n" +
-      "  c = mix(c, c * vec3(.86, .16, .22), smoothstep(0., .55, red));\n" +
-      "  o = vec4(mix(c, vec3(156., 15., 36.) / 255., smoothstep(.3, 1., red)), 1.);\n" +
+      "  vec3 c = texture(tex, (q - area.xy) / area.zw).rgb;\n" +
+      "  vec2 n = (q - vec2(270., 520.)) / vec2(710., 350.);\n" +
+      "  if (all(greaterThan(n, vec2(0.))) && all(lessThan(n, vec2(1.)))) {\n" +
+      "    vec2 m = textureLod(nails, n, 0.).rg; float d = brush * 1.06 - m.g;\n" +
+      "    vec3 wet = mix(paint(c, from), paint(c, to), smoothstep(0., .012, d));\n" +
+      "    wet += .3 * smoothstep(0., .01, d) * (1. - smoothstep(.01, .05, d)) * step(brush, .999);\n" +
+      "    c = mix(c, wet, m.r);\n" +
+      "  }\n" +
+      "  o = vec4(c + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) * .012, 1.);\n" +
       "}";
-    function setup(img) {
+    function setup(img, mask) {
       gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
       if (!gl || gl.getParameter(gl.MAX_TEXTURE_SIZE) < img.naturalWidth) { gl = null; return false; }
       var pr = gl.createProgram();
@@ -406,7 +429,8 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      ["win", "area", "size", "s", "fix", "z", "go", "red"].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); });
+      ["win", "area", "size", "s", "fix", "from", "to", "brush", "nails"].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); });
+      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       gl.generateMipmap(gl.TEXTURE_2D);
@@ -415,32 +439,54 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       var ext = gl.getExtension("EXT_texture_filter_anisotropic");
       if (ext) gl.texParameteri(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 4);
-      if (small) gl.uniform4f(u.area, 100, -120, 1300, 1080); else gl.uniform4f(u.area, -300, -120, 2200, 1080);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mask);
+      [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (t) { gl.texParameteri(gl.TEXTURE_2D, t[0], t[1]); });
+      gl.uniform1i(u.nails, 1);
+      if (tall.matches) gl.uniform4f(u.area, 0, -520, 1300, 1780); else gl.uniform4f(u.area, -300, -120, 2200, 1080);
       return true;
     }
     function size() {
       var w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 2), a = w / h, vw, vh, vx, vy;
       canvas.width = Math.round(w * d); canvas.height = Math.round(h * d);
-      if (a >= 1.2) { vh = Math.min(900, 2180 / a); vw = vh * a; vx = Math.max(-300, 850 - vw / 2); vy = vh < 900 ? 890 - vh : 0; }
-      else { vw = Math.max(800, 1000 * a); vh = vw / a; vx = 775 - vw / 2; vy = 862 - vh * (1 - 185 / h); }
+      if (a >= 1.2) { vh = Math.min(900, 2180 / a); vw = vh * a; vx = Math.min(240, 800 + Math.max(0, 1.78 - a) * 200 - vw / 2); vy = vh < 900 ? 890 - vh : 0; }
+      else { vw = Math.max(800, 1000 * a); vh = vw / a; vx = 620 - vw / 2; vy = 868 - vh * (1 - (end.offsetHeight + 34) / h); }
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(u.size, canvas.width, canvas.height);
       gl.uniform4f(u.win, vx, vy, vw, vh);
       gl.uniform1f(u.fix, a >= 1.2 ? 765 : 640);
     }
+    /* Cores: o scroll passa por todas e volta à cereja; quem toca numa cor fica com ela */
+    var COLORS = [[.61, .06, .14, 1], [.9, .35, .54, 0], [.66, .56, .83, 0], [.27, .15, .11, 0]];
+    var ROUTE = [0, 1, 2, 3, 0], swatches = $$("[data-color]"), colorName = $("[data-color-name]"), pick = null, lit = -1;
+    function light(i) {
+      if (i === lit) return; lit = i;
+      swatches.forEach(function (b, k) { b.setAttribute("aria-pressed", k === i); });
+      colorName.textContent = swatches[i].getAttribute("aria-label");
+    }
+    function look(p) {
+      if (pick) return { from: pick.from, to: pick.to, brush: clamp((performance.now() - pick.t) / 900) };
+      var v = span(p, .5, .97) * (ROUTE.length - 1), i = Math.min(ROUTE.length - 2, Math.floor(v));
+      return { from: ROUTE[i], to: ROUTE[i + 1], brush: span(v - i, .12, .8) };
+    }
+    swatches.forEach(function (b, k) {
+      b.addEventListener("click", function () {
+        var l = look(shown); pick = { from: l.brush > .5 ? l.to : l.from, to: k, t: performance.now() };
+      });
+    });
     function draw(p, intro) {
-      var pull = span(p, .02, .52), dive = span(p, .7, .97);
+      var pull = span(p, .02, .42);
       pull = .35 * pull + .65 * soft(pull);
-      var zoom = Math.pow(26, dive * dive);
+      if (pick && p < .3) pick = null;
+      var l = look(p);
       gl.uniform1f(u.s, Math.pow(2.15, 1 - pull) + .22 * intro * (1 - pull));
-      gl.uniform1f(u.z, zoom);
-      gl.uniform1f(u.go, soft(span(dive, 0, .75)));
-      gl.uniform1f(u.red, soft(span(zoom, 3.5, 20)));
+      gl.uniform4fv(u.from, COLORS[l.from]); gl.uniform4fv(u.to, COLORS[l.to]); gl.uniform1f(u.brush, l.brush);
+      light(l.brush > .5 ? l.to : l.from);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      var a = 1 - span(p, .05, .17), b = span(p, .46, .55) * (1 - span(p, .69, .74));
+      var a = 1 - span(p, .03, .13), b = span(p, .36, .46);
       start.style.opacity = a; start.style.visibility = a ? "visible" : "hidden"; start.style.transform = "translateY(" + (a - 1) * 16 + "px)";
       end.style.opacity = b; end.style.visibility = b ? "visible" : "hidden"; end.style.transform = "translateY(" + (1 - b) * 24 + "px)";
-      header.classList.toggle("on-red", zoom > 7.5);
     }
 
     /* Trabalhos em trilho horizontal e foto que abre: só em tela larga */
@@ -454,8 +500,8 @@
       if (gl) size();
     }
 
-    var shown = -1, target = 0, t0 = 0, last = 0, INTRO = 1400;
-    function heroProgress() { return clamp((scrollY - hero.offsetTop) / Math.max(1, hero.offsetHeight - innerHeight)); }
+    var services = $("#servicos"), shown = -1, target = 0, t0 = 0, last = 0, INTRO = 1400;
+    function heroProgress() { return clamp((scrollY - hero.offsetTop) / Math.max(1, hero.offsetHeight - 2 * canvas.clientHeight)); }
     function tick(now) {
       var dt = Math.min(60, now - last); last = now;
       if (gl) {
@@ -463,7 +509,7 @@
         var intro = Math.pow(1 - clamp((now - t0) / INTRO), 3);
         var next = shown < 0 ? target : shown + (target - shown) * (1 - Math.exp(-dt / 95));
         if (Math.abs(target - next) < .0002) next = target;
-        if (next !== shown || intro > 0 || dirty) { shown = next; draw(shown, intro); }
+        if (next !== shown || intro > 0 || dirty || pick && now - pick.t < 1100) { shown = next; draw(shown, intro); }
       }
       dirty = false;
       if (run) {
@@ -475,9 +521,7 @@
         var r = open.getBoundingClientRect();
         if (r.top < innerHeight && r.bottom > 0) open.style.setProperty("--o", soft(clamp((innerHeight - r.top) / (innerHeight * .85))).toFixed(3));
       }
-      var over = scrollY > hero.offsetTop + hero.offsetHeight - header.offsetHeight - 4;
-      header.classList.toggle("solid", over);
-      if (over) header.classList.remove("on-red");
+      header.classList.toggle("solid", services.getBoundingClientRect().top < header.offsetHeight + 4);
       requestAnimationFrame(tick);
     }
     var dirty = true;
@@ -486,15 +530,19 @@
     if (document.fonts) document.fonts.ready.then(layout);
     layout();
     if (!calm) {
-      var img = new Image();
-      img.onload = function () {
-        if (!setup(img)) return;
+      var load = function (src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); };
+      var open3d = function (first) { Promise.all([load(tall.matches ? "img/abertura-2048.webp" : "img/abertura-4096.webp"), load("img/abertura-unhas.webp")]).then(function (f) {
+        document.documentElement.classList.remove("wait");
+        if (!setup(f[0], f[1])) return;
         document.documentElement.classList.add("gl");
-        layout(); t0 = performance.now(); dirty = true;
+        layout(); dirty = true;
+        if (!first) return;
+        t0 = performance.now();
         // A abertura muda a altura da página: refaz o salto quando o link já trazia uma seção.
         if (location.hash.length > 1 && $(location.hash)) $(location.hash).scrollIntoView({ behavior: "instant" });
-      };
-      img.src = small ? "img/abertura-2048.webp" : "img/abertura-4096.webp";
+      }).catch(function () { document.documentElement.classList.remove("wait"); }); };
+      open3d(true);
+      tall.addEventListener("change", function () { if (gl) open3d(false); }); // girou o tablet: troca o recorte da foto
       canvas.addEventListener("webglcontextlost", function () { gl = null; document.documentElement.classList.remove("gl"); start.removeAttribute("style"); end.removeAttribute("style"); layout(); });
     }
     requestAnimationFrame(tick);
