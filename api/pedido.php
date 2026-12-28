@@ -38,8 +38,9 @@ $dados = json_decode((string) file_get_contents('php://input', false, null, 0, 1
 if (!is_array($dados)) {
     sair(400);
 }
-$campo = function (string $nome, int $max, bool $linhas = false) use ($dados): string {
-    $v = is_string($dados[$nome] ?? null) ? str_replace("\r\n", "\n", $dados[$nome]) : '';
+$campo = function (string $nome, int $max, bool $linhas = false, ?array $de = null) use ($dados): string {
+    $de ??= $dados;
+    $v = is_string($de[$nome] ?? null) ? str_replace("\r\n", "\n", $de[$nome]) : '';
     // tira caracteres de controle; quebra de linha só é aceita na mensagem
     $v = $linhas ? preg_replace('/[^\P{C}\n]/u', '', $v) : preg_replace('/\p{C}/u', ' ', $v);
     return trim(mb_substr($v ?? '', 0, $max));
@@ -48,6 +49,7 @@ $nome = $campo('name', 120);
 $fone = $campo('phone', 20);
 $email = filter_var($campo('email', 160), FILTER_VALIDATE_EMAIL) ?: '';
 $texto = $campo('message', 2000, true);
+$indicou = $campo('indicacao', 120, false, is_array($dados['origin'] ?? null) ? $dados['origin'] : []);
 $num = preg_replace('/\D/', '', $fone);
 $temFone = in_array(strlen($num), [10, 11], true);
 if (mb_strlen($nome) < 2 || ($email === '' && !$temFone)) {
@@ -73,6 +75,7 @@ $corpo = "Chegou um pedido pelo site da Feitiva.\n\nNome: $nome\n"
     . ($fone !== '' ? "WhatsApp: $fone\n" : '')
     . ($temFone ? "Responder no WhatsApp: https://wa.me/55$num\n" : '')
     . ($email !== '' ? "E-mail: $email\n" : '')
+    . ($indicou !== '' ? "Quem indicou: $indicou\n" : '')
     . ($texto !== '' ? "\nO que a pessoa escreveu:\n$texto\n" : '');
 $cab = [
     'From' => 'Site da Feitiva <' . DE . '>',

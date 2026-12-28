@@ -356,6 +356,7 @@ button{font-family:inherit}
 .form input:focus,.form textarea:focus{outline:3px solid var(--sun);outline-offset:0;border-color:var(--ink);box-shadow:none}
 .form [aria-invalid=true]{border-color:var(--bad)}
 .err{color:var(--bad);font-size:15px;margin-top:6px}
+.hint{font-size:15px;line-height:1.4;margin-top:6px}
 .err:empty,.status:empty{display:none}
 .hp{position:absolute;left:-9999px}
 .status.bad{color:var(--bad);font-weight:500}

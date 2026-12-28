@@ -18,6 +18,10 @@ LEADS = 'https://dwuhofdspdkkeygmceie.supabase.co'
 # Chave pública: só permite gravar um pedido em ft_leads, não lê nada
 LEADS_KEY = 'sb_publishable_LG8jOIdpg7FHpYybR_xxMw_dZfutV-U'
 
+# Desconto por indicação: aparece nas dúvidas e no formulário
+INDICADO = 'R$ 50'               # desconto na criação para quem foi indicado
+QUEM_INDICOU = 'R$ 50, por Pix ou na mensalidade,'  # para o cliente que indicou, depois que o indicado paga
+
 def ver(path):
     return f'/{path}?v=' + hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:8]
 
@@ -136,6 +140,7 @@ FAQ = [
     ('Não é melhor eu mesmo montar num construtor de sites?', 'Pode ser, se você tem tempo, gosta de mexer e uma página simples resolve. A Feitiva faz mais sentido se você não quer montar nem cuidar do site, se quer um desenho feito para a sua empresa ou se precisa de agenda, pedidos ou painel.'),
     ('Quanto tempo leva?', 'A página única fica pronta em 7 a 14 dias depois que você envia textos e fotos. Site completo, agenda e sistemas têm prazo escrito na proposta, antes de começar.'),
     ('O que a mensalidade cobre?', 'Hospedagem, domínio, suporte e pequenas alterações dentro das horas do plano. Mudanças maiores são orçadas à parte, sempre antes de fazer.'),
+    ('Tem desconto por indicação?', f'Tem. Se um cliente da Feitiva indicou você, a criação sai {INDICADO} mais barata. Diga o nome de quem indicou no primeiro contato, pelo WhatsApp ou pelo formulário. Quem indicou ganha {QUEM_INDICOU} depois que você pagar a criação. Vale uma indicação por site e não soma com comissão de parceiro.'),
     ('Preciso entender de tecnologia?', 'Não. Você aprova o desenho das telas, acompanha por um link de prévia e recebe orientação para usar o painel.'),
     ('Quem escreve os textos e tira as fotos?', 'Você envia, e nós ajudamos a organizar. Se precisar de redação completa ou de sessão de fotos, isso é combinado à parte.'),
     ('Vocês fazem site para o meu ramo?', 'Provavelmente sim. Já criamos site para consultório de neuropsicologia e demonstrações para restaurante, clínica, salão, barbearia, café e confeitaria. Conte o que você faz e dizemos se faz sentido.'),
@@ -277,10 +282,11 @@ def home():
         <div><label for="f-phone">WhatsApp com DDD</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" aria-describedby="e-phone"><p class="err" id="e-phone"></p></div>
         <div><label for="f-email">E-mail <span>(opcional)</span></label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="160" aria-describedby="e-email"><p class="err" id="e-email"></p></div>
         <div class="full"><label for="f-message">O que você precisa <span>(opcional)</span></label><textarea id="f-message" name="message" maxlength="2000" rows="4"></textarea></div>
+        <div class="full"><label for="f-referral">Quem te indicou? <span>(opcional)</span></label><input id="f-referral" name="referral" autocomplete="off" maxlength="120" aria-describedby="h-referral"><p class="hint" id="h-referral">Se foi um cliente nosso, a criação sai {INDICADO} mais barata.</p></div>
         <div class="hp" aria-hidden="true"><label for="f-website">Deixe em branco</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
         <div class="full"><button class="btn btn-1" type="submit">Enviar pedido</button></div>
         <p class="full status" role="status"></p>
-        <p class="full note">Usamos seus dados só para responder a este pedido. Não envie dados de outras pessoas. <a href="/privacidade/">Política de privacidade</a></p>
+        <p class="full note">Usamos seus dados só para responder a este pedido. Fora o nome de quem indicou você, não envie dados de outras pessoas. <a href="/privacidade/">Política de privacidade</a></p>
       </form>
       <div class="done papel" tabindex="-1" hidden><h3>Pedido enviado</h3><p>Seu contato ficou registrado. Para agilizar a resposta, avise também pelo WhatsApp: a mensagem já vai escrita.</p>{wa_btn('Avisar no WhatsApp').replace('<a ', '<a data-wa ', 1)}</div>
       <noscript><p>Para usar o formulário, ative o JavaScript no navegador ou chame no WhatsApp.</p></noscript>
