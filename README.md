@@ -14,6 +14,11 @@ portfolio/, demos/           Demonstrações, cada uma com o próprio código
 .htaccess                    Redirecionamentos, segurança e página de erro (Hostinger)
 ```
 
+## Escritório de agentes
+
+Os agentes do Claude ficam em `.claude/agents/`, um arquivo para cada função. A regra de quem recebe cada pedido está no `CLAUDE.md`.
+Para trocar o modelo de um agente, mude a linha `model:` no arquivo dele (`haiku`, `sonnet` ou `opus`).
+
 ## Como mudar um texto ou preço
 
 1. Edite `tools/site/build.py`.
