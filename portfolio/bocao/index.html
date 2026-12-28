@@ -202,5 +202,6 @@ html,body{overflow-x:clip}
 /* Os destaques usam o mesmo motor: o + aperta o botão Adicionar do item no cardápio. */
 document.addEventListener('click',function(e){var b=e.target.closest('[data-pick]');if(!b)return;var a=document.querySelector('[data-menu] [data-add="'+b.dataset.pick+'"]');if(a)a.click();b.animate&&b.animate([{transform:'scale(1)'},{transform:'scale(1.25) rotate(-10deg)'},{transform:'scale(1)'}],{duration:350});});
 </script>
+<p style="margin:0;padding:14px 16px 18px;text-align:center;font:13px/1.4 system-ui,sans-serif;opacity:.75">Demonstração da Feitiva com marca fictícia · <a href="/privacidade/" style="color:inherit">Privacidade e cookies</a></p>
 </body>
 </html>

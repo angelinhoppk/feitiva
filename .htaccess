@@ -1,10 +1,17 @@
 # Arquivos internos do repositório não são públicos
-RedirectMatch 404 ^/(\.git|docs|tools)(/|$)
-RedirectMatch 404 ^/(README\.md|\.vercelignore)$
+RedirectMatch 404 ^/(\.git|docs|tools|memoria|tests?)(/|$)
+RedirectMatch 404 \.(md|sql|sh|py|env|bak|log|map|pem|key)$
+RedirectMatch 404 /\.(env|git|vercel|gitignore|vercelignore)
+
+ErrorDocument 404 /404.html
+
 # O site novo saiu de /redesign/ para a raiz
 RedirectMatch 301 ^/redesign/?$ /
 RedirectMatch 301 ^/redesign/projetos/?$ /projetos/
 RedirectMatch 301 ^/portfolio/(smash|cantina|marmitaria|confeitaria)(/.*)?$ /projetos/
+RedirectMatch 301 ^/demos/spa-kyama(/.*)?$ /projetos/
+# Versão antiga da home (sem uso): manda para a home atual
+RedirectMatch 302 ^/novo(/.*)?$ /
 
 # Cabeçalhos de segurança para o site inteiro (subpastas herdam)
 <IfModule mod_headers.c>
@@ -12,4 +19,6 @@ RedirectMatch 301 ^/portfolio/(smash|cantina|marmitaria|confeitaria)(/.*)?$ /pro
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header always unset X-Powered-By
 </IfModule>
