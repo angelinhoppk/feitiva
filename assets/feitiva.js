@@ -268,12 +268,18 @@
     if (el('website').value) { finish(data); return; } // campo invisível: só robô preenche
     data.origin = { page: location.pathname, referrer: d.referrer || '', utm_source: p.get('utm_source') || '', utm_medium: p.get('utm_medium') || '', utm_campaign: p.get('utm_campaign') || '' };
     btn.disabled = true; say('Enviando…');
+    // o pedido fica gravado no banco; o aviso por e-mail sai em paralelo e, se falhar, não atrapalha quem enviou
+    var aviso = fetch('/api/pedido.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), keepalive: true }).then(function (r) { return r.ok; }, function () { return false; });
     fetch(f.dataset.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: f.dataset.key, Prefer: 'return=minimal' },
       body: JSON.stringify(data)
     }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
+    }).catch(function (e) {
+      // sem o banco, o pedido ainda vale se o e-mail saiu
+      return aviso.then(function (ok) { if (!ok) throw e; });
+    }).then(function () {
       say(''); finish(data);
     }).catch(function () {
       say('O pedido não foi enviado. Tente de novo ou chame no WhatsApp.', true);

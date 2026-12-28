@@ -60,7 +60,7 @@ def page(path, title, desc, body, *, index=True, ld=None, og='/assets/img/compar
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src {LEADS}; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' {LEADS}; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 {head_index}
